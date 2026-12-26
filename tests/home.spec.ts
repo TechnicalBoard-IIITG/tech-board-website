@@ -109,6 +109,45 @@ test('terminal input has an underline after running a command by keyboard', asyn
   expect(focused.underline).toBeGreaterThan(resting.underline)
 })
 
+test.describe('homepage motion', () => {
+  test.use({ reducedMotion: 'reduce', viewport: { width: 1440, height: 1000 } })
+
+  test('heading and terminal reveal without blocking keyboard input', async ({ page }) => {
+    const intro = page.locator('h1, .terminal')
+    for (const item of await intro.all()) await expect(item).toHaveCSS('opacity', '1')
+
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.waitForFunction(() => [...document.querySelectorAll('h1, .terminal')].every(item => {
+      const opacity = Number(getComputedStyle(item).opacity)
+      return opacity > 0 && opacity < 1
+    }), undefined, { timeout: 2000 })
+
+    const input = page.getByRole('textbox', { name: 'Terminal command' })
+    await input.focus()
+    await page.keyboard.type('help')
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('log')).toContainText('clear terminal')
+    await expect(input).toBeFocused()
+    for (const item of await intro.all()) await expect(item).toHaveCSS('opacity', '1')
+  })
+
+  test('guide brightens on scroll and stays complete with reduced motion', async ({ page }) => {
+    const section = page.locator('#gymkhana')
+    const opacity = () => section.evaluate(el => Number(getComputedStyle(el, '::before').opacity))
+    expect(await opacity()).toBe(1)
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await expect.poll(opacity).toBeLessThan(1)
+    const initial = await opacity()
+    expect(initial).toBeGreaterThan(0)
+    await section.evaluate(el => el.scrollIntoView())
+    await expect.poll(opacity).toBeGreaterThan(initial)
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await expect.poll(opacity).toBe(initial)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await expect.poll(opacity).toBe(1)
+  })
+})
+
 test('Gymkhana guide line reaches the footer at each layout', async ({ page }) => {
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 850 })

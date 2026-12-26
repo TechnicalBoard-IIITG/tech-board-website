@@ -46,6 +46,7 @@ main > *::before, footer::before {
   position: absolute;
   inset: 0 auto 0 5%;
   border-left: 1px solid var(--wire);
+  opacity: var(--guide-opacity, 1);
 }
 .label { position: relative; color: var(--muted); margin-bottom: .75rem }
 .label::before {
@@ -64,6 +65,7 @@ h1 { font-size: min(7vw, 5.9375rem); line-height: .95 }
 .intro p { max-width: 35ch; margin-top: 1.5rem; font-size: 1.125rem }
 
 .terminal { max-width: 48rem }
+.terminal:not(:focus-within) { opacity: var(--terminal-opacity, 1) }
 .screen {
   color: var(--ink);
   background: repeating-linear-gradient(#17131f0a 0 1px, transparent 1px 4px), #d3ddea;

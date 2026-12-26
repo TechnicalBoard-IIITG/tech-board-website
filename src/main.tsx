@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import '@fontsource/ibm-plex-mono/latin-500.css'
@@ -5,6 +6,7 @@ import '@fontsource/ibm-plex-mono/latin-600.css'
 import '@fontsource/workbench/latin-400.css'
 import { boards, clubs, email, events, festival } from './content'
 import { Terminal } from './Terminal'
+import { homepageMotion } from './homepageMotion'
 import './site.css'
 
 function Prompt({ command }: { command: string }) {
@@ -116,6 +118,8 @@ function Contact() {
 }
 
 function App() {
+  useLayoutEffect(homepageMotion, [])
+
   return <>
     <Header />
     <main id="main">
