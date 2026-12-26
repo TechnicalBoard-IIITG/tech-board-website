@@ -86,6 +86,7 @@ h1 { font-size: min(7vw, 5.9375rem); line-height: .95 }
 .screen .prompt { color: var(--red) }
 form { display: flex; align-items: center; gap: .75rem; margin-top: .5rem }
 input { min-width: 0; flex: 1; border-bottom: 2px solid; height: 3rem }
+.screen input:focus { outline: none; border-bottom: 4px solid var(--red) }
 form button { color: white; background: var(--ink); padding: 0 1.5rem; height: 3rem }
 form button:hover { background: var(--red) }
 .shortcuts, .links { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem }
@@ -129,7 +130,6 @@ article p { color: #cdc6d8; max-width: 58ch; margin: .625rem 0 1.125rem }
 #log li:first-child, #log li:first-child span { color: var(--accent) }
 
 #gymkhana { background: #a9a1b6; padding: 6rem 0 0 }
-#gymkhana::before { height: 6.85rem }
 #gymkhana > :is(.label, h2, p) { margin-left: 10%; margin-right: 5% }
 #gymkhana p { max-width: 55ch; margin-block: 1.375rem 2.25rem }
 .directory {
@@ -138,7 +138,7 @@ article p { color: #cdc6d8; max-width: 58ch; margin: .625rem 0 1.125rem }
   grid-template-columns: repeat(4, 1fr);
   padding-block: 8rem 3.25rem;
 }
-.directory > div { padding: 0 .5rem 0 5.07vw }
+.directory > div { padding: 0 .5rem 0 calc(5vw + .75rem) }
 .directory > div:first-child { color: #710d25 }
 .directory h3 { font-weight: 600; font-size: 1.375rem; margin-bottom: 1rem }
 .directory li { font-size: 1.0625rem; line-height: 1.55; margin-bottom: .725rem }
@@ -172,7 +172,6 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
   #log li { grid-template-columns: 6.25rem 1fr }
   #log span:last-child:not(:first-child) { grid-column: 2; font-size: .875rem }
   #gymkhana { padding-top: 4rem }
-  #gymkhana::before { height: 4.85rem }
   .directory { grid-template-columns: 1fr 1fr; background-size: 200% 100%; padding-block: 10rem 2rem; row-gap: 2rem }
   .directory > div { padding-left: 10vw }
   .directory h3 { font-size: 1.125rem }

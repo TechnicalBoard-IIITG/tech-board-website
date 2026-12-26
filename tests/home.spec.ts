@@ -81,14 +81,54 @@ test('Gymkhana club links meet WCAG AA text contrast', async ({ page }) => {
 test('terminal shortcuts display results and return focus for typing', async ({ page }) => {
   for (const [name, result] of [
     ['help', 'clear terminal'],
+    ['cat programming', 'Competitive programming'],
     ['cat mavericks', 'Learn machine learning'],
     ['cat technocrats', 'robotics and emerging tech'],
+    ['cat gdg', 'Formerly the Google Developer Student Club'],
     ['entropy', 'Monsoon Semester'],
     ['tree', 'Students’ Gymkhana Council'],
   ]) {
     await page.getByRole('button', { name, exact: true }).click()
     await expect(page.getByRole('log')).toContainText(result)
     await expect(page.getByRole('textbox')).toBeFocused()
+  }
+})
+
+test('terminal input has an underline after running a command by keyboard', async ({ page }) => {
+  const input = page.getByRole('textbox', { name: 'Terminal command' })
+  const inputStyle = () => input.evaluate(element => {
+    const style = getComputedStyle(element)
+    return { outline: style.outlineStyle, underline: parseFloat(style.borderBottomWidth) }
+  })
+  const resting = await inputStyle()
+  await input.fill('help')
+  await input.press('Enter')
+  await expect(input).toBeFocused()
+  const focused = await inputStyle()
+  expect(focused.outline).toBe('none')
+  expect(focused.underline).toBeGreaterThan(resting.underline)
+})
+
+test('Gymkhana guide line reaches the footer at each layout', async ({ page }) => {
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 850 })
+    const guide = await page.locator('#gymkhana').evaluate(section => {
+      const footer = document.querySelector('footer')!
+      const line = getComputedStyle(section, '::before')
+      const footerLine = getComputedStyle(footer, '::before')
+      const sectionBox = section.getBoundingClientRect()
+      const footerBox = footer.getBoundingClientRect()
+      return {
+        end: sectionBox.top + parseFloat(line.top) + parseFloat(line.height),
+        footerTop: footerBox.top,
+        x: sectionBox.left + parseFloat(line.left),
+        footerX: footerBox.left + parseFloat(footerLine.left),
+        width: parseFloat(line.borderLeftWidth),
+      }
+    })
+    expect(guide.width).toBeGreaterThan(0)
+    expect(guide.end).toBeCloseTo(guide.footerTop, 0)
+    expect(guide.x).toBeCloseTo(guide.footerX, 0)
   }
 })
 
