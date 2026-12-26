@@ -1,0 +1,12 @@
+# Homepage delivery
+
+## 1. Design and implementation
+- [ ] 1.1 Preserve skyline, textile border, poles, type and palette. Reopen editable OpenPencil design and verify text and artwork.
+- [ ] 1.2 Implement responsive navigation, interactive terminal, four club entries, Entropy, event log, Gymkhana directory and contacts. Match the PDF at 1440px. Keep all nine supplied destinations. Mark unknown information as pending.
+
+## 2. Verification and release
+- [ ] 2.1 Run a post-build TDD loop. Cover command results, errors, text safety, keyboard use, links and mobile overflow in Chromium. Review failures, retest and compare desktop and mobile renders.
+- [ ] 2.2 Check production builds and browser tests on pull requests and main. Document Vercel preview and production setup, verify available checks and merge through GitHub.
+
+## Later
+Tahoor will add animations. Define Express endpoints only when the board needs server-side data. Replace pending announcements and role contacts when supplied. Add future pages to the design and test plan in the same PR.
