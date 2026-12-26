@@ -93,12 +93,12 @@ form button:hover { background: var(--red) }
 .shortcuts button { border: 1px solid var(--wire); padding: 0 .875rem; min-height: 2.75rem }
 .shortcuts button:hover { background: var(--paper); color: var(--ink) }
 
-#clubs { padding-block: 8rem 5.75rem }
+#clubs { padding-block: 8.25rem 8rem }
 #clubs h2 { margin-bottom: 2.5rem }
 article {
   grid-template-columns: 30.6% 1fr;
   border-top: 1px solid var(--rule);
-  padding-block: 2.3125rem;
+  padding-block: 2.5rem 2.875rem;
 }
 article pre { font: .875rem/1.5 "IBM Plex Mono", monospace; color: #a59bb5 }
 article p { color: #cdc6d8; max-width: 58ch; margin: .625rem 0 1.125rem }
@@ -118,7 +118,7 @@ article p { color: #cdc6d8; max-width: 58ch; margin: .625rem 0 1.125rem }
 #entropy li { line-height: 1.85 }
 #entropy strong { display: block; color: var(--red); font-weight: 600; margin: 1.5rem 0 2rem }
 
-#log h2 { margin-bottom: 2.25rem }
+#log h2 { margin-bottom: 2.125rem }
 #log li {
   display: grid;
   grid-template-columns: 8rem 1fr 9rem;
@@ -131,7 +131,7 @@ article p { color: #cdc6d8; max-width: 58ch; margin: .625rem 0 1.125rem }
 #gymkhana { background: #a9a1b6; padding: 6rem 0 0 }
 #gymkhana::before { height: 6.85rem }
 #gymkhana > :is(.label, h2, p) { margin-left: 10%; margin-right: 5% }
-#gymkhana p { max-width: 55ch; margin-block: 1rem 2.25rem }
+#gymkhana p { max-width: 55ch; margin-block: 1.375rem 2.25rem }
 .directory {
   background: url("/poles.png") center / 100% 100%;
   display: grid;
@@ -181,6 +181,7 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
 
 @media (max-width: 42rem) {
   nav { position: static; flex-wrap: wrap; justify-content: space-between; gap: .75rem 0; padding: 1rem 5% 0; font-size: clamp(.75rem, 3.5vw, 1rem) }
+  nav a { min-height: 1.75rem }
   nav a:first-child { width: 100%; font-size: 1rem }
   .screen { padding: 1rem .5rem .5rem 1rem }
   .output { font-size: .875rem }
