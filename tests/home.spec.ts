@@ -1,0 +1,95 @@
+import { expect, test } from '@playwright/test'
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+})
+
+test('keyboard navigation reaches the main content and all five sections', async ({ page }) => {
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL('/#main')
+  await expect(page.getByRole('main')).toBeInViewport()
+  for (const id of ['clubs', 'entropy', 'log', 'gymkhana', 'contact']) {
+    await page.getByRole('navigation').getByRole('link', { name: id }).press('Enter')
+    await expect(page).toHaveURL('/#' + id)
+    await expect(page.locator('#' + id)).toBeInViewport()
+  }
+  await page.getByRole('link', { name: 'Back to top' }).click()
+  await expect(page.getByRole('navigation')).toBeInViewport()
+})
+
+test('club directories and all nine supplied destinations are available', async ({ page }) => {
+  for (const id of ['programming', 'mavericks', 'technocrats', 'gdg']) {
+    for (const directory of [page.getByRole('log'), page.locator('#gymkhana')]) {
+      await directory.locator(`a[href="#${id}"]`).click()
+      await expect(page.locator('article#' + id)).toBeInViewport()
+    }
+  }
+  for (const href of [
+    'https://www.iiitg.ac.in/programming-club.html',
+    'https://www.iiitg.ac.in/mavericks-the-machine-learning-society.html',
+    'https://www.iiitg.ac.in/techno-crats.html',
+    'https://linktr.ee/technocrats.iiitg',
+    'https://gdg.community.dev/gdg-on-campus-indian-institute-of-information-technology-guwahati-india/',
+    'https://x.com/entropy_iiitg',
+    'https://in.linkedin.com/company/entropy-iiit-guwahati',
+    'mailto:gymkhana@iiitg.ac.in',
+    'https://www.iiitg.ac.in/',
+  ]) {
+    await expect(page.locator(`a[href="${href}"]`)).toBeVisible()
+  }
+})
+
+test('terminal shortcuts display results and return focus for typing', async ({ page }) => {
+  for (const [name, result] of [
+    ['help', 'clear terminal'],
+    ['cat mavericks', 'Learn machine learning'],
+    ['cat technocrats', 'robotics and emerging tech'],
+    ['entropy', 'Monsoon Semester'],
+    ['tree', 'Students’ Gymkhana Council'],
+  ]) {
+    await page.getByRole('button', { name, exact: true }).click()
+    await expect(page.getByRole('log')).toContainText(result)
+    await expect(page.getByRole('textbox')).toBeFocused()
+  }
+})
+
+test('terminal handles typed commands, literal markup and clearing history', async ({ page }) => {
+  const input = page.getByRole('textbox', { name: 'Terminal command' })
+  const log = page.getByRole('log')
+  for (const [command, result] of [
+    ['  CAT   clubs/*  ', 'competitive programming'],
+    ['events', 'From Boot to Shell'],
+    ['contact', 'gymkhana@iiitg.ac.in'],
+    ['<b>hello</b>', 'Unknown command'],
+  ]) {
+    await input.fill(command)
+    await input.press('Enter')
+    await expect(log).toContainText(result, { ignoreCase: true })
+    await expect(input).toHaveValue('')
+  }
+  await expect(log).toContainText('<b>hello</b>')
+  await expect(log.locator('b')).toHaveCount(0)
+  await input.fill('clear')
+  await page.getByRole('button', { name: 'run' }).click()
+  await expect(log).toBeEmpty()
+})
+
+for (const width of [320, 390, 768, 1440]) {
+  test(`page and terminal fit at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 })
+    await page.getByRole('textbox').fill('x'.repeat(120))
+    await page.getByRole('textbox').press('Enter')
+    await page.getByRole('button', { name: 'tree' }).click()
+    await expect(page.getByRole('log')).toContainText('welfare/')
+    const overflowing = await page.locator('html, h1, h2, h3, a, [role="log"]').evaluateAll(elements =>
+      elements.filter(element => element.scrollWidth > element.clientWidth + 1 ||
+        element.getBoundingClientRect().right > innerWidth + 1 ||
+        element.getBoundingClientRect().left < -1).map(element => element.id || element.tagName)
+    )
+    expect(overflowing).toEqual([])
+  })
+}
