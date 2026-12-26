@@ -8,6 +8,6 @@ Update the OpenPencil .fig alongside visual changes. Add a named frame per new p
 
 For this initial build the maintainer authorized frequent commits and pushes, branches for substantial work, PR creation and merging after checks. Respect branch protection. Do not bypass required reviews. Future agents should confirm publishing authority for their session. Keep credentials out of Git.
 
-Tahoor owns later motion work. Preserve functional keyboard access and static artwork when adding GSAP ScrollTrigger or React Three Fiber. Defer Express until a server feature is scoped.
+Tahoor owns later motion work. Read [ANIMATIONS.md](ANIMATIONS.md) before changing motion and document each effect there. Preserve functional keyboard access and static artwork when adding GSAP ScrollTrigger or React Three Fiber. Defer Express until a server feature is scoped.
 
 Use StackPad-style commit subjects. Start with a capitalized verb, name the change plainly and omit type prefixes.
