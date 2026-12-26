@@ -8,6 +8,7 @@
 - [x] 2.1 Run a post-build TDD loop. Cover command results, errors, text safety, keyboard use, links and mobile overflow in Chromium. Review failures, retest and compare desktop and mobile renders.
 - [x] 2.2 Check production builds and browser tests on pull requests and main. Document Vercel preview and production setup, verify available checks and merge through GitHub.
 - [x] 2.3 End the footer at the address and publish the verified main build to GitHub Pages for review.
+- [x] 2.4 Add shortcuts for all four clubs, use a solid input focus underline and continue the Gymkhana guide line into the footer.
 
 ## Later
 Tahoor will add animations. Define Express endpoints only when the board needs server-side data. Replace pending announcements and role contacts when supplied. Add future pages to the design and test plan in the same PR.

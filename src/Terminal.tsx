@@ -80,7 +80,7 @@ export function Terminal() {
       </form>
     </div>
     <div className="shortcuts">
-      {['help', 'cat mavericks', 'cat technocrats', 'entropy', 'tree'].map(command =>
+      {['help', ...clubs.map(club => 'cat ' + club.id), 'entropy', 'tree'].map(command =>
         <button key={command} onClick={() => run(command)}>{command}</button>
       )}
     </div>
