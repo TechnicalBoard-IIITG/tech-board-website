@@ -17,9 +17,25 @@ test('keyboard navigation reaches the main content and all five sections', async
     await expect(page).toHaveURL('/#' + id)
     await expect(page.locator('#' + id)).toBeInViewport()
   }
-  await page.getByRole('link', { name: 'Back to top' }).click()
+  await page.getByRole('navigation').getByRole('link', { name: 'techboard@iiitg' }).click()
   await expect(page.getByRole('navigation')).toBeInViewport()
 })
+
+for (const width of [390, 1440]) {
+  test(`footer ends with the address at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 })
+    const footer = page.getByRole('contentinfo')
+    const address = footer.locator('address')
+    const link = footer.getByRole('link', { name: 'iiitg.ac.in', exact: true })
+    await expect(footer.getByText('~ $ ▮', { exact: true })).toHaveCount(0)
+    await expect(address).toContainText('Guwahati 781015, Assam')
+    const linkBox = (await link.boundingBox())!
+    const addressBox = (await address.boundingBox())!
+    expect(linkBox.y + linkBox.height).toBeLessThan(addressBox.y)
+    const roles = await footer.locator('dl').boundingBox()
+    expect(roles!.y + roles!.height).toBeLessThan(addressBox.y)
+  })
+}
 
 test('club directories and all nine supplied destinations are available', async ({ page }) => {
   for (const id of ['programming', 'mavericks', 'technocrats', 'gdg']) {
