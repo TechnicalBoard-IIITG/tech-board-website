@@ -43,6 +43,25 @@ test('club directories and all nine supplied destinations are available', async 
   }
 })
 
+test('Gymkhana club links meet WCAG AA text contrast', async ({ page }) => {
+  const ratios = await page.locator('#gymkhana').evaluate(section => {
+    function luminance(rgb: string) {
+      const [r, g, b] = rgb.match(/\d+/g)!.map(channel => {
+        const value = Number(channel) / 255
+        return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+      })
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    const background = luminance(getComputedStyle(section).backgroundColor)
+    return Array.from(section.querySelectorAll('a'), link => {
+      const text = luminance(getComputedStyle(link).color)
+      return (Math.max(text, background) + 0.05) / (Math.min(text, background) + 0.05)
+    })
+  })
+  expect(ratios).toHaveLength(4)
+  expect(Math.min(...ratios)).toBeGreaterThanOrEqual(4.5)
+})
+
 test('terminal shortcuts display results and return focus for typing', async ({ page }) => {
   for (const [name, result] of [
     ['help', 'clear terminal'],

@@ -139,7 +139,7 @@ article p { color: #cdc6d8; max-width: 58ch; margin: .625rem 0 1.125rem }
   padding-block: 8rem 3.25rem;
 }
 .directory > div { padding: 0 .5rem 0 5.07vw }
-.directory > div:first-child { color: var(--red) }
+.directory > div:first-child { color: #710d25 }
 .directory h3 { font-weight: 600; font-size: 1.375rem; margin-bottom: 1rem }
 .directory li { font-size: 1.0625rem; line-height: 1.55; margin-bottom: .725rem }
 
