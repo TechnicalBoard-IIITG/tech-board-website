@@ -1,6 +1,12 @@
-# Deploying with the college Vercel account
+# Deploying the site
 
-A college administrator must grant the Vercel GitHub integration access to TechnicalBoard-IIITG/tech-board-website. This private organization repository requires a compatible Vercel plan. Confirm the project belongs to the college before importing.
+## GitHub Pages preview
+
+Merges to main run the production build and browser tests before publishing to the [public preview](https://technicalboard-iiitg.github.io/tech-board-website/). The repository's Pages source is GitHub Actions. The same build works under the repository subpath and at the root of a future college domain.
+
+## College Vercel production
+
+A college administrator must grant the Vercel GitHub integration access to TechnicalBoard-IIITG/tech-board-website. Confirm the project belongs to the college before importing.
 
 1. In the college workspace, import the GitHub repository as a new project. Use the repository root and Node 24. The build settings are tracked in [vercel.json](../vercel.json). No environment variables are needed.
 2. Confirm the production branch is main and preview deployments are enabled. Importing triggers the initial production deployment. Check the generated URL and asset requests before assigning a college domain.
