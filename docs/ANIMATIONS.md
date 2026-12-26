@@ -1,4 +1,4 @@
-# Homepage motion for Tahoor and future agents
+# Homepage motion for future
 
 Tune the three effects in [homepageMotion.ts](../src/homepageMotion.ts). [App](../src/main.tsx) sets them up in a layout effect. [site.css](../src/site.css) controls the guide and terminal opacity, including keyboard focus.
 
