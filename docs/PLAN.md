@@ -1,7 +1,7 @@
 # Homepage delivery
 
 ## 1. Design and implementation
-- [ ] 1.1 Preserve skyline, textile border, poles, type and palette. Reopen editable OpenPencil design and verify text and artwork.
+- [x] 1.1 Preserve skyline, textile border, poles, type and palette. Reopen editable OpenPencil design and verify text and artwork.
 - [ ] 1.2 Implement responsive navigation, interactive terminal, four club entries, Entropy, event log, Gymkhana directory and contacts. Match the PDF at 1440px. Keep all nine supplied destinations. Mark unknown information as pending.
 
 ## 2. Verification and release
