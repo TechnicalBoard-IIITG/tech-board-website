@@ -10,5 +10,8 @@
 - [x] 2.3 End the footer at the address and publish the verified main build to GitHub Pages for review.
 - [x] 2.4 Add shortcuts for all four clubs, use a solid input focus underline and continue the Gymkhana guide line into the footer.
 
+## 3. Homepage motion
+- [ ] 3.1 Reveal the heading and terminal on entry and brighten the connected guide on scroll. Verify immediate keyboard access, reduced motion and the settled layout on desktop and phone. Hand off to Tahoor in a draft PR.
+
 ## Later
-Tahoor will add animations. Define Express endpoints only when the board needs server-side data. Replace pending announcements and role contacts when supplied. Add future pages to the design and test plan in the same PR.
+Tahoor can extend the motion. Define Express endpoints only when the board needs server-side data. Replace pending announcements and role contacts when supplied. Add future pages to the design and test plan in the same PR.
