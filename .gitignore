@@ -8,3 +8,13 @@ test-results/
 .orchestrator/
 *.log
 .DS_Store
+coverage/
+*.tsbuildinfo
+.cache/
+.vite/
+.idea/
+.vscode/
+Thumbs.db
+*.local
+*.pem
+*.key
