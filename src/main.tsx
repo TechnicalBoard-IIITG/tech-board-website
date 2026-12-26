@@ -20,7 +20,7 @@ function Header() {
         <a key={section} href={'#' + section}>{section}</a>
       )}
     </nav>
-    <img src="/skyline.png" alt="" width="1440" height="756" />
+    <img src={import.meta.env.BASE_URL + 'skyline.png'} alt="" width="1440" height="756" />
   </header>
 }
 
@@ -103,7 +103,7 @@ function Contact() {
         <h2>connect</h2>
         <p>Want to join a club, propose a workshop or sponsor Entropy? Write to the gymkhana and ask for the Technical Board.</p>
         <a href={'mailto:' + email}>{email}</a>
-        <address>IIIT Guwahati, Bongora<br />Guwahati 781015, Assam</address>
+        <a className="institute-link" href="https://www.iiitg.ac.in/">iiitg.ac.in</a>
       </div>
       <dl>
         {['Faculty coordinator', 'General secretary', 'Programming Club', 'Mavericks', 'Technocrats', 'GDG on Campus'].map(role =>
@@ -111,10 +111,7 @@ function Contact() {
         )}
       </dl>
     </div>
-    <div className="end">
-      <a href="#top" aria-label="Back to top">~ $ ▮</a>
-      <a href="https://www.iiitg.ac.in/">iiitg.ac.in</a>
-    </div>
+    <address>IIIT Guwahati, Bongora<br />Guwahati 781015, Assam</address>
   </footer>
 }
 

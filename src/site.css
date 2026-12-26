@@ -33,7 +33,7 @@ nav {
   gap: 2vw;
   padding-block: 1.125rem;
 }
-nav a, .directory a, .end a:first-child { color: inherit; text-decoration: none }
+nav a, .directory a { color: inherit; text-decoration: none }
 nav a:hover, .directory a:hover { text-decoration: underline }
 nav a:first-child { margin-right: auto; font-weight: 600 }
 
@@ -147,9 +147,9 @@ footer { padding-bottom: 2.5rem }
 footer .split { grid-template-columns: 54.5% 1fr }
 footer p { max-width: 46ch; margin-block: 1.25rem .875rem }
 footer a[href^="mailto"] { font-size: min(5.6vw, 1.625rem) }
+.institute-link { display: block; width: fit-content; margin-top: .75rem }
 address { font-style: normal; margin-top: 1rem }
 dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem }
-.end { margin-top: 5.5rem; display: flex; justify-content: space-between }
 
 @media (max-width: 75rem) {
   .intro { gap: 4vw; grid-template-columns: 38% 1fr }
@@ -176,7 +176,6 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
   .directory { grid-template-columns: 1fr 1fr; background-size: 200% 100%; padding-block: 10rem 2rem; row-gap: 2rem }
   .directory > div { padding-left: 10vw }
   .directory h3 { font-size: 1.125rem }
-  .end { margin-top: 3rem }
 }
 
 @media (max-width: 42rem) {
