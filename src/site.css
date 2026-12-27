@@ -243,7 +243,8 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
   --art-height: clamp(680px, 66.46vw, 1080px);
   --top-crop: clamp(2rem, 5vw, 6rem);
   position: relative;
-  height: calc(var(--art-height) - var(--top-crop));
+  --hero: min(var(--art-height) - var(--top-crop), max(100svh, 30rem));
+  height: var(--hero);
   overflow: hidden;
 }
 /* Narrow screens crop the artwork around the pole instead of squashing it. */
@@ -273,7 +274,10 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
 /* One 348px repeat wider than the artwork, so it can slide without a gap. */
 .textile {
   position: absolute;
-  inset: 90.13% auto 0 0;
+  /* The woven border rests on the bottom edge, even when a short screen crops the rooftops. */
+  top: calc(var(--top-crop) + var(--hero) - var(--art-height) * .0987);
+  left: 0;
+  height: 9.87%;
   width: 124.167%;
   background: url("../public/campus/textile.webp") 0 0 / 19.463% 100%;
 }
@@ -424,9 +428,41 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
   .welcome a { margin-top: 0 }
 }
 @media (max-width: 42rem), (hover: none) {
-  .links a, .directory a { min-height: 2.75rem; display: inline-flex; align-items: center }
+  .links a, .directory a { min-height: max(2.75rem, 44px); display: inline-flex; align-items: center }
   .links { row-gap: 0 }
   .directory li:has(a) { margin-bottom: 0 }
+}
+/* Every section after the title owns a screen, with its content centered. */
+main > *, footer { min-height: 100svh }
+main > section:not(#gymkhana), footer { display: grid; align-content: center }
+main > section:not(#gymkhana) > *, footer > * { min-width: 0 }
+.intro { align-content: center }
+#gymkhana { display: flex; flex-direction: column }
+.directory { flex: 1; align-content: center }
+/* On wide screens every section fits the window. Text scales with its height. */
+@media (min-width: 56.0625rem) {
+  :root { font-size: clamp(.8125rem, 1.778svh, 1rem) }
+  /* Slightly wider than the window at most, so the artwork still fills the first screen. */
+  .campus { --art-height: max(66.46vw, 100svh + var(--top-crop)) }
+  .intro, #clubs, #entropy, #contact { padding-block: 3.5rem }
+  #clubs h2 { margin-bottom: 1.25rem }
+  article { padding-block: 1.125rem }
+  article pre { font-size: .75rem; line-height: 1.25 }
+  article p { max-width: 84ch; margin: .375rem 0 .5rem }
+  #entropy h2 { font-size: min(10vw, 7rem) }
+}
+/* Phones stack everything, so close up the gaps instead. */
+@media (max-width: 42rem) {
+  main > *, footer, #clubs { padding-block: 3rem }
+  .intro { padding-block: 2rem; gap: 1.5rem }
+  .intro p { margin-top: 1rem; font-size: 1rem }
+  .output { height: 13rem }
+  #entropy .split { gap: 1.5rem }
+  #entropy h2 { font-size: min(11vw, 4rem) }
+  #entropy ul { display: grid; grid-template-columns: 1fr 1fr; font-size: .8125rem }
+  #entropy strong { margin-block: 1rem }
+  #gymkhana { padding-top: 2rem }
+  .directory { padding-block: 7rem 1rem }
 }
 /* Coming back from a club page travels up the wire. */
 @media (prefers-reduced-motion: no-preference) {
