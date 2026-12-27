@@ -156,6 +156,39 @@ body { background: #17131f }
 #log li > strong { flex: 1 1 280px; font-weight: 400 }
 #log li > :last-child { flex: 0 1 15ch; color: #b9b1c6 }
 
+/* Projects */
+.projects .hero { background: none }
+.sky { background: linear-gradient(var(--paper) 0, var(--paper) 100svh, var(--mist)) }
+.projects .pitch { flex: none; position: relative; z-index: 1; padding: clamp(16px, 5svh, 70px) var(--edge) 0 }
+.projects .pitch p { max-width: 40ch }
+.roof { position: absolute; bottom: 0; left: clamp(0px, 5vw, 80px); right: clamp(0px, 5vw, 80px); pointer-events: none }
+.projects .arrival { --x: 86.9%; --y: -10.5% }
+.building { margin: 0 clamp(0px, 5vw, 80px); padding: 0 clamp(20px, 4vw, 60px); background: var(--ink) }
+.floor { box-sizing: border-box; padding: 24px 0; border-top: 2px solid #453c55 }
+.floor .columns { gap: 24px clamp(28px, 4vw, 60px) }
+.floor .columns > :first-child { flex: 1 1 230px }
+.number { color: #8f7f9f; font: clamp(76px, 9vw, 130px)/1 var(--display); transition: color .3s }
+[data-lit="on"] .number { color: var(--rose) }
+.board .floor h2 { margin-bottom: 8px; font: 500 24px/1.3 "IBM Plex Mono", monospace }
+.floor h2 + p { max-width: 34ch; margin-bottom: 18px; color: #b9b1c6 }
+.floor .actions { gap: 8px 22px }
+.floor .actions a { min-height: 44px; display: inline-flex; align-items: center; gap: 14px }
+.windows { flex: 3 1 min(520px, 100%); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px clamp(14px, 2.6vw, 38px) }
+.windows figure { margin: 0 }
+.window { position: relative; width: 100%; height: clamp(150px, 46svh, 460px); display: grid; place-items: center; overflow: hidden; border: 7px solid #2f283c; background: #d3dce8; box-shadow: 0 0 56px rgba(190, 208, 232, .34); color: var(--ink); text-align: center; transition: background .25s, box-shadow .25s }
+.window img { width: 100%; height: 100%; object-fit: cover }
+.window :is(img, span) { transition: opacity .25s }
+.blind { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .25s }
+.window::after { content: ""; position: absolute }
+.windows figcaption { padding-top: 12px; border-top: 8px solid #453c55; overflow-wrap: anywhere }
+.windows figcaption > * { display: block; line-height: 1.45 }
+.windows figcaption span { color: #b9b1c6; font-size: 15px }
+[data-lit="off"] .window { background: #221c2d; box-shadow: none }
+[data-lit="off"] .window :is(img, span) { opacity: 0 }
+[data-lit="off"] .blind { opacity: 1 }
+.projects #join { --band: 93px }
+.door { flex: 1 1 min(340px, 100%); max-width: 520px; height: auto }
+
 /* Resources */
 .resources .hero { background: linear-gradient(var(--paper), var(--mist) 62%) }
 .resources .arrival { --x: 14.5%; --y: 11.04% }
