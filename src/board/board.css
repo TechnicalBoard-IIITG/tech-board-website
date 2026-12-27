@@ -1,0 +1,350 @@
+/* The five board pages: Entropy, Events, Projects, Team and Resources. */
+body { background: #17131f }
+.board {
+  --ink: #17131f;
+  --paper: #e6e2e8;
+  --mist: #a9a1b6;
+  --rose: #f0899a;
+  --wine: #7d1029;
+  --edge: clamp(20px, 5vw, 80px);
+  --inset: clamp(44px, 10vw, 150px);
+  --top: 60px;
+  --display: "Workbench", "IBM Plex Mono", monospace;
+  --screen: repeating-linear-gradient(0deg, #d3dce8 0 3px, #cad4e2 3px 4px);
+  position: relative;
+  background: var(--ink);
+  color: #ece8f0;
+  font: 400 16px/1.6 "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+.board a { color: var(--rose); text-underline-offset: 5px; text-decoration-thickness: 1px }
+.board a:hover { color: #fff }
+.board :focus-visible { outline: 2px solid var(--rose); outline-offset: 3px }
+.board :is(.masthead, .hero, .light) { color: var(--ink) }
+.board :is(.masthead, .hero, .light) a:not(.button) { color: var(--ink) }
+.board :is(.masthead, .hero, .light) a:not(.button):hover { color: var(--wine) }
+.board :is(.masthead, .hero, .light) :focus-visible { outline-color: var(--wine) }
+.board h1, .board h2 { font: 400 clamp(36px, 4.4vw, 62px)/1.05 var(--display) }
+.board h1 { margin-bottom: 20px; font-size: clamp(52px, 6.6vw, 96px); line-height: .95 }
+.board h3 { font-size: 18px; font-weight: 600; line-height: 1.3 }
+.board strong { font-weight: 600 }
+
+.masthead { position: absolute; z-index: 2; inset: 0 0 auto; padding: 8px var(--edge) 0 }
+.masthead nav { gap: 0 28px }
+.masthead nav a { text-decoration: none }
+.masthead nav .home { margin-right: auto; font-weight: 600 }
+.masthead [aria-current] { text-decoration: underline }
+
+.hero { position: relative; box-sizing: border-box; min-height: 100svh; padding-top: var(--top); display: flex; flex-direction: column; overflow: hidden; background: var(--paper) }
+.wires { position: absolute; top: 0; left: 0; width: 100%; pointer-events: none }
+.wires.low { top: auto; bottom: 0 }
+.wires svg, .roof svg { display: block; width: 100%; height: auto; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 1.6 }
+.board .post { fill: var(--ink); stroke: none }
+.board .pulse { stroke: #b3203f; stroke-width: 4 }
+.stage { position: relative; flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 28px 64px; padding: 12px var(--edge) }
+.stage > * { min-width: 0 }
+.pitch { flex: 1 1 320px }
+.pitch p { max-width: 34ch; margin-bottom: 22px; font-size: 18px }
+
+.button { min-height: 48px; padding: 6px 22px; display: inline-flex; align-items: center; border: 1px solid var(--paper); background: var(--paper); color: var(--ink); text-align: left; text-decoration: none; overflow-wrap: anywhere }
+.board a.button { color: var(--ink) }
+.board .hollow, .board a.hollow { border-color: #6d637f; background: none; color: #ece8f0 }
+.board .button:hover, .board .hollow[aria-pressed="true"] { background: #d3dce8; color: var(--ink) }
+.board :is(.hero, .light) :is(.button, a.button) { border-color: var(--ink); background: var(--ink); color: #fff }
+.board .hero .hollow { background: none; color: var(--ink) }
+.board :is(.hero, .light) .button:hover { border-color: var(--wine); background: var(--wine); color: #fff }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px }
+
+/* The guide line and its ticks carry on from the homepage. */
+.guided { position: relative; padding: clamp(28px, 5svh, 72px) var(--edge) clamp(28px, 5svh, 72px) var(--inset) }
+.guided::before { content: ""; position: absolute; left: clamp(18px, 5vw, 72px); top: 0; bottom: 0; width: 2px; background: #6d637f }
+.light { background: var(--mist) }
+.light.guided::before, .light .prompt::before { background: var(--ink) }
+.prompt { position: relative; margin-bottom: 12px; color: #b9b1c6 }
+.prompt span { color: var(--rose) }
+.light .prompt { color: var(--ink) }
+.light .prompt span { color: var(--wine) }
+.guided > .prompt::before { content: ""; position: absolute; right: 100%; top: .8em; width: clamp(14px, 4.4vw, 68px); height: 2px; margin-right: 10px; background: #6d637f }
+.guided > .light .prompt::before { background: var(--ink) }
+.columns { display: flex; flex-wrap: wrap; align-items: center; gap: 28px 72px }
+.columns > * { min-width: 0 }
+.board #join .columns > :first-child { flex: 1 1 min(400px, 100%) }
+.board #join p { max-width: 52ch }
+.board #join .columns p { margin: 14px 0 20px; font-size: 18px }
+.board #join .columns + p { margin-top: 32px; font-size: 15px }
+.lead { max-width: 58ch; margin-top: 14px }
+.cursor { display: inline-block; width: .6em; height: 1.1em; margin-left: 4px; background: currentColor; vertical-align: text-bottom }
+.lamp { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--rose) }
+
+.band { flex: none; position: relative; height: 93px; overflow: hidden; background: var(--ink) }
+.band svg { display: block; width: 100%; height: 93px }
+
+/* Entropy */
+.entropy .wires { position: relative; margin: -1vw 0 -3vw }
+.entropy .arrival { --x: 23.03%; --y: 59.6% }
+.entropy h1 { position: relative; flex: 1; min-height: 190px; margin: 0 }
+.entropy h1 svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--ink); overflow: visible }
+.controls { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 72px; padding: 16px var(--edge) clamp(16px, 3svh, 40px) }
+.controls p { flex: 1 1 min(380px, 100%); max-width: 40ch; font-size: 20px; line-height: 1.45 }
+.controls > div { flex: 1 1 min(420px, 100%); min-width: 0 }
+.controls label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px }
+.controls output { color: var(--wine); font-weight: 600 }
+.controls input { display: block; width: 100%; height: 44px; margin: 0 0 8px; accent-color: var(--wine) }
+.cloth { flex: none; display: block; width: 100%; height: clamp(64px, 12svh, 120px); background: var(--ink); fill: #8f1f3c }
+.faders { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(46%, 130px), 1fr)); gap: 1px; margin-top: clamp(16px, 3svh, 36px); border: 1px solid #453c55; background: #453c55 }
+.faders > div { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: clamp(4px, 1svh, 10px); padding: clamp(10px, 2.2svh, 24px) 10px; background: var(--ink); text-align: center }
+.faders input { writing-mode: vertical-lr; direction: rtl; width: 44px; height: clamp(110px, 22svh, 240px); margin: 0; accent-color: var(--rose) }
+.letter { font: 56px/1 var(--display); transition: color .3s, transform .3s }
+.letter[data-loose] { color: #8f7f9f; transform: rotate(8deg) translateY(4px) }
+.level { color: var(--rose) }
+.faders h3 { font-size: 16px }
+.faders p { color: #b9b1c6; font-size: 14px; line-height: 1.45 }
+#hours { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); align-content: stretch; align-items: stretch }
+#hours > div { display: grid; align-content: center; padding: 48px var(--edge); background: var(--mist); color: var(--ink) }
+#hours > div + div { background: var(--wine); color: #fff }
+#hours h2 { font-size: clamp(48px, 7vw, 110px) }
+#hours p { min-height: 4.8em; max-width: 42ch; margin-top: 18px; font-size: 20px }
+.board .dates { margin: 0 0 clamp(24px, 6svh, 64px); color: var(--rose); font-size: clamp(44px, 9vw, 132px); line-height: 1 }
+.sponsors { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 8px }
+.sponsors a { min-height: 44px; display: flex; align-items: center }
+
+/* Events */
+.events .hero { background: linear-gradient(var(--paper) 55%, #cfc8d6) }
+.events .wires.low { bottom: 90px }
+.events .arrival { --x: 24.83%; --y: 28.3% }
+.events .stage { padding-bottom: 0; align-items: flex-end }
+.events .pitch { align-self: flex-start; padding-top: clamp(0px, 9svh, 110px) }
+.television { flex: 2 1 min(560px, 100%); position: relative }
+.television > svg { display: block; width: 100%; fill: var(--ink) }
+.aerial { height: clamp(50px, 11svh, 130px) }
+.legs { height: clamp(28px, 6svh, 100px) }
+.set { display: flex; flex-wrap: wrap; gap: 14px clamp(14px, 2vw, 26px); padding: clamp(14px, 1.8vw, 26px); border-radius: 26px; background: var(--ink) }
+.tube { position: relative; flex: 1000 1 280px; min-width: 0; min-height: clamp(280px, 100svh - 370px, 520px); overflow: hidden; border-radius: 30px / 26px; background: #8d8798; box-shadow: 0 0 80px rgba(190, 208, 232, .55) }
+.tube canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated }
+.tube [role="status"] { position: relative; min-height: inherit; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; padding: clamp(18px, 2.4vw, 36px) }
+.tags { display: flex; justify-content: space-between; gap: 12px }
+.tags span { padding: 2px 10px; background: var(--ink); color: #ece8f0 }
+[data-clear] .tags span + span { background: var(--wine); color: #fff }
+.tube p { line-height: 1.45 }
+.tube p + p { margin-top: 8px }
+.tube strong { font-size: 18px }
+.tube :is(strong, p > span) { background: #d3dce8 }
+.month { font: clamp(42px, 5.6vw, 82px)/1 var(--display) }
+.tube .month { line-height: 1 }
+.month span { padding: 0 .14em; margin-left: -.14em }
+[data-clear] .month span { background: none }
+.knobs { flex: 1 0 60px; display: flex; flex-flow: row wrap; justify-content: center; align-content: flex-start; gap: 16px; padding-top: 6px }
+.knobs button { width: 56px; height: 56px; padding: 0; border: 2px solid #6d637f; border-radius: 50%; background: #2b2438; color: #ece8f0; font-size: 22px; line-height: 1; transition: rotate .2s }
+.knobs button:hover { background: #d3dce8; color: var(--ink) }
+.knobs button:active { rotate: 40deg }
+.board .knobs button:focus-visible { outline-color: var(--rose) }
+.knobs svg { width: 60px; height: 110px }
+/* The dial and the log share a screen. */
+.schedule { min-height: 100svh; display: flex; flex-direction: column }
+#months { padding-bottom: 0 }
+.dial { display: grid; grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); gap: 1px; border: 1px solid #453c55; background: #453c55 }
+.dial button { min-height: 76px; padding: 8px 6px; border: 0; background: var(--ink) }
+.dial button:hover { background: #2b2438 }
+.dial span { display: block; height: 24px; color: var(--rose); letter-spacing: 2px }
+.dial [aria-pressed="true"] { background: #d3dce8; color: var(--ink) }
+.dial [aria-pressed="true"] span { color: var(--wine) }
+.key { margin-top: 10px; color: #b9b1c6 }
+.key span { color: var(--rose) }
+#log { flex: 1; display: grid; align-content: center }
+#log ol { margin-top: 24px }
+#log li { display: flex; flex-wrap: wrap; gap: 2px 32px; padding: 12px 0; border-top: 1px solid #453c55 }
+#log li > :first-child { flex: 0 0 10ch; color: #b9b1c6 }
+#log li > strong { flex: 1 1 280px; font-weight: 400 }
+#log li > :last-child { flex: 0 1 15ch; color: #b9b1c6 }
+
+/* Projects */
+.projects .hero { background: none }
+.sky { background: linear-gradient(var(--paper) 0, var(--paper) 100svh, var(--mist)) }
+.projects .pitch { flex: none; position: relative; z-index: 1; padding: clamp(16px, 5svh, 70px) var(--edge) 0 }
+.projects .pitch p { max-width: 40ch }
+.roof { position: absolute; bottom: 0; left: clamp(0px, 5vw, 80px); right: clamp(0px, 5vw, 80px); pointer-events: none }
+.projects .arrival { --x: 86.9%; --y: -10.5% }
+.building { margin: 0 clamp(0px, 5vw, 80px); padding: 0 clamp(20px, 4vw, 60px); background: var(--ink) }
+.floor { box-sizing: border-box; padding: 24px 0; border-top: 2px solid #453c55 }
+.floor .columns { gap: 24px clamp(28px, 4vw, 60px) }
+.floor .columns > :first-child { flex: 1 1 230px }
+.number { color: #8f7f9f; font: clamp(76px, 9vw, 130px)/1 var(--display); transition: color .3s }
+[data-lit="on"] .number { color: var(--rose) }
+.board .floor h2 { margin-bottom: 8px; font: 500 24px/1.3 "IBM Plex Mono", monospace }
+.floor h2 + p { max-width: 34ch; margin-bottom: 18px; color: #b9b1c6 }
+.floor .actions { gap: 8px 22px }
+.floor .actions a { min-height: 44px; display: inline-flex; align-items: center; gap: 14px }
+.windows { flex: 3 1 min(520px, 100%); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px clamp(14px, 2.6vw, 38px) }
+.windows figure { margin: 0 }
+.window { position: relative; width: 100%; height: clamp(150px, 46svh, 460px); display: grid; place-items: center; overflow: hidden; border: 7px solid #2f283c; background: #d3dce8; box-shadow: 0 0 56px rgba(190, 208, 232, .34); color: var(--ink); text-align: center; transition: background .25s, box-shadow .25s }
+.window img { width: 100%; height: 100%; object-fit: cover }
+.window :is(img, span) { transition: opacity .25s }
+.blind { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .25s }
+.window::after { content: ""; position: absolute }
+.windows figcaption { padding-top: 12px; border-top: 8px solid #453c55; overflow-wrap: anywhere }
+.windows figcaption > * { display: block; line-height: 1.45 }
+.windows figcaption span { color: #b9b1c6; font-size: 15px }
+[data-lit="off"] .window { background: #221c2d; box-shadow: none }
+[data-lit="off"] .window :is(img, span) { opacity: 0 }
+[data-lit="off"] .blind { opacity: 1 }
+.projects #join { --band: 93px }
+.door { flex: 1 1 min(340px, 100%); max-width: 520px; height: auto }
+
+/* Team */
+.team .arrival { --x: 27.28%; --y: 19.04% }
+.monitor { flex: 1.35 1 min(420px, 100%); max-width: max(420px, (100svh - 300px) * 1.55); margin-inline: auto }
+.case { padding: clamp(14px, 2vw, 30px); border-radius: 28px; background: var(--ink); color: #b9b1c6 }
+.glass { overflow: hidden; border-radius: 34px / 28px; background: var(--screen); box-shadow: 0 0 80px rgba(190, 208, 232, .6) }
+.glass svg { display: block; width: 100%; height: auto }
+.case p { display: flex; justify-content: space-between; padding-top: 12px }
+.case .lamp { margin-right: 10px }
+.stand { width: 110px; height: clamp(40px, 9svh, 118px); margin: 0 auto; background: linear-gradient(var(--ink), var(--ink)) 50% 0 / 32px 100% no-repeat, linear-gradient(var(--ink), var(--ink)) 0 100% / 100% 14px no-repeat }
+.team .stage { padding-bottom: 0; align-items: flex-end }
+.team .pitch { align-self: center }
+.team .pitch p { max-width: 36ch }
+#people { position: relative; box-sizing: border-box; overflow: hidden; padding: clamp(48px, 8svh, 80px) var(--edge) 20px }
+#people .line { position: absolute; top: 0; left: 0; width: 100%; height: clamp(56px, 9svh, 90px) }
+#people > div { position: relative }
+.cameras { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 190px), 1fr)); gap: 22px clamp(14px, 2vw, 28px); margin-top: 32px }
+.cameras article { position: relative; padding-top: calc(var(--drop) * .5) }
+/* The wire each row hangs from. */
+.cameras article::before { content: ""; position: absolute; top: -12px; left: -40px; right: -40px; height: 2px; background: var(--ink) }
+.camera { position: relative; height: 100%; padding: 10px 10px 12px; border-radius: 14px; background: var(--ink); color: #ece8f0; transform-origin: 50% calc(var(--drop) * -.5 - 12px) }
+.camera > svg { position: absolute; bottom: calc(100% - 4px); left: calc(50% - 20px); width: 40px; height: calc(var(--drop) * .5 + 16px) }
+.portrait { height: clamp(84px, (100svh - 540px) / 2, 260px); display: grid; place-items: center; overflow: hidden; border-radius: 16px / 13px; background: var(--screen); color: #4d4860; font-size: 14px }
+.portrait img { width: 100%; height: 100%; object-fit: cover }
+.cam { display: flex; justify-content: space-between; align-items: center; padding-top: 6px; color: #b9b1c6; font-size: 14px }
+.camera h3 { font-size: 16px; overflow-wrap: anywhere }
+.camera h3 + p { font-size: 14px; line-height: 1.35 }
+.team #join { --band: 0px }
+.letter-paper { flex: 1.3 1 min(400px, 100%); padding: clamp(20px, 2.4vw, 32px); background: var(--screen); box-shadow: 0 0 90px rgba(190, 208, 232, .28) }
+.board #join .letter-paper p { margin: 0; font-size: 16px }
+.letter-paper p > span:first-child:not(.cursor) { color: var(--wine) }
+.board #join .letter-paper .hello { margin: 16px 0 }
+.letter-paper address { margin-bottom: 20px; font-style: normal; white-space: pre-line }
+.team #join .band { position: absolute; bottom: 0; left: 0; right: 0 }
+.team #join { padding-bottom: 125px }
+
+/* Resources */
+.resources .hero { background: linear-gradient(var(--paper), var(--mist) 62%) }
+.resources .arrival { --x: 14.5%; --y: 11.04% }
+.packs { display: grid; gap: 4px; margin-bottom: 22px; line-height: 1.35 }
+.packs li { display: flex; align-items: center; gap: 14px }
+.packs svg { flex: none; width: 28px; height: 38px }
+.resources .stage { padding-bottom: 0; align-items: flex-end }
+.resources .pitch { flex-basis: 300px; align-self: center }
+.board.resources h1 { font-size: clamp(48px, 5vw, 84px) }
+.machine { --can: clamp(34px, (100svh - 480px) / 5.6, 74px); flex: 2 1 min(620px, 100%); max-width: 900px; padding: clamp(12px, 1.6vw, 22px) clamp(12px, 1.6vw, 22px) 18px; border-radius: 18px 18px 0 0; background: var(--ink); color: #ece8f0 }
+.board .machine :focus-visible { outline-color: var(--rose) }
+.sign { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 4px 10px }
+.sign span:first-child { font: clamp(26px, 2.6vw, 38px)/1 var(--display) }
+.sign span + span { color: var(--rose) }
+.inside { display: flex; flex-wrap: wrap; gap: 18px }
+.machine .glass { flex: 1.6 1 min(340px, 100%); min-width: 0; padding-bottom: 10px; border-radius: 6px; background: linear-gradient(var(--ink), var(--ink)) 0 100% / 100% 10px no-repeat, var(--screen); color: var(--ink); box-shadow: 0 0 110px rgba(211, 220, 232, .75) }
+.shelf { padding: 5px clamp(8px, 1.2vw, 18px) 0 }
+.shelf > p { font-size: 14px; font-weight: 600; line-height: 1.4 }
+.shelf > div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: linear-gradient(var(--ink), var(--ink)) 0 100% / 100% 22px no-repeat }
+.shelf button { min-width: 0; padding: 0; border: 0; background: none }
+.shelf svg { display: block; width: 100%; height: var(--can); overflow: visible; transition: translate .2s }
+.shelf button:hover svg { translate: 0 -4px }
+.board .shelf button:focus-visible { outline-color: var(--wine); outline-offset: -2px }
+.shelf span { display: block; background: var(--ink); color: #ece8f0; font-size: 14px; line-height: 22px }
+.pack { fill: var(--ink); stroke: var(--ink); stroke-width: 1.5 }
+.shelf button:hover .pack { fill: var(--wine) }
+.wrap { fill: #d3dce8 }
+.wrap[data-soon] { fill: var(--rose) }
+.shelf [aria-pressed="true"] .pack { fill: none; stroke-dasharray: 3 3 }
+.shelf [aria-pressed="true"] .wrap { fill: none }
+.hatch { flex: 1 1 min(230px, 100%); min-width: 0; display: flex; flex-direction: column; justify-content: flex-end }
+.hatch > p { margin-bottom: 8px; color: #b9b1c6; font-size: 15px }
+.hatch [role="status"] { flex: 1; min-height: 240px; display: flex; flex-direction: column; justify-content: flex-end; padding: 12px; overflow: hidden; border: 2px solid #453c55; background: #0b0910 }
+.item { padding: 14px 16px; background: var(--paper); color: var(--ink) }
+.item > p { font-size: 15px; line-height: 1.45 }
+.item > p:first-child { color: var(--wine) }
+.board .item h2 { margin: 2px 0 4px; font: 600 20px/1.25 "IBM Plex Mono", monospace }
+.item > :last-child { min-height: 44px; display: flex; align-items: center }
+.item a { overflow-wrap: anywhere }
+#stock form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: clamp(12px, 2.4svh, 24px) 0 }
+.grep { flex: 1 1 260px; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 0 16px; background: var(--screen); color: var(--ink) }
+.grep label { color: var(--wine); white-space: nowrap }
+.grep input { flex: 1; min-width: 0; height: 48px; border: 0; background: none }
+.grep input::placeholder { color: #4d4860; opacity: 1 }
+#stock .button { padding-inline: 14px }
+#stock [role="status"] { color: #b9b1c6 }
+.aisles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 24px clamp(16px, 2vw, 32px) }
+.aisles > div { padding-top: 12px; border-top: 1px solid #453c55 }
+.aisles h3 { margin-bottom: 10px; color: var(--rose) }
+.aisles ul { display: grid; gap: 12px }
+.aisles li { display: flex; gap: 10px; font-size: 15px; line-height: 1.4 }
+.aisles li > span { flex: 0 0 2.4ch; color: #b9b1c6 }
+.aisles li > div { min-width: 0 }
+.aisles p { color: #cdc6d8; font-size: 14px }
+.none { padding: 22px 0; border-top: 1px solid #453c55 }
+
+@media (min-width: 56.0625rem) {
+  .cameras { grid-template-columns: repeat(5, minmax(0, 1fr)) }
+  #stock { padding-left: clamp(44px, 8vw, 120px) }
+  .aisles:has(> :nth-child(5)) { grid-template-columns: repeat(5, minmax(0, 1fr)) }
+}
+/* Short windows: a smaller band, and shorter blurbs. The machine shows the full text. */
+@media (min-width: 56.0625rem) and (max-height: 880px) {
+  .band { height: 62px }
+  .band svg { width: 150%; transform: scale(.6667); transform-origin: 0 0 }
+  .events .wires.low { bottom: 60px }
+  .projects #join { --band: 62px }
+  .team #join { padding-bottom: 86px }
+  .board h1 { font-size: clamp(52px, 5.6vw, 84px) }
+  .board h2 { font-size: clamp(36px, 3.6vw, 52px) }
+  .aisles ul { gap: 8px }
+  .aisles p { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.35 }
+  .dial button { min-height: 60px; padding-block: 4px }
+  #log ol { margin-top: 14px }
+  #log li { padding-block: 9px }
+}
+@media (max-width: 56rem) {
+  .board { --top: 116px }
+  .masthead nav { gap: 0 18px }
+  .masthead nav a { min-height: 44px }
+  .team .wires, .resources .wires { display: none }
+  .stage { gap: 24px; padding-top: 20px }
+  .events .pitch, .projects .pitch { padding-top: 16px }
+  .team .stage, .resources .stage, .events .stage { align-content: space-between }
+  .machine { --can: 50px }
+  .guided { padding-block: 56px }
+  .portrait { height: 140px }
+  .window { height: clamp(130px, 40vw, 300px) }
+  .projects .hero { min-height: 90svh }
+  .faders { grid-template-columns: repeat(auto-fit, minmax(min(46%, 150px), 1fr)) }
+  .faders > div:last-child:nth-child(odd) { grid-column: 1 / -1 }
+  .faders input { height: 120px }
+}
+@media (max-width: 42rem) {
+  .board { --top: 112px }
+  .masthead nav { gap: 0 12px; font-size: 14px }
+  .floor .windows { gap: 20px 10px }
+  .windows figcaption, .windows figcaption span { font-size: 13px }
+}
+
+@media (max-width: 24rem) { .board { --top: 156px } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .cursor, .lamp { animation: blink 1.2s steps(1) infinite }
+  @keyframes blink { 50% { opacity: 0 } }
+  .hero h1 { animation: rise .7s backwards cubic-bezier(.2, .9, .3, 1.1) }
+  .pitch :is(p, .button, li) { animation: rise .6s .2s backwards ease-out }
+  @keyframes rise { from { opacity: 0; transform: translateY(28px) } }
+  .hero .band svg { animation: weave 1s .3s backwards ease-out }
+  @keyframes weave { from { clip-path: inset(0 100% 0 0) } }
+  .television { animation: rise .8s .1s backwards ease-out }
+  .aerial { transform-origin: 50% 100%; animation: tremble 5s infinite }
+  @keyframes tremble { 0%, 90%, 100% { transform: none } 92% { transform: rotate(.7deg) } 95% { transform: rotate(-.6deg) } }
+  .monitor, .machine { animation: rise .8s .1s backwards ease-out }
+  .camera { animation: sway 5s calc(var(--sway) * -1.7s) infinite alternate ease-in-out }
+  @keyframes sway { from { transform: rotate(-.8deg) } to { transform: rotate(.8deg) } }
+  .item { animation: fall .45s cubic-bezier(.3, 1.3, .6, 1) }
+  @keyframes fall { from { transform: translateY(-140px); opacity: 0 } }
+  .hello { animation: typed .5s steps(24) }
+  @keyframes typed { from { clip-path: inset(0 100% 0 0) } }
+  .feet { animation: pace 9s infinite }
+  @keyframes pace { 0%, 60%, 100% { transform: none } 70%, 90% { transform: translateX(-34px) } }
+}
+@media (prefers-reduced-motion: reduce) { .board * { transition: none !important } }

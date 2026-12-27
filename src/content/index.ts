@@ -2,7 +2,11 @@ export const base = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
 
 export const homePath = base + '/'
 export const clubPath = (id: string) => `${base}/${id}`
-export const resourcesPath = base + '/resources'
+
+// Pages about the whole board, in the order the wire visits them.
+export const boardPages = ['entropy', 'events', 'projects', 'team', 'resources'] as const
+export type BoardPageId = typeof boardPages[number]
+export const boardPath = (id: BoardPageId) => `${base}/${id}`
 
 // Order along the wire.
 export const clubIds = ['programming', 'mavericks', 'technocrats', 'gdg'] as const
@@ -10,13 +14,14 @@ export type ClubId = typeof clubIds[number]
 
 export type Link = { label: string, url: string }
 export type Entry = { name: string, about: string }
+export type Person = { name: string, photo: string }
 export type Slot = { title: string, when: string }
 export type Club = {
   name: string
   short: string
   description: string
   intro: string
-  coordinators: string[]
+  coordinators: Person[]
   links: Link[]
   offerings: Entry[]
   queue: Slot[]
@@ -24,22 +29,34 @@ export type Club = {
 }
 export type Line = { name: string, title: string, when: string, about: string }
 export type Resource = { drawer: string, kind: string, title: string, about: string, url: string }
+export type BoardEvent = { title: string, host: string, month: string, year: string, details: string }
+export type Project = { club: string, name: string, about: string, makers: string, year: string, photo: string, url: string }
 export type Content = {
   intro: string
   clubs: Record<ClubId, Club>
   exchange: { members: string, partners: string, lines: Line[] }
-  entropy: { about: string, detail: string, activities: string[], next: string, links: Link[] }
+  entropy: { about: string, detail: string, day: string, night: string, activities: Entry[], next: string, links: Link[], sponsors: Link[] }
   directory: { cultural: string[], sports: string[], welfare: string[] }
-  contact: { note: string, email: string, address: string, roles: { role: string, name: string }[] }
-  events: { when: string, title: string, host: string }[]
+  contact: { note: string, email: string, address: string, roles: (Person & { role: string })[] }
+  events: BoardEvent[]
+  projects: Project[]
   resources: Resource[]
 }
 
 export const pending = 'To be announced'
 export const orPending = (value: string) => value || pending
-export const names = (people: string[]) => people.join(', ') || pending
+export const names = (people: Person[]) => people.map(({ name }) => name).join(', ') || pending
 export const host = (url: string) => new URL(url).hostname.replace(/^www\./, '')
 export const upNext = ({ queue }: Club): Slot[] => queue.length ? queue : [{ title: 'Next event', when: '' }]
+export const slug = (name: string) => name.toLowerCase().replace(/\s+/g, '-')
+export const mailto = (email: string, subject: string) => `mailto:${email}?subject=${encodeURIComponent(subject)}`
+
+export const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] as const
+const position = ({ month, year }: BoardEvent) => Number(year) * 12 + months.indexOf(month as typeof months[number])
+// An event stays upcoming until its month is over, or while its year is unknown.
+export const isPast = (event: BoardEvent, now = new Date()) =>
+  Boolean(event.year) && position(event) < now.getFullYear() * 12 + now.getMonth()
+export const newestFirst = (events: BoardEvent[]) => events.toSorted((a, b) => position(b) - position(a))
 export const clubList = (content: Content) => clubIds.map(id => ({ id, ...content.clubs[id] }))
 export const boards = (content: Content) => ({
   technical: clubList(content).map(club => club.short),

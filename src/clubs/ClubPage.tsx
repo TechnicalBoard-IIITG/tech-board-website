@@ -3,7 +3,7 @@ import '@fontsource/ibm-plex-mono/latin-500.css'
 import '@fontsource/ibm-plex-mono/latin-600.css'
 import '@fontsource/workbench/latin-400.css'
 import logo from '../../public/techboard.svg'
-import { clubList, clubPath, homePath, resourcesPath, type ClubId } from '../content'
+import { clubList, clubPath, homePath, boardPages, boardPath, type BoardPageId, type ClubId } from '../content'
 import { getContent } from '../content/store'
 import { Arrival } from './Arrival'
 import { ClubMotion } from './clubMotion'
@@ -11,7 +11,7 @@ import { SignalHandoff } from './SignalHandoff'
 import './club.css'
 
 export { Arrival }
-export type PageId = ClubId | 'resources'
+export type PageId = ClubId | BoardPageId
 
 export function ClubNav({ sections }: { sections: [string, string][] }) {
   return <nav aria-label="Main">
@@ -26,8 +26,10 @@ const span = (from: number, to: number) => `M${from} 40Q${(from + to) / 2} 104 $
 
 async function Wire({ id }: { id: PageId }) {
   const clubs = clubList(await getContent())
-  // Resources hangs just before the first pole.
   const current = clubs.findIndex(club => club.id === id)
+  // Board pages lead to each other, then join the clubs at the first pole.
+  const boardIndex = boardPages.indexOf(id as BoardPageId)
+  const nextBoard = boardIndex < 0 ? undefined : boardPages[boardIndex + 1]
   const next = clubs[(current + 1) % clubs.length]
   // The last club leaves on the right and comes back in on the left.
   const route = current < 0 ? [span(-180, 180)] : current < poles.length - 1
@@ -36,9 +38,9 @@ async function Wire({ id }: { id: PageId }) {
 
   return <footer className="wire">
     <div className="weave" aria-hidden="true" />
-    <a className="next" href={clubPath(next.id)}>
-      <span>next on the wire</span>
-      <strong>{next.short}</strong>
+    <a className="next" href={nextBoard ? boardPath(nextBoard) : clubPath(next.id)}>
+      <span>{nextBoard && <span className="node" aria-hidden="true" />}next on the wire</span>
+      <strong>{nextBoard ?? next.short}</strong>
     </a>
     <nav aria-label="Clubs">
       <svg viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
@@ -57,9 +59,7 @@ async function Wire({ id }: { id: PageId }) {
     </nav>
     <div className="ways">
       <a href={current < 0 ? homePath : `${homePath}#${id}`}>cd .. (back to the Technical Board)</a>
-      {current < 0
-        ? <span>These sites belong to other people. Prices and terms can change.</span>
-        : <a href={`${resourcesPath}#${id}`}><span className="node" aria-hidden="true" />open resources</a>}
+      {current >= 0 && <a href={`${boardPath('resources')}#${id}`}><span className="node" aria-hidden="true" />open resources</a>}
     </div>
   </footer>
 }
@@ -67,7 +67,7 @@ async function Wire({ id }: { id: PageId }) {
 export function ClubPage({ id, children }: { id: PageId, children: ReactNode }) {
   return <>
     <a className="skip" href="#main">Skip to content</a>
-    <div className={'club ' + id}>{children}</div>
+    <div className={`club ${boardPages.includes(id as BoardPageId) ? 'board ' : ''}${id}`}>{children}</div>
     <Wire id={id} />
     <ClubMotion id={id} />
     <SignalHandoff />

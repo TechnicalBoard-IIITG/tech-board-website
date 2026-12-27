@@ -114,8 +114,8 @@ function shared() {
       clipPath: 'inset(0 0% 0 0)', ease: 'none', scrollTrigger: scrub(document.querySelector('.gamosa')!, 'top 100%', 'top 45%'),
     })
   }
-  const joinHeading = document.querySelector('#join h2, #add h2')!
-  if (!document.querySelector('.programming')) {
+  const joinHeading = document.querySelector('#join h2')!
+  if (!document.querySelector('.programming, .board')) {
     const split = SplitText.create(joinHeading, { type: 'words', tag: 'span' })
     gsap.from(split.words, { yPercent: 60, opacity: 0, stagger: 0.09, duration: 0.7, ease: 'power3.out', scrollTrigger: enter(joinHeading) })
   }
@@ -132,12 +132,24 @@ function shared() {
   ScrollTrigger.create({ trigger: nav, start: 'clamp(top 95%)', onEnter: carry(true), onLeaveBack: carry(false) })
 }
 
-function resources() {
-  // Two loose cards drop on to the desk.
-  gsap.from('.blank svg > *', { y: -160, rotation: i => [9, -7][i] ?? 0, opacity: 0, transformOrigin: '50% 50%', stagger: 0.14, duration: 0.8, ease: 'back.out(1.3)', scrollTrigger: enter(document.querySelector('.blank')!) })
+// The five board pages share one vocabulary: prompts type, headings rise and
+// anything marked data-stagger arrives in order.
+function board() {
+  for (const prompt of all('.prompt')) {
+    gsap.fromTo(prompt, { clipPath: 'inset(0 100% 0 -10vw)' }, {
+      clipPath: 'inset(0 0% 0 -10vw)', duration: 0.6, ease: `steps(${prompt.textContent!.length})`, clearProps: 'clipPath', scrollTrigger: enter(prompt, 92),
+    })
+  }
+  for (const heading of all('.board :is(.rise, #join h2)')) {
+    const split = SplitText.create(heading, { type: 'words,chars', tag: 'span' })
+    gsap.from(split.chars, { yPercent: 70, opacity: 0, stagger: 0.02, duration: 0.5, ease: 'power3.out', scrollTrigger: enter(heading, 92) })
+  }
+  for (const list of all('[data-stagger]')) {
+    gsap.from(list.children, { y: Number(list.dataset.stagger), opacity: 0, stagger: 0.06, duration: 0.6, ease: 'back.out(1.3)', clearProps: 'transform,opacity', scrollTrigger: enter(list, 92) })
+  }
 }
 
-const motions = { resources, programming, technocrats, mavericks, gdg }
+const motions = { entropy: board, events: board, projects: board, team: board, resources: board, programming, technocrats, mavericks, gdg }
 
 export function ClubMotion({ id }: { id: PageId }) {
   useLayoutEffect(() => {

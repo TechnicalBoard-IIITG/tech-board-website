@@ -49,9 +49,17 @@ Each page tells one story: the crimson signal lands on the overhead wire, runs i
 
 The programming sheet moves during load, so ScrollTrigger refreshes when `feed` ends. Judge, marble and cord timers check reduced motion before starting.
 
-## Resources
+## Board pages
 
-Cards deal out one by one whenever the drawer, kind or search adds them. Two blank cards drop beside “Found something better?”. The woven runner, wire and arrival signal match the club pages.
+Shared motion lives in `board()` in `clubMotion.ts` and at the end of `board.css`. Prompts type, headings rise letter by letter and lists marked `data-stagger` arrive in order.
+
+- **Entropy:** 1,000 or so squares drift from their letter to a fixed random place. The seed is fixed so the server and browser draw the same word.
+- **Events:** the static redraws every 90 ms and pauses offscreen. Each empty month brings the figure closer.
+- **Projects:** lights fade per floor and reveal blinds, some with someone behind them.
+- **Team:** the eye follows the pointer and blinks every five seconds. Cameras sway on the wire.
+- **Resources:** the chosen item falls into the hatch.
+
+The woven band on Events, Projects, Team and Resources is generated from the current choice by `weave.tsx`. With reduced motion everything still works but changes at once.
 
 ## Section sizing
 
