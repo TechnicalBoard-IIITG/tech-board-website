@@ -39,10 +39,16 @@ test('the wire runs through all four clubs and back to the board', async ({ page
 
 test('the signal moves between pages as a view transition', async ({ page }) => {
   await page.addInitScript(() => {
+    // Under load the browser occasionally skips the transition. Keep what the old page saw.
+    addEventListener('pageswap', event => {
+      const { viewTransition } = event as PageSwapEvent
+      sessionStorage.left = `offered ${Boolean(viewTransition)}, ${document.visibilityState}, at ${Math.round(performance.now())}ms`
+      viewTransition?.ready.catch(error => { sessionStorage.left += ', ' + error })
+    })
     addEventListener('pagereveal', event => {
       const { viewTransition } = event as PageRevealEvent
       const report = (text: string) => { document.documentElement.dataset.transition = text }
-      if (!viewTransition) return report('none')
+      if (!viewTransition) return report('none, old page: ' + sessionStorage.left)
       viewTransition.ready.then(() => {
         const groups = document.getAnimations().map(animation => (animation.effect as KeyframeEffect).pseudoElement)
         report(groups.join(' '))

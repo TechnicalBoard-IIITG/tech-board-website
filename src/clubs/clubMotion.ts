@@ -4,7 +4,7 @@ import { useLayoutEffect } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SplitText } from 'gsap/SplitText'
-import type { ClubId } from './ClubPage'
+import type { PageId } from './ClubPage'
 
 gsap.registerPlugin(ScrollTrigger, SplitText)
 
@@ -114,7 +114,7 @@ function shared() {
       clipPath: 'inset(0 0% 0 0)', ease: 'none', scrollTrigger: scrub(document.querySelector('.gamosa')!, 'top 100%', 'top 45%'),
     })
   }
-  const joinHeading = document.querySelector('#join h2')!
+  const joinHeading = document.querySelector('#join h2, #add h2')!
   if (!document.querySelector('.programming')) {
     const split = SplitText.create(joinHeading, { type: 'words', tag: 'span' })
     gsap.from(split.words, { yPercent: 60, opacity: 0, stagger: 0.09, duration: 0.7, ease: 'power3.out', scrollTrigger: enter(joinHeading) })
@@ -132,9 +132,14 @@ function shared() {
   ScrollTrigger.create({ trigger: nav, start: 'clamp(top 95%)', onEnter: carry(true), onLeaveBack: carry(false) })
 }
 
-const motions = { programming, technocrats, mavericks, gdg }
+function resources() {
+  // Two loose cards drop on to the desk.
+  gsap.from('.blank svg > *', { y: -160, rotation: i => [9, -7][i] ?? 0, opacity: 0, transformOrigin: '50% 50%', stagger: 0.14, duration: 0.8, ease: 'back.out(1.3)', scrollTrigger: enter(document.querySelector('.blank')!) })
+}
 
-export function ClubMotion({ id }: { id: ClubId }) {
+const motions = { resources, programming, technocrats, mavericks, gdg }
+
+export function ClubMotion({ id }: { id: PageId }) {
   useLayoutEffect(() => {
     const media = gsap.matchMedia()
     media.add('(prefers-reduced-motion: no-preference)', () => {

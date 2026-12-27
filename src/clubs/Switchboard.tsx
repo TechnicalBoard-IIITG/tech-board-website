@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Arrival } from './Arrival'
+import type { Content } from '../content'
 import { prefersStill } from './still'
 
-// 21 columns by 7 rows is 147 sockets: 146 members and one left for the visitor.
+// 21 columns by 7 rows. One socket is left for the visitor.
 const columns = 21
 const rows = 7
 const socket = (column: number, row: number) => ({ x: 166 + column * 26, y: 284 + row * 47 })
@@ -23,19 +24,19 @@ for (let row = 0; row < rows; row++) for (let column = 0; column < columns; colu
 }
 
 const y = 384
-const lines = [
-  { name: 'The shell', mid: '#57caff', soft: '#e2effd', x: 808, title: 'From Boot to Shell', when: 'October 2026', about: 'Our most recent event, on getting comfortable with the shell.' },
-  { name: 'The cloud', mid: '#ff9b91', soft: '#fde7e4', x: 947, title: 'Google Cloud Quiz and Skill Showdown', when: 'May 2026', about: 'A quiz and a skills contest on Google Cloud.' },
-  { name: 'A hackathon', mid: '#ffd427', soft: '#fff3cf', x: 1086, title: 'TechSprint Hackathon: Final Pitching Showdown', when: 'January 2026', about: 'The last round of TechSprint, where teams pitched what they had built.' },
-  { name: 'GitHub', mid: '#5cdb6d', soft: '#dff5e3', x: 1225, title: 'Mastering GitHub Basics', when: 'January 2026', about: 'A hands-on workshop for beginners.' },
-].map((line, i) => ({ ...line, color: colors[i] }))
+// Colors and positions of the four sockets. Their events come from the content.
+const sockets = [
+  { mid: '#57caff', soft: '#e2effd', x: 808 }, { mid: '#ff9b91', soft: '#fde7e4', x: 947 },
+  { mid: '#ffd427', soft: '#fff3cf', x: 1086 }, { mid: '#5cdb6d', soft: '#dff5e3', x: 1225 },
+].map((socket, i) => ({ ...socket, color: colors[i] }))
 
 const cables = [
   ['M-10 54Q160 162 340 112', 340], ['M-10 30Q190 150 420 112', 420], ['M-10 8Q220 140 500 112', 500],
   ['M1450 14Q1220 140 940 112', 940], ['M1450 40Q1260 156 1020 112', 1020], ['M1450 66Q1290 164 1100 112', 1100],
 ] as const
 
-export function Switchboard() {
+export function Switchboard({ members, lines: events }: Content['exchange']) {
+  const lines = sockets.map((socket, i) => ({ ...socket, ...events[i] }))
   const [selected, setSelected] = useState(0)
   const [live, setLive] = useState(true)
   const [end, setEnd] = useState({ x: lines[0].x, y })
@@ -86,7 +87,7 @@ export function Switchboard() {
 
   return <section id="exchange" className="panel" aria-label="Exchange">
     <div className="board">
-      <svg viewBox="0 0 1440 800" role="img" aria-label={`A telephone switchboard with 146 member sockets. Your cord is plugged into ${line.name}.`}>
+      <svg viewBox="0 0 1440 800" role="img" aria-label={`A telephone switchboard with ${members} member sockets. Your cord is plugged into ${line.name}.`}>
         <g stroke="#1f1f1f" strokeWidth="2.4" fill="none">{cables.map(([d]) => <path key={d} d={d} />)}</g>
         {/* Beyond the drawing, poles carry the same wires on to the edges of wide windows. */}
         <g stroke="#1f1f1f" strokeWidth="2.4" fill="none">
@@ -102,7 +103,7 @@ export function Switchboard() {
           <rect x="48" y="646" width="1344" height="124" rx="62" fill={line.mid} />
           <rect x="138" y="180" width="574" height="428" rx="32" fill="#fff" /><rect x="734" y="180" width="568" height="428" rx="32" fill="#fff" />
         </g>
-        <text x="426" y="236" textAnchor="middle" fontSize="27" fontWeight="700">146 members on the line</text>
+        <text x="426" y="236" textAnchor="middle" fontSize="27" fontWeight="700">{members} members on the line</text>
         {rims.map((d, i) => <path key={i} className="members" d={d} fill={colors[i]} />)}
         <path d={holes} fill="#fff" />
         <circle cx={me.x} cy={me.y} r="18" fill="#fff" stroke="#1f1f1f" strokeWidth="8" />

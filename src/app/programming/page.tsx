@@ -2,12 +2,13 @@ import type { Metadata, Viewport } from 'next'
 import '@fontsource/ibm-plex-mono/latin-700.css'
 import { Arrival, ClubNav, ClubPage } from '../../clubs/ClubPage'
 import { Judge } from '../../clubs/Judge'
-import { clubs, email, pending } from '../../content'
+import { host, names, orPending, upNext } from '../../content'
+import { getContent } from '../../content/store'
 import '../../clubs/programming.css'
 
-export const metadata: Metadata = {
-  title: 'Programming Club, IIIT Guwahati',
-  description: clubs[0].description,
+export async function generateMetadata(): Promise<Metadata> {
+  const { clubs } = await getContent()
+  return { title: 'Programming Club, IIIT Guwahati', description: clubs.programming.description }
 }
 export const viewport: Viewport = { themeColor: '#aeb3a6' }
 
@@ -36,13 +37,6 @@ const weave = Array.from({ length: 18 }, (_, row) => Array.from({ length: 190 },
   return on ? 'X' : ' '
 }).join('')).join('\n')
 
-const jobs = [
-  ['Contests', 'Timed problem sets against your friends. The first one is always the hardest to turn up for.'],
-  ['Workshops', 'Sit down with a laptop, leave having written something that runs.'],
-  ['Projects', 'Build software in a team, with code review and merge conflicts included.'],
-  ['Guest lectures', 'People from industry on what they work on and how they work.'],
-]
-
 // Panels hinge on their creases, so clubMotion can open each strip fold by fold.
 function Strip({ k, y }: { k: number, y: number }) {
   const count = 2 ** k
@@ -55,7 +49,9 @@ function Strip({ k, y }: { k: number, y: number }) {
   </g>
 }
 
-export default function Programming() {
+export default async function Programming() {
+  const { clubs, contact: { email } } = await getContent()
+  const club = clubs.programming
   return <ClubPage id="programming">
     <div className="printer">
       <svg className="overhead" viewBox="0 0 1440 124" aria-hidden="true">
@@ -81,7 +77,7 @@ export default function Programming() {
               <svg viewBox="0 0 65 16" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><path d={banner('PROGRAMMING', 0) + banner('CLUB', 9)} /></svg>
             </h1>
             <div className="pair">
-              <p>A student club for coding and building software. Every skill level is welcome, including none yet.</p>
+              <p>{club.intro}</p>
               <pre>{`JOB ....... PROGCLUB
 OWNER ..... TECHNICAL BOARD
 COPIES .... 1 PER STUDENT
@@ -105,13 +101,13 @@ SKILL ..... ANY`}</pre>
 
           <section id="jobs" className="panel">
             <h2>What we run</h2>
-            <div className="jobs">{jobs.map(([name, about]) => <div key={name} className="print"><h3>{name}</h3><p>{about}</p></div>)}</div>
+            <div className="jobs">{club.offerings.map(({ name, about }) => <div key={name} className="print"><h3>{name}</h3><p>{about}</p></div>)}</div>
           </section>
 
           <section id="queue" className="panel">
             <h2>Print queue</h2>
-            <ol>{['Next contest', 'Next workshop', 'Next guest lecture'].map((job, i) =>
-              <li key={job} className="print"><strong>{i ? 'QUEUED' : 'PRINTING'}</strong><span>{job}</span><span>{pending}</span></li>)}
+            <ol>{upNext(club).map(({ title, when }, i) =>
+              <li key={i} className="print"><strong>{i ? 'QUEUED' : 'PRINTING'}</strong><span>{title}</span><span>{orPending(when)}</span></li>)}
             </ol>
           </section>
 
@@ -120,10 +116,10 @@ SKILL ..... ANY`}</pre>
           <section id="join" className="panel">
             <h2>Tear here and turn up</h2>
             <div className="pair">
-              <div><p>You don’t need a rating or a finished project. Write to the gymkhana and ask for the Programming Club, or find a coordinator on campus.</p>
+              <div><p>{club.join}</p>
                 <a className="button" href={'mailto:' + email}>{email}</a></div>
-              <div><p>COORDINATORS</p><p><strong>{pending}</strong></p>
-                <a href={clubs[0].links[0][1]}>Club page on iiitg.ac.in</a>
+              <div><p>COORDINATORS</p><p><strong>{names(club.coordinators)}</strong></p>
+                <a href={club.links[0].url}>Club page on {host(club.links[0].url)}</a>
                 <p>*** END OF JOB ***</p></div>
             </div>
           </section>

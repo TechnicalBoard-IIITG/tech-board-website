@@ -27,6 +27,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      - run: pnpm build:server
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test
       - name: Export for GitHub Pages

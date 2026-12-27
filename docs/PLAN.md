@@ -64,5 +64,13 @@
 - [ ] Add the official GDG logo when the chapter supplies the file.
 - [ ] Complete independent review and check on a physical phone.
 
+## 13. Editable content and resources
+- [x] Move every name, date, link, event and description into one content model with an admin form at `/admin`. Validate on the server, keep each save as a restorable version and refuse saves that would overwrite another editor. Checked in [browser tests](../tests/admin.spec.ts).
+- [x] Keep the static export for GitHub Pages and add a server build for editing.
+- [x] Build the resource catalogue from the supplied board and link it from the homepage, terminal and club pages. Checked in [browser tests](../tests/resources.spec.ts).
+- [x] Settle the club drawings and text by the time their section fills the screen.
+- [ ] Choose a host and database, set the production password and load confirmed names and dates.
+- [ ] Add the resource page to Home.fig.
+
 ## Later
-Tahoor can extend the motion with the optional network diagram or ambient sound. Define Express endpoints only when the board needs server-side data. Replace pending announcements and role contacts when supplied. Add future pages to the design and test plan in the same PR.
+Tahoor can extend the motion with the optional network diagram or ambient sound. Replace pending announcements and role contacts when supplied. Add future pages to the design and test plan in the same PR.

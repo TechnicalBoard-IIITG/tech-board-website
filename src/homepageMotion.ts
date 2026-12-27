@@ -15,7 +15,7 @@ const layer = (name: string) => `[data-layer="${name}"]`
 
 // Fire once the element is properly on screen. Blocks at the end of the page may
 // never climb that high, so they fire just before the scroll runs out.
-function onEnter(trigger: Element, line = 0.86) {
+function onEnter(trigger: Element, line = 0.94) {
   return {
     trigger,
     start: () => Math.min(
@@ -25,6 +25,19 @@ function onEnter(trigger: Element, line = 0.86) {
     toggleActions: 'play none none reset',
   }
 }
+
+// Sections fill one screen, so a block low in its section comes to rest low in
+// the window. Scroll-linked motion ends just before that, or at 60% if higher.
+function restLine(trigger: Element) {
+  const section = trigger.closest('main > *')!
+  const height = window.innerHeight
+  if (section.clientHeight > height * 1.05) return 'top 60%'
+  const offset = trigger.getBoundingClientRect().top - section.getBoundingClientRect().top
+  return `top ${Math.max(60, (offset / height) * 100 + 5)}%`
+}
+
+// The four clubs share one screen, so their text keeps pace with a quick scroll.
+const pace = (element: Element) => element.closest('#clubs') ? 0.55 : 1
 
 function revealHeader() {
   const title = SplitText.create('h1', { type: 'words,chars', tag: 'span' })
@@ -85,10 +98,10 @@ function revealRows() {
   for (const label of document.querySelectorAll('.label')) {
     gsap.fromTo(label, { clipPath: 'inset(0 100% 0 -6vw)' }, {
       clipPath: 'inset(0 0% 0 -6vw)',
-      duration: 0.7,
+      duration: 0.7 * pace(label),
       ease: `steps(${label.textContent!.length})`,
       clearProps: 'clipPath',
-      scrollTrigger: onEnter(label, 0.9),
+      scrollTrigger: onEnter(label),
     })
   }
 
@@ -97,9 +110,9 @@ function revealRows() {
       opacity: 0,
       y: row.matches('a, .links, .shortcuts') ? 0 : 32,
       ease: 'power3.out',
-      duration: 0.8,
+      duration: 0.8 * pace(row),
       clearProps: 'opacity,transform',
-      scrollTrigger: onEnter(row, 0.9),
+      scrollTrigger: onEnter(row),
     })
   }
 
@@ -111,7 +124,7 @@ function revealRows() {
       stagger: 0.07,
       ease: 'power2.out',
       clearProps: 'opacity,transform',
-      scrollTrigger: onEnter(list, 0.88),
+      scrollTrigger: onEnter(list),
     })
   }
 
@@ -119,7 +132,7 @@ function revealRows() {
     gsap.fromTo(article, { '--rule-scale': 0 }, {
       '--rule-scale': 1,
       ease: 'none',
-      scrollTrigger: { trigger: article, start: 'top 95%', end: 'top 55%', scrub: 0.4 },
+      scrollTrigger: { trigger: article, start: 'top 100%', end: () => restLine(article), scrub: 0.15 },
     })
   }
 }
@@ -134,8 +147,8 @@ function revealText(element: Element) {
   gsap.from(heading ? split.chars : split.words, {
     opacity: 0,
     y: heading ? '0.9em' : '0.8em',
-    stagger: { amount: heading ? 0.45 : 0.55 },
-    duration: 0.7,
+    stagger: { amount: (heading ? 0.45 : 0.55) * pace(element) },
+    duration: 0.7 * pace(element),
     ease: 'power3.out',
     scrollTrigger: onEnter(element),
   })
@@ -225,9 +238,9 @@ function flowText(source: HTMLElement[] | HTMLElement, target: HTMLSpanElement[]
     onUpdate: render,
     scrollTrigger: {
       trigger,
-      start: 'top 95%',
-      end: 'top 45%',
-      scrub: 0.5,
+      start: 'top 100%',
+      end: () => restLine(trigger),
+      scrub: 0.15,
       onRefresh: () => { measure(); render() },
     },
   })

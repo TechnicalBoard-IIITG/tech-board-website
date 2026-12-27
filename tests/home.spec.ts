@@ -421,6 +421,21 @@ test.describe('homepage motion', () => {
     }))).toBe(true)
   })
 
+  for (const height of [900, 720]) {
+    test(`club drawings and text settle as soon as the section fills a ${height}px window`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height })
+      const original = await page.locator('article pre').allTextContents()
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
+      await page.evaluate(() => scrollTo({ top: document.querySelector<HTMLElement>('#clubs')!.offsetTop, behavior: 'instant' }))
+      await page.waitForTimeout(900)
+      expect(await page.locator('article pre').allTextContents()).toEqual(original)
+      expect(await page.locator('#clubs *').evaluateAll(elements => elements.filter(element => {
+        const { opacity, transform } = getComputedStyle(element)
+        return Number(opacity) < 1 || (!new DOMMatrix(transform).isIdentity && !element.matches('.node'))
+      }).length)).toBe(0)
+    })
+  }
+
   test('Gymkhana directory reveals on scroll and settles with reduced motion', async ({ page }) => {
     const item = page.locator('#gymkhana .directory li').last()
     await expect(item).toHaveCSS('opacity', '1')

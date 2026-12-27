@@ -1,9 +1,17 @@
 'use client'
 
 import { useLayoutEffect, useRef, useState } from 'react'
-import { boards, clubPath, clubs, email, events, festival } from './content'
+import { clubPath, resourcesPath, type Club, type ClubId, type Content } from './content'
 
-function output(command: string) {
+type Props = {
+  clubs: (Club & { id: ClubId })[]
+  boards: Record<string, string[]>
+  events: Content['events']
+  festival: string
+  email: string
+}
+
+function output(command: string, { clubs, boards, events, festival, email }: Props) {
   switch (command) {
     case 'help':
       return `ls clubs       list clubs
@@ -12,6 +20,7 @@ cat clubs/*    read all four profiles
 entropy        festival details
 events         event log
 tree           Gymkhana directory
+resources      places to learn, by club
 contact        contact the Technical Board
 clear          clear terminal`
     case 'ls':
@@ -29,12 +38,15 @@ clear          clear terminal`
     case 'log':
     case 'events':
     case 'git log --events':
-      return events.map(event => event.join('  ')).join('\n')
+      return events.map(({ when, title, host }) => [when, title, host].join('  ')).join('\n')
     case 'tree':
     case 'tree ~/gymkhana':
       return <><a href="#gymkhana">Students’ Gymkhana Council</a>
         {Object.entries(boards).map(([name, members]) => name + '/ ' + members.join(', ')).join('\n')}
       </>
+    case 'resources':
+    case 'open resources':
+      return <a href={resourcesPath}>open resources/</a>
     case 'who':
     case 'contact':
       return <><a href="#contact">Technical Board</a><a href={'mailto:' + email}>{email}</a></>
@@ -48,7 +60,7 @@ clear          clear terminal`
   </div>)
 }
 
-export function Terminal() {
+export function Terminal(props: Props) {
   const [commands, setCommands] = useState(['ls clubs'])
   const input = useRef<HTMLInputElement>(null)
   const log = useRef<HTMLDivElement>(null)
@@ -74,7 +86,7 @@ export function Terminal() {
       <div className="output" ref={log} role="log" aria-label="Command output" tabIndex={0}>
         {commands.map((command, i) => <div key={i + ':' + command}>
           <div><span className="prompt">~ $</span> {command}</div>
-          {output(command)}
+          {output(command, props)}
         </div>)}
       </div>
       <form onSubmit={event => { event.preventDefault(); run(input.current!.value) }}>
@@ -84,7 +96,7 @@ export function Terminal() {
       </form>
     </div>
     <div className="shortcuts">
-      {['help', ...clubs.map(club => 'cat ' + club.id), 'entropy', 'tree'].map(command =>
+      {['help', ...props.clubs.map(club => 'cat ' + club.id), 'entropy', 'tree'].map(command =>
         <button key={command} onClick={() => run(command)}>{command}</button>
       )}
     </div>
