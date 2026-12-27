@@ -51,5 +51,9 @@
 - [x] Verify the production build and all 42 Chromium tests, and reopen the updated desktop and phone heroes in OpenPencil.
 - [x] Confirm GitHub About links to the existing Pages URL and check the deployment against main.
 
+## 11. Campus hero spacing
+- [x] Trim the empty sky above the wires and raise the artwork, title, and down arrow together.
+- [x] Verify the production build and all 44 Chromium tests, and reopen the updated desktop and phone heroes.
+
 ## Later
 Tahoor can extend the motion with the optional network diagram or ambient sound. Define Express endpoints only when the board needs server-side data. Replace pending announcements and role contacts when supplied. Add future pages to the design and test plan in the same PR.
