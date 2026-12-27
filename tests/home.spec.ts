@@ -527,6 +527,7 @@ for (const width of [320, 390, 768]) {
     test.use({ viewport: { width, height: 850 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' })
 
     test('cable dots stay clear of each other and names stay on screen', async ({ page }) => {
+      await page.evaluate(() => document.fonts.ready)
       const nodes = page.locator('.connection')
       const boxes = []
       const labels = []

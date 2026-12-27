@@ -433,8 +433,8 @@ nav { z-index: 1 }
   .connection { --node-x: var(--phone-x); --node-y: var(--phone-y) }
   .connection span { font-size: .6875rem }
   .connection:first-of-type { --label-offset: 1.5rem }
-  .connection:nth-of-type(3) { --label-offset: 2rem }
-  .connection:last-of-type { --label-offset: .5rem }
+  .connection:nth-of-type(3) { --label-offset: 2.5rem }
+  .connection:last-of-type { --label-offset: .875rem }
   .connection:first-of-type span { top: calc(50% + 16px); bottom: auto }
   .connection:first-of-type span::before { top: auto; bottom: 100% }
   .welcome { width: 60%; font-size: .875rem }
