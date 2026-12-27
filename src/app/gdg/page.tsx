@@ -5,34 +5,37 @@ import '@fontsource/figtree/latin-600.css'
 import '@fontsource/figtree/latin-700.css'
 import { ClubNav, ClubPage } from '../../clubs/ClubPage'
 import { Switchboard } from '../../clubs/Switchboard'
-import { clubs, pending } from '../../content'
+import { names, orPending, upNext } from '../../content'
+import { getContent } from '../../content/store'
 import '../../clubs/gdg.css'
 
-const club = clubs.find(({ id }) => id === 'gdg')!
-
-export const metadata: Metadata = { title: 'GDG on Campus, IIIT Guwahati', description: club.description }
+export async function generateMetadata(): Promise<Metadata> {
+  const { clubs } = await getContent()
+  return { title: 'GDG on Campus, IIIT Guwahati', description: clubs.gdg.description }
+}
 export const viewport: Viewport = { themeColor: '#ffffff' }
 
-const directory: [string, [string, string][]][] = [
-  ['What we run', [
-    ['Workshops', 'Hands-on, and pitched at beginners.'],
-    ['Hackathons', 'Build in a team, then pitch what you made.'],
-    ['Quizzes and showdowns', 'A friendly test of what you know.'],
-  ]],
-  ['Next on the line', [['Next event', pending], ['The one after that', pending]]],
-  ['Enquiries', [['Organisers', pending], ['Partners and speakers', pending], ['Part of', 'Technical Board, IIIT Guwahati']]],
-]
-
-export default function Gdg() {
+export default async function Gdg() {
+  const { clubs, exchange } = await getContent()
+  const club = clubs.gdg
+  const directory: [string, [string, string][]][] = [
+    ['What we run', club.offerings.map(({ name, about }) => [name, about])],
+    ['Next on the line', upNext(club).map(({ title, when }) => [title, orPending(when)])],
+    ['Enquiries', [
+      ['Organisers', names(club.coordinators)],
+      ['Partners and speakers', orPending(exchange.partners)],
+      ['Part of', 'Technical Board, IIIT Guwahati'],
+    ]],
+  ]
   return <ClubPage id="gdg">
     <header className="panel">
       <ClubNav sections={[['exchange', 'Exchange'], ['directory', 'Directory'], ['join', 'Join']]} />
       <h1>GDG on Campus</h1>
-      <p>The student developer community at IIIT Guwahati. We connect people who want to build things with the people and tools to do it.</p>
+      <p>{club.intro}</p>
     </header>
 
     <main id="main">
-      <Switchboard />
+      <Switchboard {...exchange} />
 
       <section id="directory" className="panel">
         <h2>Directory</h2>
@@ -46,8 +49,8 @@ export default function Gdg() {
 
       <section id="join" className="panel">
         <h2>Your line is open</h2>
-        <p>Join the chapter to hear about events and sign up for them. You don’t need any experience.</p>
-        <a className="line-in" href={club.links[0][1]}>
+        <p>{club.join}</p>
+        <a className="line-in" href={club.links[0].url}>
           <span className="plug" aria-hidden="true">
             <svg viewBox="0 0 900 130" preserveAspectRatio="xMaxYMid slice">
               <defs><pattern id="braid" width="88" height="72" patternUnits="userSpaceOnUse">

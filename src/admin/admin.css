@@ -1,0 +1,50 @@
+* { box-sizing: border-box }
+body { margin: 0; background: #ece8f0; color: #17131f; font: 1rem/1.5 "IBM Plex Mono", monospace }
+h1 { margin: 0; font-size: 1.25rem }
+button, input, textarea, select { font: inherit; color: inherit }
+button, select { min-height: 2.75rem }
+button { padding: 0 1rem; border: 1px solid #17131f; background: #fff; cursor: pointer }
+button:hover:not(:disabled) { background: #dcd5e4 }
+button:disabled { opacity: .45; cursor: default }
+button.primary { background: #a51d3a; border-color: #a51d3a; color: #fff }
+button.primary:hover:not(:disabled) { background: #7d1029 }
+:focus-visible { outline: 3px solid #a51d3a; outline-offset: 2px }
+input, textarea, select { width: 100%; padding: .5rem .75rem; border: 1px solid #766989; background: #fff }
+textarea { resize: vertical; field-sizing: content; min-height: 5.5rem }
+[aria-invalid="true"] { border: 2px solid #a51d3a }
+.hint, .problem { margin: .25rem 0 0; font-size: .875rem }
+.hint { color: #554a68 }
+.problem { color: #a51d3a; font-weight: 600 }
+
+.gate { min-height: 100svh; display: grid; align-content: center; gap: 1rem; width: min(24rem, 90%); margin: auto }
+.gate form { display: grid; gap: .5rem }
+
+.editor { display: grid; grid-template-columns: 15rem minmax(0, 46rem) 1fr; gap: 0 2.5rem }
+.editor header { position: sticky; top: 0; z-index: 1; grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; padding: .75rem 1.5rem; background: #17131f; color: #ece8f0 }
+.editor header [role="status"] { flex: 1; min-width: 12rem; margin: 0; color: #f0899a }
+.editor header label { display: flex; align-items: center; gap: .5rem }
+.editor header select { width: auto; max-width: 14rem }
+.editor header :is(button, select) { color: #17131f }
+.editor header .primary { color: #fff }
+.editor header a { color: inherit }
+.editor nav { position: sticky; top: 5rem; align-self: start; display: grid; padding: 1.5rem 0 1.5rem 1.5rem }
+.editor nav button { min-height: 2.75rem; border: 0; border-left: 3px solid transparent; background: none; text-align: left }
+.editor nav [aria-current] { border-color: #a51d3a; font-weight: 600 }
+.editor main { min-width: 0; padding: 1.5rem 1.5rem 6rem 0 }
+fieldset { min-width: 0; display: grid; gap: 1rem; margin: 0; padding: 0; border: 0 }
+legend { padding: 0 0 .5rem; font-weight: 600 }
+main > fieldset > legend { font-size: 1.5rem }
+.list { padding: 1rem; border: 1px solid #b9b1c6 }
+.list > legend { padding: 0 .5rem }
+.item { display: grid; grid-template-columns: 1fr auto; gap: .5rem 1rem; align-items: start; padding-bottom: 1rem; border-bottom: 1px solid #b9b1c6 }
+.item > .field { display: grid }
+.tools { display: flex; gap: .5rem; padding-top: 1.75rem }
+.list > button { width: fit-content }
+@media (max-width: 56rem) {
+  .editor { grid-template-columns: minmax(0, 1fr) }
+  .editor header { position: static }
+  .editor nav { position: static; display: flex; flex-wrap: wrap; padding: 1rem }
+  .editor main { padding: 0 1rem 4rem }
+  .item { grid-template-columns: 1fr }
+  .tools { padding-top: 0 }
+}

@@ -6,12 +6,14 @@ import '@fontsource/saira-semi-condensed/latin-700.css'
 import '@fontsource/saira-stencil-one/latin-400.css'
 import { Arrival, ClubNav, ClubPage } from '../../clubs/ClubPage'
 import { ModelKit, PartShapes } from '../../clubs/ModelKit'
-import { clubs, email, pending } from '../../content'
+import { host, names, orPending, upNext } from '../../content'
+import { getContent } from '../../content/store'
 import '../../clubs/technocrats.css'
 
-const club = clubs.find(({ id }) => id === 'technocrats')!
-
-export const metadata: Metadata = { title: 'Technocrats, IIIT Guwahati', description: club.description }
+export async function generateMetadata(): Promise<Metadata> {
+  const { clubs } = await getContent()
+  return { title: 'Technocrats, IIIT Guwahati', description: clubs.technocrats.description }
+}
 export const viewport: Viewport = { themeColor: '#f1f0ea' }
 
 function pegs(want: boolean) {
@@ -44,13 +46,9 @@ const cautions: [string, ReactNode][] = [
   ['Do not build alone. Two heads fit more parts.', <path key="alert" className="mark" d="M32 20v17M32 46v.1" strokeWidth="7" strokeLinecap="round" />],
 ]
 
-const box = [
-  ['Workshops', 'Hands on the hardware from the first session.'],
-  ['Competitions', 'A deadline, a team and a robot that worked yesterday.'],
-  ['Projects with a purpose', 'Real problems first. The club cares about technology that does some good for people.'],
-]
-
-export default function Technocrats() {
+export default async function Technocrats() {
+  const { clubs, contact: { email } } = await getContent()
+  const club = clubs.technocrats
   return <ClubPage id="technocrats">
     <PartShapes />
     <header className="panel">
@@ -64,7 +62,7 @@ export default function Technocrats() {
         <Arrival />
       </div>
       <h1>Technocrats</h1>
-      <p>Assembly instructions for the emerging technologies club of IIIT Guwahati. We work with robotics, blockchain and the Internet of Things.</p>
+      <p>{club.intro}</p>
     </header>
 
     <main id="main">
@@ -94,11 +92,11 @@ export default function Technocrats() {
       <section id="box" className="pair panel">
         <div>
           <h2>In the box</h2>
-          <dl>{box.map(([name, about]) => <div key={name}><dt>{name}</dt><dd>{about}</dd></div>)}</dl>
+          <dl>{club.offerings.map(({ name, about }) => <div key={name}><dt>{name}</dt><dd>{about}</dd></div>)}</dl>
         </div>
         <div>
           <h2>Next build</h2>
-          <ul>{['Next workshop', 'Next competition'].map(name => <li key={name}><strong>{name}</strong><span>{pending}</span></li>)}</ul>
+          <ul>{upNext(club).map(({ title, when }, i) => <li key={i}><strong>{title}</strong><span>{orPending(when)}</span></li>)}</ul>
         </div>
       </section>
 
@@ -114,15 +112,15 @@ export default function Technocrats() {
       <section id="join" className="pair panel">
         <div>
           <h2>One part missing: you</h2>
-          <p>Students from every background are welcome, and you don’t need your own tools. Say hello and we’ll find you a build.</p>
+          <p>{club.join}</p>
           <div className="actions">
-            <a className="button" href={club.links[1][1]}>Instagram and WhatsApp</a>
+            {club.links.slice(1).map(({ label, url }) => <a key={url} className="button" href={url}>{label}</a>)}
             <a className="button hollow" href={'mailto:' + email}>{email}</a>
           </div>
         </div>
         <div>
-          <p><strong>Coordinators</strong><br />{pending}</p>
-          <a href={club.links[0][1]}>Club page on iiitg.ac.in</a>
+          <p><strong>Coordinators</strong><br />{names(club.coordinators)}</p>
+          <a href={club.links[0].url}>Club page on {host(club.links[0].url)}</a>
           <p>Technical Board, IIIT Guwahati</p>
         </div>
       </section>

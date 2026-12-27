@@ -9,7 +9,8 @@ import farHills from '../../public/campus/hills-far.webp'
 import nearHills from '../../public/campus/hills-near.webp'
 import street from '../../public/campus/street.webp'
 import sun from '../../public/campus/sun.webp'
-import { boards, clubPath, clubs, email, festival } from '../content'
+import { boards, clubArt, clubList, clubPath, names, orPending, resourcesPath, type Content } from '../content'
+import { getContent } from '../content/store'
 import { SignalHandoff } from '../clubs/SignalHandoff'
 import { Terminal } from '../Terminal'
 import { HomepageMotion } from '../homepageMotion'
@@ -61,12 +62,14 @@ function cablePosition([[x, y], [phoneX, phoneY]]: number[][]) {
   } as CSSProperties
 }
 
-function Cables() {
+type Props = { content: Content }
+
+function Cables({ content }: Props) {
   return <div className="cables">
     <svg viewBox="0 0 1440 957" preserveAspectRatio="none" aria-hidden="true">
       <path d="M0 150 Q500 267 1000 235 Q1058 232 1116 226" />
     </svg>
-    {clubs.map((club, index) => {
+    {clubList(content).map((club, index) => {
       const { nodes, route } = cables[index]
       return <Fragment key={club.id}>
         <a className="connection" href={'#' + club.id} aria-label={club.name} style={cablePosition(nodes)}>
@@ -82,7 +85,7 @@ function Cables() {
   </div>
 }
 
-function Header() {
+function Header({ content }: Props) {
   return <header id="top">
     <a className="skip" href="#main">Skip to content</a>
     <div className="campus">
@@ -92,7 +95,7 @@ function Header() {
         )}
         <Street />
         <div className="textile" />
-        <Cables />
+        <Cables content={content} />
       </div>
       <div className="welcome">
         <p>IIIT GUWAHATI</p>
@@ -103,41 +106,40 @@ function Header() {
   </header>
 }
 
-function Clubs() {
+function Clubs({ content }: Props) {
   return <section id="clubs">
     <Prompt command="cat clubs/*" />
     <h2>four clubs</h2>
-    {clubs.map(club => <article key={club.id} id={club.id}>
-      <pre aria-hidden="true">{club.art}</pre>
+    {clubList(content).map(club => <article key={club.id} id={club.id}>
+      <pre aria-hidden="true">{clubArt[club.id]}</pre>
       <div>
         <h3>{club.name}</h3>
         <p>{club.description}</p>
         <div className="links">
           <a className="enter" href={clubPath(club.id)}><span className="node" aria-hidden="true" />enter {club.short}</a>
-          {club.links.map(([label, url]) => <a key={url} href={url}>{label}</a>)}
+          {club.links.map(({ label, url }) => <a key={url} href={url}>{label}</a>)}
         </div>
       </div>
     </article>)}
   </section>
 }
 
-function Entropy() {
+function Entropy({ content: { entropy } }: Props) {
   return <section id="entropy">
     <Prompt command="man entropy" />
     <div className="split">
       <h2>entropy<span aria-hidden="true">{'\nentr py\ne tr py\ne t  p\n  t  p\n     .'}</span></h2>
       <div>
-        <p>{festival}</p>
-        <p>It fills two to three days with competitions and workshops. Evenings belong to shows put on with the Cultural Board.</p>
+        <p>{entropy.about}</p>
+        <p>{entropy.detail}</p>
         <ul>
-          {['coding-contests', 'hackathons', 'robotics-challenges', 'esports', 'tech-quizzes', 'treasure-hunt', 'workshops'].map(activity =>
+          {entropy.activities.map(activity =>
             <li key={activity}>--{activity}</li>
           )}
         </ul>
-        <strong>next: To be announced</strong>
+        <strong>next: {orPending(entropy.next)}</strong>
         <div className="links">
-          <a href="https://x.com/entropy_iiitg">Entropy on X</a>
-          <a href="https://in.linkedin.com/company/entropy-iiit-guwahati">Entropy on LinkedIn</a>
+          {entropy.links.map(({ label, url }) => <a key={url} href={url}>{label}</a>)}
         </div>
       </div>
     </div>
@@ -172,14 +174,16 @@ function GymkhanaPoles() {
   </svg>
 }
 
-function Gymkhana() {
+function Gymkhana({ content }: Props) {
+  const directory = Object.entries(boards(content))
+  const clubs = clubList(content)
   return <section id="gymkhana">
     <Prompt command="tree ~/gymkhana" />
-    <h2>19 clubs, one wire</h2>
+    <h2>{directory.flatMap(([, members]) => members).length} clubs, one wire</h2>
     <p>The Technical Board is one of four boards under the Students’ Gymkhana Council.</p>
     <div className="directory">
       <GymkhanaPoles />
-      {Object.entries(boards).map(([name, members]) => <div key={name}>
+      {directory.map(([name, members]) => <div key={name}>
         <h3>{name}/</h3>
         <ul>
           {members.map((member, i) => <li key={member}>
@@ -191,43 +195,50 @@ function Gymkhana() {
   </section>
 }
 
-function Contact() {
+function Contact({ content }: Props) {
+  const { contact: { note, email, address, roles } } = content
+  const people = [
+    ...roles.map(({ role, name }) => [role, orPending(name)]),
+    ...clubList(content).map(club => [club.name.split(',')[0], names(club.coordinators)]),
+  ]
   return <footer id="contact">
     <Prompt command="who" />
     <div className="split">
       <div>
         <h2>connect</h2>
-        <p>Want to join a club, propose a workshop or sponsor Entropy? Write to the gymkhana and ask for the Technical Board.</p>
+        <p>{note}</p>
         <a href={'mailto:' + email}>{email}</a>
         <a className="institute-link" href="https://www.iiitg.ac.in/">iiitg.ac.in</a>
       </div>
       <dl>
-        {['Faculty coordinator', 'General secretary', 'Programming Club', 'Mavericks', 'Technocrats', 'GDG on Campus'].map(role =>
-          <div key={role}><dt>{role}</dt><dd>To be announced</dd></div>
-        )}
+        {people.map(([role, name]) => <div key={role}><dt>{role}</dt><dd>{name}</dd></div>)}
       </dl>
     </div>
-    <address>IIIT Guwahati, Bongora<br />Guwahati 781015, Assam</address>
+    <address>{address}</address>
   </footer>
 }
 
-export default function Home() {
+export default async function Home() {
+  const content = await getContent()
   return <>
     <HomepageMotion />
     <SignalHandoff />
-    <Header />
+    <Header content={content} />
     <main id="main">
       <div className="intro split">
         <div>
           <h2>on the wire</h2>
-          <p>Four student clubs and one annual tech fest at IIIT Guwahati. Come to write code, train models, build robots or ship something with friends.</p>
+          <p>{content.intro}</p>
+          <div className="links">
+            <a className="enter" href={resourcesPath}><span className="node" aria-hidden="true" />open resources</a>
+          </div>
         </div>
-        <Terminal />
+        <Terminal clubs={clubList(content)} boards={boards(content)} events={content.events} festival={content.entropy.about} email={content.contact.email} />
       </div>
-      <Clubs />
-      <Entropy />
-      <Gymkhana />
+      <Clubs content={content} />
+      <Entropy content={content} />
+      <Gymkhana content={content} />
     </main>
-    <Contact />
+    <Contact content={content} />
   </>
 }

@@ -8,26 +8,27 @@ import '@fontsource/spectral/latin-600-italic.css'
 import { ClubNav, ClubPage } from '../../clubs/ClubPage'
 import { LossMap } from '../../clubs/LossMap'
 import { contourMap } from '../../clubs/landscape'
-import { clubs, email, pending } from '../../content'
+import { host, names, orPending, upNext } from '../../content'
+import { getContent } from '../../content/store'
 import '../../clubs/mavericks.css'
 
-const club = clubs.find(({ id }) => id === 'mavericks')!
-
-export const metadata: Metadata = { title: 'Mavericks, the Machine Learning Society, IIIT Guwahati', description: club.description }
+export async function generateMetadata(): Promise<Metadata> {
+  const { clubs } = await getContent()
+  return { title: 'Mavericks, the Machine Learning Society, IIIT Guwahati', description: clubs.mavericks.description }
+}
 export const viewport: Viewport = { themeColor: '#e4eee6' }
 
-const symbols: [string, string, ReactNode][] = [
-  ['Workshop', 'Shelter for beginners. Bring a laptop, and train your first model.',
-    <g key="hut"><path d="M8 42V22L28 8L48 22V42z" fill="#17383d" /><path d="M23 42V29h10v13z" fill="#f4f8f3" /></g>],
-  ['ML competition', 'A summit with a leaderboard on it.',
-    <g key="summit"><path d="M28 5L51 43H5z" fill="none" stroke="#b3126b" strokeWidth="4" strokeLinejoin="round" /><circle cx="28" cy="31" r="4.5" fill="#b3126b" /></g>],
-  ['Guest lecture', 'A viewpoint. See where machine learning gets used in the real world.',
-    <path key="view" d="M28 40L6 28M28 40L12 15M28 40L28 6M28 40L44 15M28 40L50 28" stroke="#1d6f78" strokeWidth="5" strokeLinecap="round" />],
-  ['Peer learning', 'A footpath worn in by the people who walked it last semester.',
-    <path key="path" d="M3 38Q18 10 30 25T54 10" fill="none" stroke="#98582a" strokeWidth="5" strokeDasharray="9 6" />],
+// One drawing per activity, in order.
+const symbols: ReactNode[] = [
+  <g key="hut"><path d="M8 42V22L28 8L48 22V42z" fill="#17383d" /><path d="M23 42V29h10v13z" fill="#f4f8f3" /></g>,
+  <g key="summit"><path d="M28 5L51 43H5z" fill="none" stroke="#b3126b" strokeWidth="4" strokeLinejoin="round" /><circle cx="28" cy="31" r="4.5" fill="#b3126b" /></g>,
+  <path key="view" d="M28 40L6 28M28 40L12 15M28 40L28 6M28 40L44 15M28 40L50 28" stroke="#1d6f78" strokeWidth="5" strokeLinecap="round" />,
+  <path key="path" d="M3 38Q18 10 30 25T54 10" fill="none" stroke="#98582a" strokeWidth="5" strokeDasharray="9 6" />,
 ]
 
-export default function Mavericks() {
+export default async function Mavericks() {
+  const { clubs, contact: { email } } = await getContent()
+  const club = clubs.mavericks
   return <ClubPage id="mavericks">
     <header>
       <ClubNav sections={[['map', 'Map'], ['key', 'Key'], ['route', 'Route card'], ['join', 'Join']]} />
@@ -40,12 +41,12 @@ export default function Mavericks() {
       <section id="key" className="pair panel">
         <div>
           <h2>Nobody starts at the bottom</h2>
-          <p>Mavericks is where students at IIIT Guwahati learn machine learning by trying things, getting stuck somewhere silly and helping each other out of it. All backgrounds are welcome.</p>
+          <p>{club.intro}</p>
         </div>
         <div className="legend">
           <h2>Key to symbols</h2>
-          <dl>{symbols.map(([name, about, drawing]) => <div key={name}>
-            <svg width="56" height="48" viewBox="0 0 56 48" aria-hidden="true">{drawing}</svg>
+          <dl>{club.offerings.map(({ name, about }, i) => <div key={name}>
+            <svg width="56" height="48" viewBox="0 0 56 48" aria-hidden="true">{symbols[i]}</svg>
             <div><dt>{name}</dt><dd>{about}</dd></div>
           </div>)}</dl>
         </div>
@@ -65,8 +66,8 @@ export default function Mavericks() {
         <h2>Route card</h2>
         <div className="legs">
           <span className="track" aria-hidden="true"><span className="marble" /></span>
-          <ol>{[['First leg', 'Next workshop'], ['Second leg', 'Next competition'], ['Viewpoint', 'Next guest lecture']].map(([leg, stop]) =>
-            <li key={leg}><strong>{leg}</strong><span>{stop}</span><span>{pending}</span></li>)}
+          <ol>{upNext(club).map(({ title, when }, i, { length }) =>
+            <li key={i}><strong>{i === length - 1 ? 'Viewpoint' : ['First leg', 'Second leg', 'Third leg'][i]}</strong><span>{title}</span><span>{orPending(when)}</span></li>)}
           </ol>
         </div>
       </section>
@@ -74,12 +75,12 @@ export default function Mavericks() {
       <section id="join" className="pair panel">
         <div>
           <h2>You are here. Walk with us.</h2>
-          <p>Write to the gymkhana and ask for Mavericks. If you can run a Python script you’re ready, and if you can’t we’ll start there.</p>
+          <p>{club.join}</p>
           <a className="button" href={'mailto:' + email}>{email}</a>
         </div>
         <div>
-          <p><strong>Coordinators</strong><br />{pending}</p>
-          <a href={club.links[0][1]}>Club page on iiitg.ac.in</a>
+          <p><strong>Coordinators</strong><br />{names(club.coordinators)}</p>
+          <a href={club.links[0].url}>Club page on {host(club.links[0].url)}</a>
           <p>Technical Board, IIIT Guwahati</p>
         </div>
       </section>

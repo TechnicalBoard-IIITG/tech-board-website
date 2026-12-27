@@ -20,3 +20,5 @@ Thumbs.db
 *.local
 *.pem
 *.key
+.next-server/
+data/
