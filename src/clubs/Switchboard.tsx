@@ -84,10 +84,16 @@ export function Switchboard() {
 
   const cord = `M${me.x} ${me.y}C${me.x + 40} ${me.y + 220} ${(end.x - 30).toFixed(1)} ${(end.y + 330).toFixed(1)} ${end.x.toFixed(1)} ${end.y.toFixed(1)}`
 
-  return <section id="exchange" aria-label="Exchange">
+  return <section id="exchange" className="panel" aria-label="Exchange">
     <div className="board">
       <svg viewBox="0 0 1440 800" role="img" aria-label={`A telephone switchboard with 146 member sockets. Your cord is plugged into ${line.name}.`}>
         <g stroke="#1f1f1f" strokeWidth="2.4" fill="none">{cables.map(([d]) => <path key={d} d={d} />)}</g>
+        {/* Beyond the drawing, poles carry the same wires on to the edges of wide windows. */}
+        <g stroke="#1f1f1f" strokeWidth="2.4" fill="none">
+          {[8, 30, 54].map(y => <path key={y} d={`M-1500 ${y}Q-1100 ${y + 90} -760 ${y}Q-380 ${y + 90} -10 ${y}`} />)}
+          {[14, 40, 66].map(y => <path key={y} d={`M2940 ${y}Q2560 ${y + 90} 2200 ${y}Q1820 ${y + 90} 1450 ${y}`} />)}
+        </g>
+        <path d="M-16 -14h12V770h-12zM-40 4h60v7h-60zM1444 -14h12V770h-12zM1420 10h60v7h-60z" fill="#1f1f1f" />
         {cables.map(([d]) => <path key={d} className="pulse" d={d} pathLength="100" />)}
         <g stroke="#1f1f1f" strokeWidth="4">{cables.map(([, x], i) =>
           <rect key={x} className="jack" x={x - 14} y="98" width="28" height="60" rx="14" fill={colors[i % 4]} />)}</g>

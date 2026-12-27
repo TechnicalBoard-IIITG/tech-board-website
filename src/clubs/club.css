@@ -118,3 +118,10 @@ button { cursor: pointer }
   @keyframes pulse { 0% { stroke-dashoffset: 10 } 45%, to { stroke-dashoffset: -101 } }
   @keyframes land { 40% { transform: rotate(45deg) scale(1.8) } }
 }
+
+/* Every section owns a screen. Decorative bands share the screen of the section they lead into. */
+.club { --band: 0px }
+.panel { min-height: calc(100svh - var(--band)); display: grid; align-content: center }
+.panel > * { min-width: 0 }
+.pair.panel { display: flex; align-content: center }
+.wire { min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between }

@@ -19,7 +19,7 @@ body { background: #e4eee6 }
 .mavericks h2 { margin-bottom: 18px; font: 600 clamp(38px, 4.4vw, 62px)/1.05 var(--serif) }
 
 /* Narrow screens crop the left of the map. Very wide ones crop the bottom. */
-.map { --height: clamp(430px, 57vw, 900px); position: relative; height: var(--height); overflow: hidden }
+.map { --height: clamp(430px, min(57vw, 100svh - 62px), 1000px); position: relative; height: var(--height); overflow: hidden }
 .terrain { position: absolute; top: 0; right: 0; width: max(100%, var(--height) * 1440 / 820); aspect-ratio: 1440 / 820 }
 .terrain svg { display: block; width: 100%; height: 100%; cursor: crosshair }
 .terrain .phone { display: none }
@@ -100,4 +100,16 @@ body { background: #e4eee6 }
   @keyframes name-place { from { opacity: 0 } }
   @keyframes roll-in { from { transform: translateX(-60px); opacity: 0 } }
   @keyframes drop { from { transform: translateY(-300px) } }
+}
+
+@media (max-width: 42rem) {
+  .mavericks #key { gap: 28px; padding-block: 40px }
+  .legend { padding: 18px }
+  .legend dl, .legend dl > div { gap: 14px }
+}
+
+.mavericks #route { --band: 132px }
+/* Navigation and map share the first screen. */
+@media (min-width: 56.0625rem) {
+  .map { --height: calc(100svh - 62px) }
 }

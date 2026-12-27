@@ -97,7 +97,7 @@ export function LossMap({ contours }: { contours: ReturnType<typeof contourMap> 
       </div>
     </section>
 
-    <section className="marble-controls pair" aria-label="Marble controls">
+    <section className="marble-controls pair panel" aria-label="Marble controls">
       <div>
         <p>Press anywhere on the map to drop a marble. It rolls downhill by gradient descent, the way most models learn.</p>
         <label htmlFor="rate"><span>Learning rate</span><span>{rate < 25 ? 'cautious' : rate < 60 ? 'sensible' : rate < 82 ? 'bold' : 'reckless'}</span></label>

@@ -37,7 +37,7 @@ export default function Mavericks() {
     <main id="main">
       <LossMap contours={contourMap()} />
 
-      <section id="key" className="pair">
+      <section id="key" className="pair panel">
         <div>
           <h2>Nobody starts at the bottom</h2>
           <p>Mavericks is where students at IIIT Guwahati learn machine learning by trying things, getting stuck somewhere silly and helping each other out of it. All backgrounds are welcome.</p>
@@ -61,7 +61,7 @@ export default function Mavericks() {
         <rect className="woven" width="100%" height="128" fill="url(#gamosa)" />
       </svg>
 
-      <section id="route">
+      <section id="route" className="panel">
         <h2>Route card</h2>
         <div className="legs">
           <span className="track" aria-hidden="true"><span className="marble" /></span>
@@ -71,7 +71,7 @@ export default function Mavericks() {
         </div>
       </section>
 
-      <section id="join" className="pair">
+      <section id="join" className="pair panel">
         <div>
           <h2>You are here. Walk with us.</h2>
           <p>Write to the gymkhana and ask for Mavericks. If you can run a Python script you’re ready, and if you can’t we’ll start there.</p>

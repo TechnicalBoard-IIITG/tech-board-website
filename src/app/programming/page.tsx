@@ -75,7 +75,7 @@ export default function Programming() {
       <main id="main">
         <div className="tractor" aria-hidden="true" />
         <div className="paper">
-          <header>
+          <header className="panel">
             <p>IIIT GUWAHATI / TECHNICAL BOARD</p>
             <h1 aria-label="Programming Club">
               <svg viewBox="0 0 65 16" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><path d={banner('PROGRAMMING', 0) + banner('CLUB', 9)} /></svg>
@@ -89,7 +89,7 @@ SKILL ..... ANY`}</pre>
             </div>
           </header>
 
-          <section id="problem">
+          <section id="problem" className="panel">
             <h2>A. Paper folding</h2>
             <div className="pair">
               <div className="statement">
@@ -103,12 +103,12 @@ SKILL ..... ANY`}</pre>
             </div>
           </section>
 
-          <section id="jobs">
+          <section id="jobs" className="panel">
             <h2>What we run</h2>
             <div className="jobs">{jobs.map(([name, about]) => <div key={name} className="print"><h3>{name}</h3><p>{about}</p></div>)}</div>
           </section>
 
-          <section id="queue">
+          <section id="queue" className="panel">
             <h2>Print queue</h2>
             <ol>{['Next contest', 'Next workshop', 'Next guest lecture'].map((job, i) =>
               <li key={job} className="print"><strong>{i ? 'QUEUED' : 'PRINTING'}</strong><span>{job}</span><span>{pending}</span></li>)}
@@ -117,7 +117,7 @@ SKILL ..... ANY`}</pre>
 
           <div className="gamosa" role="img" aria-label="A gamosa border printed in X characters"><pre>{weave}</pre></div>
 
-          <section id="join">
+          <section id="join" className="panel">
             <h2>Tear here and turn up</h2>
             <div className="pair">
               <div><p>You don’t need a rating or a finished project. Write to the gymkhana and ask for the Programming Club, or find a coordinator on campus.</p>

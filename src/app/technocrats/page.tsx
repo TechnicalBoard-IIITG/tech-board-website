@@ -53,7 +53,7 @@ const box = [
 export default function Technocrats() {
   return <ClubPage id="technocrats">
     <PartShapes />
-    <header>
+    <header className="panel">
       <ClubNav sections={[['kit', 'The kit'], ['steps', 'Steps'], ['box', 'In the box'], ['join', 'Join']]} />
       <div className="line">
         <svg viewBox="0 0 1440 90" aria-hidden="true">
@@ -68,9 +68,9 @@ export default function Technocrats() {
     </header>
 
     <main id="main">
-      <section id="kit"><ModelKit /></section>
+      <section id="kit" className="panel"><ModelKit /></section>
 
-      <section id="steps" aria-label="Steps">
+      <section id="steps" className="panel" aria-label="Steps">
         {steps.map(([name, about, label, drawing], i) => <article key={name}>
           <div className="number">{i + 1}</div>
           <svg viewBox="0 0 360 540" role="img" aria-label={label}>
@@ -91,7 +91,7 @@ export default function Technocrats() {
         </div>)}
       </section>
 
-      <section id="box" className="pair">
+      <section id="box" className="pair panel">
         <div>
           <h2>In the box</h2>
           <dl>{box.map(([name, about]) => <div key={name}><dt>{name}</dt><dd>{about}</dd></div>)}</dl>
@@ -111,7 +111,7 @@ export default function Technocrats() {
         <rect className="woven" width="100%" height="124" fill="url(#pegs-on)" />
       </svg>
 
-      <section id="join" className="pair">
+      <section id="join" className="pair panel">
         <div>
           <h2>One part missing: you</h2>
           <p>Students from every background are welcome, and you don’t need your own tools. Say hello and we’ll find you a build.</p>

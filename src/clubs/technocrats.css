@@ -24,7 +24,7 @@ body { background: #f1f0ea }
 
 #kit { padding: clamp(28px, 4vw, 56px) clamp(12px, 4vw, 56px) }
 #kit .pair { gap: 28px 48px; align-items: center }
-.kit { flex: 999 1 min(620px, 100%); width: 100%; height: auto; overflow: visible }
+.kit { flex: 999 1 min(620px, 100%); width: 100%; height: auto; max-height: calc(100svh - 112px); overflow: visible }
 .part { cursor: pointer }
 .part:hover { color: #ffb38f !important }
 .controls { flex: 1 1 300px }
@@ -80,3 +80,25 @@ body { background: #f1f0ea }
   @keyframes wave { from { transform: rotate(0) } to { transform: rotate(-150deg) } }
   @keyframes wake { from { opacity: 0 } }
 }
+
+@media (min-width: 56.0625rem) {
+  #kit { padding-block: 28px }
+}
+@media (min-width: 56.0625rem) and (max-height: 890px) {
+  .kit { max-height: calc(100svh - 56px) }
+  .parts { gap: 4px; margin-top: 12px }
+  .parts button { min-height: 42px; padding-block: 2px }
+  .controls [role="status"] { min-height: 27px; margin: 12px 0 }
+  #steps svg { height: min(380px, 42svh) }
+}
+@media (max-width: 42rem) {
+  .parts { grid-template-columns: 1fr 1fr }
+  .parts button { gap: 8px; padding-right: 4px; font-size: 16px; line-height: 1.2 }
+  .tag { flex-basis: 32px }
+}
+
+.technocrats > header { align-content: space-between }
+.technocrats > header p { margin-bottom: clamp(24px, 14svh, 140px) }
+.technocrats #join { --band: 132px }
+#steps { --band: 112px; align-content: stretch }
+@media (max-width: 42rem) { #steps { min-height: 0 } }

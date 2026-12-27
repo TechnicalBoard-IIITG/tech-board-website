@@ -25,7 +25,7 @@ const directory: [string, [string, string][]][] = [
 
 export default function Gdg() {
   return <ClubPage id="gdg">
-    <header>
+    <header className="panel">
       <ClubNav sections={[['exchange', 'Exchange'], ['directory', 'Directory'], ['join', 'Join']]} />
       <h1>GDG on Campus</h1>
       <p>The student developer community at IIIT Guwahati. We connect people who want to build things with the people and tools to do it.</p>
@@ -34,7 +34,7 @@ export default function Gdg() {
     <main id="main">
       <Switchboard />
 
-      <section id="directory">
+      <section id="directory" className="panel">
         <h2>Directory</h2>
         <div className="cards">
           {directory.map(([name, entries]) => <div key={name}>
@@ -44,7 +44,7 @@ export default function Gdg() {
         </div>
       </section>
 
-      <section id="join">
+      <section id="join" className="panel">
         <h2>Your line is open</h2>
         <p>Join the chapter to hear about events and sign up for them. You don’t need any experience.</p>
         <a className="line-in" href={club.links[0][1]}>

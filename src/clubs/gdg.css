@@ -15,15 +15,15 @@ body { background: #fff }
 .gdg h1 { margin-top: clamp(24px, 3.4vw, 48px); font-size: clamp(46px, 8.4vw, 124px); line-height: .95 }
 .gdg header p { max-width: 42ch; margin: 20px 0 clamp(8px, 1.5vw, 24px); font-size: 23px; line-height: 1.4 }
 
-.board { position: relative }
-.board svg { display: block; width: 100%; height: auto }
+.board { position: relative; width: min(100%, (100svh - 240px) * 1.8); margin: auto }
+.board svg { display: block; width: 100%; height: auto; overflow: visible }
 .board text { fill: var(--ink) }
 .gdg .arrival { --x: 11.28%; --y: 15.31% }
 .socket-line { cursor: pointer }
 .socket-line:hover .rim { stroke-width: 9 }
-.call { gap: 32px 72px; align-items: flex-start; margin: clamp(12px, 1.6vw, 24px) clamp(12px, 4vw, 56px) 0; padding: clamp(28px, 3.4vw, 48px) var(--edge); border-radius: clamp(28px, 4vw, 56px) }
+.call { gap: 32px 72px; align-items: flex-start; margin: 12px clamp(12px, 4vw, 56px) 0; padding: 28px var(--edge); border-radius: clamp(28px, 4vw, 56px) }
 .call > :first-child { flex: 1 1 min(400px, 100%) }
-.call > :last-child { flex: 1.2 1 min(420px, 100%); min-height: 160px }
+.call > :last-child { flex: 1.2 1 min(420px, 100%); min-height: 116px }
 .gdg .call h2 { margin-bottom: 14px; font-size: 30px; line-height: 1.15; letter-spacing: 0 }
 .lines { display: flex; flex-wrap: wrap; gap: 10px }
 .lines button { min-height: 48px; padding: 0 20px; border: 2px solid var(--ink); border-radius: 24px; background: #fff; font-weight: 600 }
@@ -75,3 +75,14 @@ body { background: #fff }
   @keyframes answer { from { transform: translateX(-18px); opacity: 0 } }
   @keyframes talk { to { stroke-dashoffset: -72 } }
 }
+
+@media (max-width: 56rem) { .board { width: 100% } }
+@media (max-width: 42rem) {
+  .cards > div { padding: 22px 24px 8px }
+  .cards dl > div { padding-block: 10px }
+}
+
+.gdg > header { grid-template-rows: auto 1fr auto; align-content: stretch }
+.gdg > header h1 { align-self: center; font-size: clamp(46px, 12.4vw, 230px) }
+.gdg > header p { margin-bottom: clamp(24px, 9svh, 90px) }
+#exchange { padding-bottom: 12px }
