@@ -9,16 +9,17 @@ test.beforeEach(async ({ page }) => {
 test.describe('static homepage', () => {
   test.use({ javaScriptEnabled: false })
 
-  test('heading and section links work without JavaScript', async ({ page }) => {
-    await expect(page.getByRole('heading', { level: 1 })).toBeInViewport()
-    const nav = page.getByRole('navigation', { name: 'Main' })
-    const logo = nav.getByRole('link', { name: 'techboard@iiitg' }).locator('img')
-    await expect(logo).toBeVisible()
-    await expect.poll(() => logo.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
-    for (const id of ['clubs', 'entropy', 'gymkhana', 'contact']) {
-      await nav.getByRole('link', { name: id }).click()
-      await expect(page.locator('#' + id)).toBeInViewport()
-    }
+  test('heading, arrow and cable links work without JavaScript', async ({ page }) => {
+    const header = page.getByRole('banner')
+    await expect(header.getByRole('heading', { level: 1 })).toBeInViewport()
+    await expect(header.getByRole('navigation')).toHaveCount(0)
+    await header.getByRole('link', { name: 'Scroll to content' }).click()
+    await expect(page).toHaveURL('/#main')
+    await expect(page.getByRole('main')).toBeInViewport()
+    await page.goto('/')
+    await header.getByRole('link', { name: 'Programming Club' }).click()
+    await expect(page).toHaveURL('/#programming')
+    await expect(page.locator('#programming')).toBeInViewport()
   })
 })
 
@@ -26,42 +27,124 @@ for (const width of [390, 1440]) {
   test.describe(`campus at ${width}px`, () => {
     test.use({ viewport: { width, height: width === 390 ? 844 : 900 }, hasTouch: width === 390 })
 
-    test('campus entrance and cable links reach their destinations', async ({ page }) => {
+    test('campus entrance and cable links scroll smoothly to centered content', async ({ page }) => {
       const header = page.getByRole('banner')
-      const entrance = header.getByRole('link', { name: /enter the network/i })
+      const entrance = header.getByRole('link', { name: 'Scroll to content' })
       await expect(header.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 })
-      await expect(entrance).toBeInViewport({ ratio: 1 })
-      await entrance.click()
-      await expect(page).toHaveURL('/#main')
-      await expect(page.getByRole('main')).toBeInViewport()
-      for (const id of ['programming', 'mavericks', 'technocrats', 'gdg']) {
+      await expect(header.getByRole('navigation')).toHaveCount(0)
+      await expect(header.getByText(/enter the network/i)).toHaveCount(0)
+      const destinations = width === 390 ? ['main'] : ['main', 'programming', 'mavericks', 'technocrats', 'gdg']
+      for (const id of destinations) {
         await page.goto('/')
-        const node = header.locator(`a[href="#${id}"]`)
-        await expect(node).toBeInViewport({ ratio: 1 })
-        if (width === 390) {
-          await node.tap()
-        }
-        else await node.press('Enter')
+        await page.evaluate(() => document.fonts.ready)
+        await expect(header.locator('h1 span').first()).toBeAttached()
+        const link = id === 'main' ? entrance : header.locator(`a[href="#${id}"]`)
+        const content = page.locator(id === 'main' ? '#main .intro' : `article#${id} > div`)
+        await expect(link).toBeInViewport({ ratio: 1 })
+        const positions = await page.evaluateHandle(() => {
+          const samples = [scrollY]
+          addEventListener('scroll', () => samples.push(scrollY))
+          return samples
+        })
+        if (id === 'main') await link.click()
+        else await link.press('Enter')
         await expect(page).toHaveURL('/#' + id)
-        await expect(page.locator('article#' + id)).toBeInViewport()
+        await expect.poll(() => content.evaluate(el => {
+          const { top, height } = el.getBoundingClientRect()
+          if (height > innerHeight) return Math.max(-top, top - innerHeight / 2, 0)
+          return Math.abs(top + height / 2 - innerHeight / 2)
+        }), { message: `center ${id} content in the viewport` }).toBeLessThan(4)
+        const [start, ...samples] = await positions.jsonValue()
+        const end = await page.evaluate(() => scrollY)
+        expect(samples.some(y => y > start + 2 && y < end - 2), id).toBe(true)
+        await positions.dispose()
+      }
+    })
+
+    test('hero title and wires sit nearer the top of the campus', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.reload()
+      const eyebrow = page.getByText('IIIT GUWAHATI', { exact: true })
+      const wire = page.locator('.cables > svg').first().locator('path').first()
+      await expect(eyebrow).toBeInViewport()
+      await expect(wire).toBeInViewport()
+      expect((await eyebrow.boundingBox())!.y).toBeLessThan(width === 390 ? 210 : 330)
+      expect((await wire.boundingBox())!.y).toBeLessThan(width === 390 ? 75 : 105)
+    })
+
+    test('hero copy shares a visible left edge', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.reload()
+      await page.evaluate(() => document.fonts.ready)
+      const leftEdges = await page.locator('.welcome > p, .welcome > h1').evaluateAll(elements => {
+        const context = document.createElement('canvas').getContext('2d')!
+        return elements.map(element => {
+          const text = element.firstChild!
+          const range = document.createRange()
+          range.setStart(text, 0)
+          range.setEnd(text, 1)
+          const { fontWeight, fontSize, fontFamily } = getComputedStyle(element)
+          context.font = `${fontWeight} ${fontSize} ${fontFamily}`
+          return range.getBoundingClientRect().left - context.measureText(text.textContent![0]).actualBoundingBoxLeft
+        })
+      })
+      expect(Math.max(...leftEdges) - Math.min(...leftEdges)).toBeLessThanOrEqual(2)
+    })
+
+    test('wires stay visible on phones and cable links have connected boxes on desktop', async ({ page }) => {
+      const cables = page.locator('.connection')
+      if (width === 390) {
+        const wire = page.locator('.cables > svg').first()
+        await expect(wire).toBeVisible()
+        await expect(wire).toHaveCSS('opacity', '1')
+        await expect(wire.locator('path').first()).toBeAttached()
+        await expect(page.locator('.connection:visible, .connection span:visible')).toHaveCount(0)
+        return
+      }
+      await expect(cables).toHaveCount(4)
+      for (const cable of await cables.all()) {
+        const label = cable.locator('span')
+        await expect(label).toBeVisible()
+        await expect(label).toBeInViewport({ ratio: 1 })
+        expect(await label.evaluate(el => {
+          const box = getComputedStyle(el)
+          const line = getComputedStyle(el, '::before')
+          return (box.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(box.borderWidth) > 0) &&
+            line.content !== 'none' && parseFloat(line.height) > 2
+        })).toBe(true)
       }
     })
   })
 }
 
-test('keyboard navigation reaches the main content and all four sections', async ({ page }) => {
+test('campus entrance centers content immediately with reduced motion', async ({ page }) => {
+  const titleGlyphs = page.locator('h1 span')
+  await expect(titleGlyphs.first()).toBeAttached()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(titleGlyphs).toHaveCount(0)
+  const distance = await page.locator('.welcome a').evaluate(link => {
+    const anchor = link as HTMLAnchorElement
+    anchor.click()
+    const { top, height } = document.querySelector('#main .intro')!.getBoundingClientRect()
+    return Math.abs(top + height / 2 - innerHeight / 2)
+  })
+  expect(distance).toBeLessThan(4)
+})
+
+test('keyboard navigation reaches the main content and all four clubs', async ({ page }) => {
   await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL('/#main')
   await expect(page.getByRole('main')).toBeInViewport()
-  for (const id of ['clubs', 'entropy', 'gymkhana', 'contact']) {
-    await page.getByRole('navigation').getByRole('link', { name: id }).press('Enter')
+  for (const [index, id] of ['programming', 'mavericks', 'technocrats', 'gdg'].entries()) {
+    await page.goto('/')
+    for (let tab = 0; tab < index + 2; tab++) await page.keyboard.press('Tab')
+    await expect(page.locator(`.connection[href="#${id}"]`)).toBeFocused()
+    await page.keyboard.press('Enter')
     await expect(page).toHaveURL('/#' + id)
     await expect(page.locator('#' + id)).toBeInViewport()
   }
-  await page.getByRole('navigation').getByRole('link', { name: 'techboard@iiitg' }).click()
-  await expect(page.getByRole('navigation')).toBeInViewport()
 })
 
 for (const width of [390, 1440]) {
@@ -84,7 +167,11 @@ test('club directories and all nine supplied destinations are available', async 
   for (const id of ['programming', 'mavericks', 'technocrats', 'gdg']) {
     for (const directory of [page.getByRole('log'), page.locator('#gymkhana')]) {
       await directory.locator(`a[href="#${id}"]`).click()
-      await expect(page.locator('article#' + id)).toBeInViewport()
+      await expect(page).toHaveURL('/#' + id)
+      await expect.poll(() => page.locator(`article#${id} > div`).evaluate(content => {
+        const bounds = content.getBoundingClientRect()
+        return Math.abs(bounds.top - Math.max(0, (innerHeight - bounds.height) / 2))
+      })).toBeLessThan(4)
     }
   }
   for (const href of [
@@ -205,6 +292,47 @@ test.describe('homepage motion', () => {
     await expect.poll(dimmest).toBe(1)
   })
 
+  for (const id of ['programming', 'mavericks']) {
+    test(`club anchor #${id} settles artwork, copy and dividers for following clubs`, async ({ page }) => {
+      await page.setViewportSize(id === 'mavericks' ? { width: 900, height: 600 } : { width: 390, height: 720 })
+      const destination = page.locator('#' + id)
+      const articles = page.locator(`#${id}, #${id} ~ article`)
+      const originalArt = await articles.locator('pre').allTextContents()
+      const lastClub = articles.last()
+      const lastHeading = lastClub.locator('h3')
+      const lastArt = lastClub.locator('pre')
+      const settled = () => articles.evaluateAll((clubs, originals) => clubs.every((club, index) => {
+        const copy = club.querySelectorAll('h3, p, p span, .links')
+        const glyphs = club.querySelectorAll('pre span')
+        const rule = getComputedStyle(club, '::after').transform
+        return club.querySelector('pre')?.textContent === originals[index] &&
+          [...copy, ...glyphs].every(node => getComputedStyle(node).opacity === '1') &&
+          [...glyphs].every(node => getComputedStyle(node).transform === 'none') &&
+          new DOMMatrix(rule === 'none' ? undefined : rule).a === 1
+      }), originalArt)
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
+      await expect(lastArt.locator('span').first()).toBeAttached()
+      if (id === 'programming') await page.getByRole('log').getByRole('link', { name: 'Programming Club' }).click()
+      else await page.locator(`.connection[href="#${id}"]`).click()
+      await expect(page).toHaveURL('/#' + id)
+      await expect(destination).toBeInViewport()
+      await expect.poll(settled).toBe(true)
+      await expect(lastHeading).not.toBeInViewport()
+
+      if (id === 'mavericks') {
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+        await expect(lastHeading).toHaveCSS('opacity', '0')
+        await lastArt.evaluate(el => window.scrollBy(0, el.getBoundingClientRect().top - innerHeight * 0.85))
+        await expect.poll(() => lastArt.locator('span').evaluateAll(glyphs => glyphs.some(glyph => {
+          const style = getComputedStyle(glyph)
+          return Number(style.opacity) > 0 && style.transform !== 'none'
+        }))).toBe(true)
+        await lastHeading.evaluate(el => window.scrollBy(0, el.getBoundingClientRect().top - innerHeight * 0.3))
+        await expect(lastHeading).toHaveCSS('opacity', '1')
+      }
+    })
+  }
+
   test('footer finishes revealing at the end of the page', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     const dim = () => page.locator('footer').evaluate(footer =>
@@ -320,6 +448,65 @@ test('Gymkhana guide line reaches the footer at each layout', async ({ page }) =
   }
 })
 
+for (const width of [320, 390, 1440]) {
+  test(`Gymkhana wires reach both edges and boards sit between masts at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.reload()
+    await page.evaluate(() => document.fonts.ready)
+    const layout = await page.locator('#gymkhana').evaluate(section => {
+      const bounds = section.getBoundingClientRect()
+      const guide = getComputedStyle(section, '::before')
+      const guideX = bounds.left + parseFloat(guide.left)
+      const textRange = document.createRange()
+      const textBounds = (element: Element) => {
+        textRange.selectNodeContents(element)
+        const { left, right } = textRange.getBoundingClientRect()
+        return { left, right }
+      }
+      const artworkBounds = (selector: string) => [...section.querySelectorAll(selector)]
+        .map(element => element.getBoundingClientRect())
+        .filter(rect => rect.width > 0 && rect.height > 0)
+        .map(({ left, right }) => ({ left, right }))
+      const masts = artworkBounds('.poles use').sort((a, b) => a.left - b.left)
+      const wires = artworkBounds('.poles > g > path')
+      const boards = Array.from(section.querySelectorAll('.directory h3'), heading =>
+        [...heading.parentElement!.querySelectorAll('h3, li')].map(textBounds))
+      return {
+        guideRight: guideX + parseFloat(guide.borderLeftWidth),
+        firstText: Math.min(...[...section.querySelectorAll('.label, h2, p, h3, li')].map(element => textBounds(element).left)),
+        left: bounds.left,
+        right: bounds.right,
+        sectionWidth: bounds.width,
+        masts,
+        wires,
+        boards,
+      }
+    })
+    expect(layout.wires.length).toBeGreaterThan(0)
+    for (const wire of layout.wires) {
+      expect(wire.left).toBeLessThanOrEqual(layout.left + 0.5)
+      expect(wire.right).toBeGreaterThanOrEqual(layout.right - 0.5)
+    }
+    expect(layout.masts).toHaveLength(width === 1440 ? 5 : 3)
+    expect(layout.masts[0].left).toBeGreaterThan(layout.guideRight)
+    expect(layout.firstText).toBeGreaterThan(layout.guideRight)
+    expect(layout.boards).toHaveLength(4)
+    const mastCenters = layout.masts.map(({ left, right }) => (left + right) / 2)
+    for (const [index, board] of layout.boards.entries()) {
+      const column = index % (mastCenters.length - 1)
+      const left = mastCenters[column]
+      const right = mastCenters[column + 1]
+      if (width === 1440) expect(right - left).toBeLessThan(layout.sectionWidth / 4 - 10)
+      for (const text of board) {
+        expect(text.left).toBeGreaterThan(left)
+        expect(text.right).toBeLessThan(right)
+        expect(Math.abs((text.left + text.right) / 2 - (left + right) / 2)).toBeLessThan(2)
+      }
+    }
+  })
+}
+
 test('terminal handles typed commands, literal markup and clearing history', async ({ page }) => {
   const input = page.getByRole('textbox', { name: 'Terminal command' })
   const log = page.getByRole('log')
@@ -349,7 +536,8 @@ for (const width of [320, 390, 768, 1440]) {
     await page.getByRole('textbox').press('Enter')
     await page.getByRole('button', { name: 'tree' }).click()
     await expect(page.getByRole('log')).toContainText('welfare/')
-    const overflowing = await page.locator('html, h1, h2, h3, a, [role="log"]').evaluateAll(elements =>
+    // Cable labels deliberately extend past the diamond's hit box.
+    const overflowing = await page.locator('html, h1, h2, h3, a:not(.connection), .connection span, [role="log"]').evaluateAll(elements =>
       elements.filter(element => element.scrollWidth > element.clientWidth + 1 ||
         element.getBoundingClientRect().right > innerWidth + 1 ||
         element.getBoundingClientRect().left < -1).map(element => element.id || element.tagName)
@@ -362,12 +550,16 @@ for (const width of [320, 390, 768]) {
   test.describe(`touch layout at ${width}px`, () => {
     test.use({ viewport: { width, height: 850 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' })
 
-    test('cable dots stay unlabelled, named for assistive tech and clear of each other', async ({ page }) => {
+    if (width === 768) test('tablet cable dots and labels stay clear of each other', async ({ page }) => {
+      await page.evaluate(() => document.fonts.ready)
       const nodes = page.locator('.connection')
       const boxes = []
+      const labels = []
       for (const name of ['Programming Club', 'Mavericks, the Machine Learning Society', 'Technocrats', 'GDG on Campus']) {
         const node = page.getByRole('banner').getByRole('link', { name, exact: true })
-        await expect(node.locator('span')).toBeHidden()
+        const label = node.locator('span')
+        await expect(label).toBeInViewport({ ratio: 1 })
+        labels.push((await label.boundingBox())!)
         const box = (await node.boundingBox())!
         expect(box.x).toBeGreaterThanOrEqual(0)
         boxes.push({ x: box.x + box.width / 2, y: box.y + box.height / 2 })
@@ -376,10 +568,17 @@ for (const width of [320, 390, 768]) {
       for (const [i, a] of boxes.entries()) {
         for (const b of boxes.slice(i + 1)) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(44)
       }
+      for (const [i, a] of labels.entries()) {
+        for (const b of labels.slice(i + 1)) {
+          expect(a.x + a.width <= b.x || b.x + b.width <= a.x ||
+            a.y + a.height <= b.y || b.y + b.height <= a.y).toBe(true)
+        }
+      }
     })
 
-    test('navigation and club links have comfortable touch targets', async ({ page }) => {
-      for (const link of await page.locator('nav a, .connection, .links a, .directory a').all()) {
+    test('hero and club links have comfortable touch targets', async ({ page }) => {
+      const links = page.locator('.welcome a, .connection, .links a, .directory a')
+      for (const link of await links.filter({ visible: true }).all()) {
         expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(43.5)
       }
     })

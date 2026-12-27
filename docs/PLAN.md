@@ -38,7 +38,24 @@
 - [ ] Update the terminal in Home.fig.
 - [ ] Complete independent review and check on a physical phone.
 
-## 9. Club pages
+## 9. Campus entrance and cable labels
+- [x] Align the hero copy, center the entrance and cable destinations, and connect visible club labels to the cable diamonds.
+- [x] Remove the lower arches and reconnect the campus pole braces and transformer leads.
+- [x] Tighten the Gymkhana directory, extend the wires to both edges, and center the board lists between masts beyond the guide.
+- [x] Extend the directory below the board lists, clear the headings during the pole rise, and settle subsequent club reveals on anchor navigation until scrolling above the destination.
+- [x] Verify the production build, all 44 Chromium tests, phone and desktop layouts, and local Firefox preview.
+- [x] Update and reopen Home.fig with the campus and Gymkhana layouts, editable labels and motion notes.
+
+## 10. Campus hero controls
+- [x] Remove the top navigation, replace the entrance copy with a down arrow, and hide the cable buttons on phones while keeping the wires visible.
+- [x] Verify the production build and all 42 Chromium tests, and reopen the updated desktop and phone heroes in OpenPencil.
+- [x] Confirm GitHub About links to the existing Pages URL and check the deployment against main.
+
+## 11. Campus hero spacing
+- [x] Trim the empty sky above the wires and raise the artwork, title, and down arrow together.
+- [x] Verify the production build and all 44 Chromium tests, and reopen the updated desktop and phone heroes.
+
+## 12. Club pages
 - [x] Build a page for each club from the [supplied boards](https://claude.ai/artifact/YTeLZjrFqPC362gCKLogAw): printout, model kit, loss landscape and switchboard. Show unknown names and dates as pending.
 - [x] Join the homepage and four pages with one wire, a signal that crosses between documents and a shared footer. Cover links, controls, motion, reduced motion and 320px to 1440px layouts in [browser tests](../tests/clubs.spec.ts).
 - [ ] Add a named frame per club page to Home.fig.
