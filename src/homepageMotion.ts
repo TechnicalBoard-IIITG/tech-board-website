@@ -86,7 +86,7 @@ function moveCampus() {
 
 function raisePoles() {
   gsap.from('.poles', {
-    yPercent: 22,
+    y: 14,
     ease: 'none',
     scrollTrigger: { trigger: '.directory', start: 'top bottom', end: 'clamp(top 35%)', scrub: 0.4 },
   })
@@ -267,8 +267,100 @@ function flowArtwork() {
   return () => restore.forEach(run => run())
 }
 
+function holdClubReveals() {
+  const clubs = document.querySelector('#clubs')!
+  const reveals = ScrollTrigger.getAll().filter(({ trigger }) => trigger && clubs.contains(trigger))
+  let held: ScrollTrigger[] = []
+  let destination: HTMLElement | null = null
+  let previousY = window.scrollY
+
+  function resume() {
+    for (const trigger of held) {
+      trigger.animation?.totalProgress(0).pause()
+      trigger.enable()
+    }
+    held = []
+    destination = null
+  }
+
+  function onScroll() {
+    const y = window.scrollY
+    if (destination && y < previousY && destination.getBoundingClientRect().top >= window.innerHeight) resume()
+    previousY = y
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true })
+  return {
+    reveal(target: HTMLElement) {
+      resume()
+      destination = target
+      previousY = window.scrollY
+      held = reveals.filter(({ trigger }) => trigger &&
+        (target.contains(trigger) || (target.compareDocumentPosition(trigger) & Node.DOCUMENT_POSITION_FOLLOWING)))
+      for (const trigger of held) {
+        trigger.disable(false)
+        trigger.animation?.totalProgress(1).pause()
+      }
+    },
+    dispose() {
+      window.removeEventListener('scroll', onScroll)
+    },
+  }
+}
+
+function animateSectionLinks(revealClubJump: (target: HTMLElement) => void) {
+  const root = document.documentElement
+  let timeout = 0
+  let repeatedJump = 0
+  let destination: HTMLElement | null = null
+
+  function resetScroll() {
+    window.clearTimeout(timeout)
+    window.cancelAnimationFrame(repeatedJump)
+    root.classList.remove('campus-scroll')
+    destination?.style.removeProperty('scroll-margin-top')
+    destination = null
+  }
+
+  function onClick(event: Event) {
+    if (!(event instanceof MouseEvent) || !(event.target instanceof Element) ||
+        event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+    const link = event.target.closest<HTMLAnchorElement>('a[href^="#"]')
+    if (!link || event.defaultPrevented) return
+    const target = document.getElementById(link.hash.slice(1))
+    if (!target) return
+    const isClubJump = target.matches('#clubs, #clubs > article')
+    const content = target.id === 'main' && link.matches('.welcome a') ? target.querySelector('.intro') :
+      isClubJump ? (target.id === 'clubs' ? target : target.querySelector(':scope > div')) : null
+    if (!content) return
+
+    resetScroll()
+    const bounds = content.getBoundingClientRect()
+    const centerOffset = Math.max(0, (root.clientHeight - bounds.height) / 2)
+    const contentOffset = bounds.top - target.getBoundingClientRect().top
+    // Keep native fragment history and focus while positioning the actual copy.
+    destination = target
+    target.style.scrollMarginTop = `${centerOffset - contentOffset}px`
+    root.classList.add('campus-scroll')
+    timeout = window.setTimeout(resetScroll, 100)
+    // Browsers can skip the scroll when the link repeats the current fragment.
+    if (window.location.hash === link.hash) {
+      repeatedJump = window.requestAnimationFrame(() => target.scrollIntoView())
+    }
+    if (isClubJump) revealClubJump(target)
+  }
+
+  document.addEventListener('click', onClick)
+  return () => {
+    document.removeEventListener('click', onClick)
+    resetScroll()
+  }
+}
+
 function homepageMotion() {
   const media = gsap.matchMedia()
+  let clubReveals: ReturnType<typeof holdClubReveals> | undefined
+  const resetSectionLinks = animateSectionLinks(target => clubReveals?.reveal(target))
 
   media.add('(prefers-reduced-motion: no-preference)', () => {
     revealHeader()
@@ -294,16 +386,23 @@ function homepageMotion() {
         scrollTrigger: { trigger: section, start: 'top bottom', end: 'clamp(top 60%)', scrub: true },
       })
     }
+    const reveals = holdClubReveals()
+    clubReveals = reveals
     // Late fonts change text heights, which moves every trigger below them.
     let active = true
     document.fonts.ready.then(() => { if (active) ScrollTrigger.refresh() })
     return () => {
       active = false
+      reveals.dispose()
+      clubReveals = undefined
       restoreArtwork()
     }
   })
 
-  return () => media.revert()
+  return () => {
+    resetSectionLinks()
+    media.revert()
+  }
 }
 
 export function HomepageMotion() {

@@ -22,15 +22,19 @@ The header stacks transparent layers cut from [campus.png](../public/campus.png)
 - On load the sun rises over two seconds while the hills and city settle and the birds fly in. These tweens use `yPercent`.
 - While the header scrolls away, `depths` sets how far each layer sinks. The sun travels furthest and sets behind the hills. The street, pole and wires stay still. These tweens use `y`, so both effects can overlap.
 - The birds climb to the right, the title fades and the woven border slides by exactly one pattern repeat.
-- The Gymkhana poles rise 22% of the directory height until its top reaches 35% of the viewport.
+- The Gymkhana poles rise 14px until the directory top reaches 35% of the viewport. The short rise keeps the wires above the board headings.
+
+The campus street layer masks the two lower wire arches. The pole braces meet the mast and two leads run from the top crossarm to the hanging transformer. Gymkhana’s wires run edge to edge. Its masts and centered columns sit beyond the guide.
 
 Below 42rem the artwork is cropped around the pole at its true proportions, with the sun moved clear of the two-line title.
 
 ## Campus cables
 
-The header in [page.tsx](../src/app/page.tsx) pairs each club link with a path in the 1440 × 957 artwork coordinate system. Each diamond sits on a separate wire. The fourth wire is a static SVG curve. Phones use a second position on the same wire, inside the cropped view. Touch screens show only the diamonds; each link keeps its accessible name and a 44px target.
+The header in [page.tsx](../src/app/page.tsx) pairs each club link with a path in the 1440 × 957 artwork coordinate system. Each diamond sits on a separate wire. The fourth wire is a static SVG curve. Phones use a second position on the same wire, inside the cropped view. Each diamond has a visible boxed club name connected by a short line. On phones the labels around the nearest nodes are staggered. Each diamond keeps a 44px target.
 
-Hover or keyboard focus highlights the cable. The `signal` keyframes move a short crimson dash towards the pole in 0.65 seconds. Following a link uses the browser’s native fragment navigation. The destination article plays `receive` for 0.55 seconds along the guide and `arrival` for 0.65 seconds on its heading. These CSS animations run only with `prefers-reduced-motion: no-preference`. Reduced motion keeps the static highlight and visible focus.
+Hover or keyboard focus highlights the label and cable. The `signal` keyframes move a short crimson dash towards the pole in 0.65 seconds. Activating the entrance, Clubs navigation, or an internal club link briefly enables smooth scrolling for native fragment navigation. The intro or club copy lands in the center of the viewport. Use the top edge for content taller than the viewport and for the Clubs section heading. The destination article plays `receive` for 0.55 seconds along the guide and `arrival` for 0.65 seconds on its heading. With reduced motion, the same destination appears immediately and the static highlight remains.
+
+Jumping to Clubs or a club holds the destination and following reveals at their finished frames, including ASCII art and dividers. Once the destination leaves the bottom of the viewport on an upward scroll, the regular reveals replay on the next pass.
 
 ## Reduced motion
 
@@ -38,6 +42,6 @@ Keep effects inside the `gsap.matchMedia()` callback for `prefers-reduced-motion
 
 ## Extending the base
 
-Keep the sky, street and wires still, because the cable links sit on them. Preserve native scrolling, anchor jumps and immediate access to controls. Update this file with each effect and [Home.fig](Home.fig) when the static design changes.
+Keep the sky, street and wires still, because the cable links sit on them. Preserve native fragment navigation and immediate access to controls. Update this file with each effect and [Home.fig](Home.fig) when the static design changes.
 
 Run `pnpm build` then `pnpm test`. At 1440px and 390px, scroll both ways, tab into the terminal during entry and run `help`. Check the solid underline and all four `cat` shortcuts. Toggle reduced motion during a reveal and reload with it enabled. Check that the page stays readable and focus stays put.

@@ -38,5 +38,13 @@
 - [ ] Update the terminal in Home.fig.
 - [ ] Complete independent review and check on a physical phone.
 
+## 9. Campus entrance and cable labels
+- [x] Align the hero copy, center the entrance and cable destinations, and connect visible club labels to the cable diamonds.
+- [x] Remove the lower arches and reconnect the campus pole braces and transformer leads.
+- [x] Tighten the Gymkhana directory, extend the wires to both edges, and center the board lists between masts beyond the guide.
+- [x] Extend the directory below the board lists, clear the headings during the pole rise, and settle subsequent club reveals on anchor navigation until scrolling above the destination.
+- [x] Verify the production build, all 44 Chromium tests, phone and desktop layouts, and local Firefox preview.
+- [x] Update and reopen Home.fig with the campus and Gymkhana layouts, editable labels and motion notes.
+
 ## Later
 Tahoor can extend the motion with the optional network diagram or ambient sound. Define Express endpoints only when the board needs server-side data. Replace pending announcements and role contacts when supplied. Add future pages to the design and test plan in the same PR.

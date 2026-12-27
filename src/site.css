@@ -173,25 +173,36 @@ article p { color: #cdc6d8; max-width: 58ch; margin: .625rem 0 1.125rem }
 
 address, dd { color: var(--muted) }
 
-#gymkhana { background: #a9a1b6; padding: 6rem 0 0 }
+#gymkhana { background: #a9a1b6; padding: 4.5rem 0 0 }
 #gymkhana > :is(.label, h2, p) { margin-left: 10%; margin-right: 5% }
-#gymkhana p { max-width: 55ch; margin-block: 1.375rem 2.25rem }
+#gymkhana p { max-width: 55ch; margin-block: 1rem 1.5rem }
 .directory {
   position: relative;
   overflow: hidden;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  padding-block: 8rem 3.25rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding-inline: 7.5%;
+  padding-block: 8rem 3.5rem;
 }
 .poles {
   position: absolute;
   inset: 0;
-  background: url("../public/campus/poles.webp") center / 100% 100%;
+  width: 100%;
+  height: 100%;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  fill: none;
+  pointer-events: none;
 }
-.directory > div:not(.poles) { position: relative; padding: 0 .5rem 0 calc(5vw + .75rem) }
+.mobile-masts { display: none }
+.directory > div {
+  position: relative;
+  padding-inline: .5rem;
+  text-align: center;
+}
 .directory > .poles + div { color: #710d25 }
-.directory h3 { font-weight: 600; font-size: 1.375rem; margin-bottom: 1rem }
-.directory li { font-size: 1.0625rem; line-height: 1.55; margin-bottom: .725rem }
+.directory h3 { font-weight: 600; font-size: 1.375rem; margin-bottom: .75rem }
+.directory li { font-size: 1.0625rem; line-height: 1.55; margin-bottom: .4rem }
 
 footer { padding-bottom: 2.5rem }
 footer .split { grid-template-columns: 54.5% 1fr }
@@ -218,9 +229,9 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
   article { grid-template-columns: 1fr; gap: 1.5rem }
   #entropy h2 { font-size: min(16vw, 6rem) }
   #gymkhana { padding-top: 4rem }
-  .directory { grid-template-columns: 1fr 1fr; padding-block: 10rem 2rem; row-gap: 2rem }
-  .poles { background-size: 200% 100% }
-  .directory > div:not(.poles) { padding-left: 10vw }
+  .directory { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: 9rem; row-gap: 1.25rem }
+  .desktop-masts { display: none }
+  .mobile-masts { display: inline }
   .directory h3 { font-size: 1.125rem }
 }
 
@@ -235,7 +246,7 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
   .shortcuts button { padding-inline: .625rem }
   form { gap: .5rem }
   form button { padding-inline: 1rem }
-  .directory { padding-top: 12rem }
+  .directory { padding-top: 10rem }
   .directory li { font-size: .875rem }
   dl > div { font-size: .875rem; gap: .5rem; grid-template-columns: 1fr auto }
 }
@@ -263,7 +274,15 @@ nav { z-index: 1 }
 [data-layer="hills-far"] { left: 0; top: 60.71%; width: 100%; height: 29.47% }
 [data-layer="hills-near"] { left: 0; top: 63.74%; width: 100%; height: 26.44% }
 [data-layer="city"] { left: 0; top: 68.13%; width: 100%; height: 22.05% }
-[data-layer="street"] { left: 0; top: 9.51%; width: 100%; height: 80.67% }
+[data-layer="street"] {
+  position: absolute;
+  left: 0;
+  top: 9.51%;
+  width: 100%;
+  height: 80.67%;
+  fill: none;
+  stroke: var(--ink);
+}
 /* One 348px repeat wider than the artwork, so it can slide without a gap. */
 .textile {
   position: absolute;
@@ -292,10 +311,13 @@ nav { z-index: 1 }
 .welcome h1 {
   font-size: min(6.4vw, 6.5rem);
   margin: .12em 0 .2em;
+  /* Align the visible Workbench glyph with the mono text above and below. */
+  margin-inline-start: -.095em;
 }
 .welcome a {
   display: inline-block;
   margin-top: .65rem;
+  margin-inline-start: -.14em;
   padding-block: .5rem;
   color: var(--red);
   font-weight: 600;
@@ -303,22 +325,17 @@ nav { z-index: 1 }
 .cables, .cables svg { pointer-events: none }
 .connection {
   position: absolute;
-  left: var(--x);
-  top: var(--y);
-  transform: translate(-50%, calc(-100% + 22px));
-  display: grid;
-  justify-items: center;
+  left: calc(var(--node-x, var(--x)) - 22px);
+  top: calc(var(--node-y, var(--y)) - 22px);
+  width: 44px;
+  height: 44px;
   pointer-events: auto;
   color: var(--red);
   text-decoration: none;
 }
-.connection::after {
-  content: "";
-  width: 44px;
-  height: 44px;
-}
 .connection::before {
   position: absolute;
+  left: 14px;
   bottom: 14px;
   content: "";
   width: 10px;
@@ -329,14 +346,31 @@ nav { z-index: 1 }
   transform: rotate(45deg);
 }
 .connection span {
-  display: none;
+  position: absolute;
+  z-index: 1;
+  bottom: calc(50% + 16px);
+  left: calc(50% + var(--label-offset, 0px));
+  transform: translateX(-50%);
   width: max-content;
-  padding: .2rem .5rem;
-  background: var(--ink);
-  color: var(--paper);
+  padding: .15rem .4rem;
+  border: 1px solid currentColor;
+  background: var(--paper);
   font-size: .875rem;
 }
-.connection:is(:hover, :focus-visible) span { display: block }
+.connection span::before {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: calc(50% - var(--label-offset, 0px));
+  width: 1px;
+  height: 11px;
+  background: var(--red);
+}
+.connection:is(:hover, :focus-visible) span {
+  background: var(--red);
+  color: var(--paper);
+  border-color: var(--red);
+}
 .cables svg {
   fill: none;
   stroke: var(--red);
@@ -351,6 +385,7 @@ nav { z-index: 1 }
 .cables .phone { display: none }
 .connection:is(:hover, :focus-visible) + svg { opacity: 1 }
 @media (prefers-reduced-motion: no-preference) {
+  :root.campus-scroll { scroll-behavior: smooth }
   .connection:is(:hover, :focus-visible) + svg path {
     animation: signal .65s ease-out;
   }
@@ -395,7 +430,13 @@ nav { z-index: 1 }
   [data-layer="birds"] { left: 70.42% }
   .cables .phone { display: inline }
   .cables .wide { display: none }
-  .connection { left: var(--phone-x); top: var(--phone-y) }
+  .connection { --node-x: var(--phone-x); --node-y: var(--phone-y) }
+  .connection span { font-size: .6875rem }
+  .connection:first-of-type { --label-offset: 1.5rem }
+  .connection:nth-of-type(3) { --label-offset: 2rem }
+  .connection:last-of-type { --label-offset: .5rem }
+  .connection:first-of-type span { top: calc(50% + 16px); bottom: auto }
+  .connection:first-of-type span::before { top: auto; bottom: 100% }
   .welcome { width: 60%; font-size: .875rem }
   .welcome h1 { font-size: min(10.6vw, 4rem) }
   .welcome a { font-size: min(3.8vw, .875rem); margin-top: 0; padding-block: .75rem }
@@ -405,6 +446,4 @@ nav { z-index: 1 }
   nav a, .links a, .directory a { display: inline-flex; align-items: center }
   .links { row-gap: 0 }
   .directory li:has(a) { margin-bottom: 0 }
-  /* A tap leaves hover behind, so only keyboard focus shows the club name. */
-  .connection:hover:not(:focus-visible) span { display: none }
 }
