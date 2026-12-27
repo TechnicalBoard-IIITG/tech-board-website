@@ -30,5 +30,13 @@
 - [x] Remove the event section and its navigation link. Keep event history in the terminal. Give each club its own cable and update the design.
 - [x] Animate headings, paragraphs, ASCII art, lists, terminal and footer. Verified all 20 production tests, desktop and phone scrolling in both directions, and reduced-motion cleanup.
 
+## 8. Campus depth and phone layout
+- [x] Split the campus and pole artwork into layers with scroll parallax, and start text reveals inside the viewport.
+- [x] Crop the phone artwork without distortion, remove the visible cable names on touch screens and enlarge touch targets. Checked 320px, 390px, 768px and 1440px.
+- [x] Flow the club ASCII from one drawing into the next.
+- [x] Restyle the terminal as a dark window with the woven border and built-in shortcuts. All 34 Chromium tests passed.
+- [ ] Update the terminal in Home.fig.
+- [ ] Complete independent review and check on a physical phone.
+
 ## Later
 Tahoor can extend the motion with the optional network diagram or ambient sound. Define Express endpoints only when the board needs server-side data. Replace pending announcements and role contacts when supplied. Add future pages to the design and test plan in the same PR.

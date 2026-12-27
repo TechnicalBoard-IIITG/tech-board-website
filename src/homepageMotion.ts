@@ -7,45 +7,131 @@ import { SplitText } from 'gsap/SplitText'
 
 gsap.registerPlugin(ScrollTrigger, SplitText)
 
+// Distance each layer sinks while the header scrolls away, as a share of the
+// artwork height. The street stays put, so larger numbers read as further away.
+const depths = { sun: 0.24, 'hills-far': 0.09, 'hills-near': 0.06, city: 0.03 }
+
+const layer = (name: string) => `[data-layer="${name}"]`
+
+// Fire once the element is properly on screen. Blocks at the end of the page may
+// never climb that high, so they fire just before the scroll runs out.
+function onEnter(trigger: Element, line = 0.86) {
+  return {
+    trigger,
+    start: () => Math.min(
+      trigger.getBoundingClientRect().top + window.scrollY - window.innerHeight * line,
+      ScrollTrigger.maxScroll(window) - 2,
+    ),
+    toggleActions: 'play none none reset',
+  }
+}
+
 function revealHeader() {
   const title = SplitText.create('h1', { type: 'words,chars', tag: 'span' })
   const entrance = gsap.timeline({
-    defaults: { ease: 'power3.out', duration: 0.6, clearProps: 'opacity,transform' },
+    defaults: { ease: 'power3.out', duration: 0.7, clearProps: 'opacity,transform' },
     scrollTrigger: { trigger: 'header', start: 'top bottom', toggleActions: 'play none restart none' },
   })
   entrance
-    .from('nav a', { opacity: 0.3, stagger: 0.06 }, 0)
-    .from('.connection', { opacity: 0.2, stagger: 0.08, clearProps: 'opacity' }, 0)
-    .from('.welcome p', { y: 14, opacity: 0.35 }, 0)
-    .from('h1', { opacity: 0.55, duration: 0.42 }, 0)
-    .from(title.chars, { yPercent: 38, stagger: 0.025 }, 0)
-    .from('.welcome a', { opacity: 0.35 }, 0.18)
+    .from('nav a', { opacity: 0.2, stagger: 0.06 }, 0)
+    .from('.connection', { opacity: 0, stagger: 0.12, clearProps: 'opacity' }, 0.15)
+    .from('.welcome p', { y: 18, opacity: 0 }, 0)
+    .from('h1', { opacity: 0.15, duration: 0.6 }, 0)
+    .from(title.chars, { yPercent: 70, opacity: 0, stagger: 0.035 }, 0.05)
+    .from('.welcome a', { opacity: 0 }, 0.55)
+
+  // One signal runs down each cable to introduce the club links.
+  gsap.utils.toArray<SVGElement>('.connection + svg').forEach((cable, i) => {
+    entrance
+      .fromTo(cable, { opacity: 1 }, { opacity: 0, duration: 0.2, clearProps: 'opacity', immediateRender: false }, 1.5 + i * 0.18)
+      .fromTo(cable.children,
+        { strokeDasharray: '8 100', strokeDashoffset: 0 },
+        { strokeDashoffset: -100, duration: 0.8, ease: 'power1.in', clearProps: 'all', immediateRender: false },
+        0.9 + i * 0.18)
+      .set(cable, { opacity: 1 }, 0.9 + i * 0.18)
+  })
+}
+
+function moveCampus() {
+  // The first load raises the scenery with yPercent. Scrolling uses y, so the
+  // two never compete for the same value.
+  gsap.from(layer('sun'), { yPercent: 75, duration: 2, ease: 'power2.out' })
+  gsap.from([layer('hills-far'), layer('hills-near'), layer('city')], {
+    yPercent: i => [14, 11, 8][i],
+    duration: 1.4,
+    ease: 'power3.out',
+  })
+  gsap.from(layer('birds'), { xPercent: -160, yPercent: 120, opacity: 0, duration: 2.4, ease: 'power1.out' })
+
+  const stage = document.querySelector<HTMLElement>('.stage')!
+  const scroll = gsap.timeline({
+    defaults: { ease: 'none', duration: 1 },
+    scrollTrigger: {
+      trigger: 'header',
+      start: 'top top',
+      end: 'bottom top',
+      scrub: 0.4,
+      invalidateOnRefresh: true,
+    },
+  })
+  for (const [name, depth] of Object.entries(depths)) {
+    scroll.to(layer(name), { y: () => stage.offsetHeight * depth }, 0)
+  }
+  scroll
+    .to(layer('birds'), { x: () => stage.offsetWidth * 0.12, y: () => stage.offsetHeight * -0.1 }, 0)
+    // Exactly one repeat of the woven pattern.
+    .to('.textile', { xPercent: -19.463 }, 0)
+    .to('.welcome', { y: 60, opacity: 0, duration: 0.55 }, 0.1)
+}
+
+function raisePoles() {
+  gsap.from('.poles', {
+    yPercent: 22,
+    ease: 'none',
+    scrollTrigger: { trigger: '.directory', start: 'top bottom', end: 'clamp(top 35%)', scrub: 0.4 },
+  })
 }
 
 function revealRows() {
-  const rows = document.querySelectorAll(
-    '.label, h3, .links, .shortcuts, #entropy h2, #entropy strong, footer a, address',
-  )
-  for (const row of rows) {
+  // Prompts type themselves out. The negative inset keeps the guide tick visible.
+  for (const label of document.querySelectorAll('.label')) {
+    gsap.fromTo(label, { clipPath: 'inset(0 100% 0 -6vw)' }, {
+      clipPath: 'inset(0 0% 0 -6vw)',
+      duration: 0.7,
+      ease: `steps(${label.textContent!.length})`,
+      clearProps: 'clipPath',
+      scrollTrigger: onEnter(label, 0.9),
+    })
+  }
+
+  for (const row of document.querySelectorAll('h3, .links, .shortcuts, #entropy h2, #entropy strong, footer a, address')) {
     gsap.from(row, {
-      opacity: 0.35,
-      y: row.matches('a, .links, .shortcuts') ? 0 : 22,
+      opacity: 0,
+      y: row.matches('a, .links, .shortcuts') ? 0 : 32,
       ease: 'power3.out',
-      duration: 0.65,
+      duration: 0.8,
       clearProps: 'opacity,transform',
-      scrollTrigger: { trigger: row, start: 'clamp(top 98%)', toggleActions: 'play none none reset' },
+      scrollTrigger: onEnter(row, 0.9),
     })
   }
 
   for (const list of document.querySelectorAll('#entropy ul, .directory ul, footer dl')) {
     gsap.from(list.children, {
-      y: list.querySelector('a') ? 0 : 18,
-      opacity: 0.25,
-      duration: 0.55,
-      stagger: 0.065,
+      x: list.querySelector('a') ? 0 : -18,
+      opacity: 0,
+      duration: 0.6,
+      stagger: 0.07,
       ease: 'power2.out',
       clearProps: 'opacity,transform',
-      scrollTrigger: { trigger: list, start: 'clamp(top 96%)', toggleActions: 'play none none reset' },
+      scrollTrigger: onEnter(list, 0.88),
+    })
+  }
+
+  for (const article of document.querySelectorAll('article')) {
+    gsap.fromTo(article, { '--rule-scale': 0 }, {
+      '--rule-scale': 1,
+      ease: 'none',
+      scrollTrigger: { trigger: article, start: 'top 95%', end: 'top 55%', scrub: 0.4 },
     })
   }
 }
@@ -58,20 +144,27 @@ function revealText(element: Element) {
   })
 
   gsap.from(heading ? split.chars : split.words, {
-    opacity: heading ? 0.2 : 0.48,
-    y: heading ? '0.7em' : '0.65em',
-    stagger: { amount: heading ? 0.34 : 0.46 },
-    duration: 0.62,
-    ease: 'power2.out',
-    scrollTrigger: {
-      trigger: element,
-      start: 'clamp(top bottom)',
-      toggleActions: 'play none none reset',
-    },
+    opacity: 0,
+    y: heading ? '0.9em' : '0.8em',
+    stagger: { amount: heading ? 0.45 : 0.55 },
+    duration: 0.7,
+    ease: 'power3.out',
+    scrollTrigger: onEnter(element),
   })
 }
 
-function assembleArt(art: Element) {
+// Layout position in the page, ignoring any transform in progress.
+function pagePosition(element: HTMLElement) {
+  let x = 0
+  let y = 0
+  for (let node: Element | null = element; node instanceof HTMLElement; node = node.offsetParent) {
+    x += node.offsetLeft
+    y += node.offsetTop
+  }
+  return { x, y }
+}
+
+function splitGlyphs(art: Element) {
   // Keep literal spaces and line breaks so the monospace columns stay aligned.
   const original = art.textContent ?? ''
   const glyphs: HTMLSpanElement[] = []
@@ -87,24 +180,91 @@ function assembleArt(art: Element) {
     fragment.append(glyph)
   }
   art.replaceChildren(fragment)
+  return { glyphs, restore: () => { art.textContent = original } }
+}
 
-  gsap.from(glyphs, {
-    x: 'random(-30, 30)',
-    y: 'random(12, 65)',
-    rotation: 'random(-40, 40)',
-    opacity: 0.1,
-    color: '#f0899a',
-    stagger: { amount: 0.5, from: 'random' },
-    duration: 1,
-    ease: 'power2.out',
+// Characters leave the source text, change on the way and settle as the target.
+// A single source element drops each character straight down its own column.
+function flowText(source: HTMLElement[] | HTMLElement, target: HTMLSpanElement[], trigger: Element) {
+  const count = target.length
+  const falling = !Array.isArray(source)
+  // Phones stack the drawings, so characters pass behind the text and dim more.
+  const fade = !falling && window.innerWidth <= 896 ? 0.75 : 0.45
+  const paths = target.map((glyph, i) => {
+    const from = falling ? source : source[Math.floor((i / count) * source.length)]
+    return {
+      glyph,
+      from,
+      before: falling ? glyph.textContent! : from.textContent!,
+      after: glyph.textContent!,
+      delay: 0.4 * (i / count) + gsap.utils.random(0, 0.12),
+      sway: falling ? 0 : gsap.utils.random(-26, 26),
+      spin: falling ? gsap.utils.random(-12, 12) : gsap.utils.random(-50, 50),
+      x: 0,
+      y: 0,
+    }
+  })
+
+  function measure() {
+    for (const path of paths) {
+      const start = pagePosition(path.from)
+      const end = pagePosition(path.glyph)
+      path.x = falling ? 0 : start.x - end.x
+      path.y = start.y - end.y
+    }
+  }
+
+  const flow = { progress: 0 }
+  function render() {
+    for (const { glyph, before, after, delay, sway, spin, x, y } of paths) {
+      const time = gsap.utils.clamp(0, 1, (flow.progress - delay) / 0.48)
+      const eased = time * time * (3 - 2 * time)
+      const arc = Math.sin(Math.PI * eased)
+      const char = eased < 0.5 ? before : after
+      if (glyph.textContent !== char) glyph.textContent = char
+      glyph.classList.toggle('flowing', time < 1)
+      glyph.style.opacity = time === 1 ? '' : String(Math.min(1, time * 10) * (1 - fade * arc))
+      glyph.style.transform = time === 1 ? '' :
+        `translate(${x * (1 - eased) + sway * arc}px, ${y * (1 - eased)}px) rotate(${spin * arc}deg)`
+    }
+  }
+
+  measure()
+  render()
+  gsap.to(flow, {
+    progress: 1,
+    ease: 'none',
+    onUpdate: render,
     scrollTrigger: {
-      trigger: art,
-      start: 'top bottom',
-      end: 'top 55%',
-      scrub: 0.35,
+      trigger,
+      start: 'top 95%',
+      end: 'top 45%',
+      scrub: 0.5,
+      onRefresh: () => { measure(); render() },
     },
   })
-  return () => { art.textContent = original }
+}
+
+function flowArtwork() {
+  const heading = document.querySelectorAll<HTMLElement>('#clubs h2 span')
+  // SplitText nests letters inside words. Only the letters hold a position.
+  let source = Array.from(heading).filter(span => !span.childElementCount)
+  const restore: (() => void)[] = []
+
+  // The heading becomes the first drawing and each drawing becomes the next.
+  for (const art of document.querySelectorAll('article pre')) {
+    const split = splitGlyphs(art)
+    flowText(source, split.glyphs, art)
+    restore.push(split.restore)
+    source = split.glyphs
+  }
+
+  // The word entropy sheds its own decaying copies, one line at a time.
+  const decay = document.querySelector('#entropy h2 > span')!
+  const letters = splitGlyphs(decay)
+  flowText(decay.parentElement!, letters.glyphs, decay)
+  restore.push(letters.restore)
+  return () => restore.forEach(run => run())
 }
 
 function homepageMotion() {
@@ -112,15 +272,19 @@ function homepageMotion() {
 
   media.add('(prefers-reduced-motion: no-preference)', () => {
     revealHeader()
+    moveCampus()
     revealRows()
+    raisePoles()
     document.querySelectorAll('h2:not(#entropy h2), main p, footer p').forEach(revealText)
-    const restoreArt = Array.from(document.querySelectorAll('article pre, #entropy h2 > span'), assembleArt)
+    const restoreArtwork = flowArtwork()
 
-    gsap.fromTo('.terminal', { '--terminal-opacity': 0.45 }, {
+    gsap.fromTo('.terminal', { '--terminal-opacity': 0.15, y: 36 }, {
       '--terminal-opacity': 1,
-      duration: 0.65,
+      y: 0,
+      duration: 0.8,
       ease: 'power3.out',
-      scrollTrigger: { trigger: '.terminal', start: 'top bottom', toggleActions: 'play none none reset' },
+      clearProps: 'transform',
+      scrollTrigger: onEnter(document.querySelector('.terminal')!, 0.88),
     })
 
     for (const section of document.querySelectorAll('main > *, footer')) {
@@ -130,7 +294,13 @@ function homepageMotion() {
         scrollTrigger: { trigger: section, start: 'top bottom', end: 'clamp(top 60%)', scrub: true },
       })
     }
-    return () => restoreArt.forEach(restore => restore())
+    // Late fonts change text heights, which moves every trigger below them.
+    let active = true
+    document.fonts.ready.then(() => { if (active) ScrollTrigger.refresh() })
+    return () => {
+      active = false
+      restoreArtwork()
+    }
   })
 
   return () => media.revert()

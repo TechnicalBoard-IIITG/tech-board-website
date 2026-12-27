@@ -4,18 +4,31 @@
 
 ## Text and artwork
 
-The character formations on [s1d labs](https://labs.s1d.me/) inspired the scattered club art. This implementation uses the site's original ASCII and ordinary HTML text.
+The character formations on [s1d labs](https://labs.s1d.me/) inspired the flowing club art. This implementation uses the site's original ASCII and ordinary HTML text.
 
-- On entry, the navigation and four cable links fade in sequence. The institute name lifts, the title rises letter by letter, and the entrance link brightens. Returning from below the header replays the sequence.
-- Section titles rise by character and paragraphs by word. Each sequence starts at the viewport edge and finishes on its own clock, even when scrolling stops. Scrolling back above a block resets it.
-- Club ASCII and the trailing Entropy letters gather from scattered positions with a 0.35-second scrub between the viewport bottom and 55% of its height. Scrolling upward reverses the movement. Whitespace preserves the original columns.
-- Prompts, club names, the Entropy heading, announcement and address lift 22px. Festival activities, directory entries and contact rows arrive 65ms apart. Interactive rows fade in place. Focus restores full opacity immediately.
-- The terminal brightens from 45% to full opacity over 0.65 seconds. Shortcuts fade in when they enter the viewport. The terminal stays usable throughout.
+- On entry, the navigation and four cable links fade in sequence. The title rises letter by letter, then one crimson signal runs down each cable. Returning from below the header replays the sequence.
+- Text waits until it is 10–14% inside the viewport. `onEnter()` sets that line and caps it just before the end of the page, so the footer always finishes. Scrolling back above a block resets it.
+- Section titles rise by character and paragraphs by word, from fully transparent. Each sequence runs on its own clock, even when scrolling stops.
+- Prompts type themselves out with a stepped `clip-path`. Club divider lines draw from the left as the article scrolls in.
+- `flowArtwork()` turns text into other text. Letters of “four clubs” stream down to form the first ASCII drawing, and each drawing streams into the next. Characters switch from the source glyph to their own halfway. They pass behind the club text and dim further on narrow screens. The word entropy drops its decaying copies straight down. Each flow scrubs between 95% and 45% of the viewport and reverses on upward scroll. Whitespace preserves the original columns.
+- Club names, the Entropy heading, announcement and address lift 32px. Festival activities, directory entries and contact rows arrive 70ms apart. Interactive rows fade in place. Focus restores full opacity immediately.
+- The terminal lifts 36px and brightens from 15% to full opacity over 0.8 seconds. It stays usable throughout. New output prints line by line with a stepped `clip-path`.
 - Section and footer guides brighten from 55% opacity to full as the section top moves from the bottom to 60% of the viewport. The scrub reverses on upward scroll.
+
+## Campus depth
+
+The header stacks transparent layers cut from [campus.png](../public/campus.png): sun, birds, two hill ranges, city and street, over a repeating sky texture. Each layer continues behind the one in front, so movement never opens a gap. Their positions live in [site.css](../src/site.css) as percentages of the 1440 × 957 artwork.
+
+- On load the sun rises over two seconds while the hills and city settle and the birds fly in. These tweens use `yPercent`.
+- While the header scrolls away, `depths` sets how far each layer sinks. The sun travels furthest and sets behind the hills. The street, pole and wires stay still. These tweens use `y`, so both effects can overlap.
+- The birds climb to the right, the title fades and the woven border slides by exactly one pattern repeat.
+- The Gymkhana poles rise 22% of the directory height until its top reaches 35% of the viewport.
+
+Below 42rem the artwork is cropped around the pole at its true proportions, with the sun moved clear of the two-line title.
 
 ## Campus cables
 
-The header in [page.tsx](../src/app/page.tsx) pairs each club link with a path in the 1440 × 957 artwork coordinate system. Each diamond sits on a separate wire. The fourth wire is a static SVG curve. The phone crop uses the same coordinates. The link and its label share a target. Touch screens show the names continuously.
+The header in [page.tsx](../src/app/page.tsx) pairs each club link with a path in the 1440 × 957 artwork coordinate system. Each diamond sits on a separate wire. The fourth wire is a static SVG curve. Phones use a second position on the same wire, inside the cropped view. Touch screens show only the diamonds; each link keeps its accessible name and a 44px target.
 
 Hover or keyboard focus highlights the cable. The `signal` keyframes move a short crimson dash towards the pole in 0.65 seconds. Following a link uses the browser’s native fragment navigation. The destination article plays `receive` for 0.55 seconds along the guide and `arrival` for 0.65 seconds on its heading. These CSS animations run only with `prefers-reduced-motion: no-preference`. Reduced motion keeps the static highlight and visible focus.
 
@@ -25,6 +38,6 @@ Keep effects inside the `gsap.matchMedia()` callback for `prefers-reduced-motion
 
 ## Extending the base
 
-Keep the sky, skyline, wires and woven border still. Preserve native scrolling, anchor jumps and immediate access to controls. Update this file with each effect and [Home.fig](Home.fig) when the static design changes.
+Keep the sky, street and wires still, because the cable links sit on them. Preserve native scrolling, anchor jumps and immediate access to controls. Update this file with each effect and [Home.fig](Home.fig) when the static design changes.
 
 Run `pnpm build` then `pnpm test`. At 1440px and 390px, scroll both ways, tab into the terminal during entry and run `help`. Check the solid underline and all four `cat` shortcuts. Toggle reduced motion during a reveal and reload with it enabled. Check that the page stays readable and focus stays put.

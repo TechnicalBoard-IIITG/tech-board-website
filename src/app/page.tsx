@@ -1,6 +1,10 @@
-import { Fragment } from 'react'
-import campus from '../../public/campus.png'
-import phoneCampus from '../../public/campus-phone.png'
+import { Fragment, type CSSProperties } from 'react'
+import birds from '../../public/campus/birds.webp'
+import city from '../../public/campus/city.webp'
+import farHills from '../../public/campus/hills-far.webp'
+import nearHills from '../../public/campus/hills-near.webp'
+import street from '../../public/campus/street.webp'
+import sun from '../../public/campus/sun.webp'
 import logo from '../../public/techboard.svg'
 import { boards, clubs, email, festival } from '../content'
 import { Terminal } from '../Terminal'
@@ -10,13 +14,49 @@ function Prompt({ command }: { command: string }) {
   return <div className="label" aria-hidden="true"><span className="prompt">~ $</span> {command}</div>
 }
 
-// Coordinates in the skyline's 1440 × 957 viewBox, shared by links and pulses.
+// Back to front. site.css places each layer within the 1440 × 957 artwork.
+const layers = Object.entries({
+  sun, birds, 'hills-far': farHills, 'hills-near': nearHills, city, street,
+})
+
+// Artwork coordinates shared by links and pulses. Phones use the second
+// position on the same wire, inside the cropped view.
 const cables = [
-  { x: 595, y: 271, route: 'Q840 283 1116 270' },
-  { x: 730, y: 197, route: 'Q920 199 1116 188' },
-  { x: 865, y: 340, route: 'Q990 341 1116 333' },
-  { x: 1000, y: 235, route: 'Q1058 232 1116 226' },
+  { nodes: [[595, 271], [695, 272]], route: 'Q840 283 1116 270' },
+  { nodes: [[730, 197], [770, 196]], route: 'Q920 199 1116 188' },
+  { nodes: [[865, 340], [850, 340]], route: 'Q990 341 1116 333' },
+  { nodes: [[1000, 235], [930, 239]], route: 'Q1058 232 1116 226' },
 ]
+
+function cablePosition([[x, y], [phoneX, phoneY]]: number[][]) {
+  return {
+    '--x': (x / 1440) * 100 + '%',
+    '--y': (y / 957) * 100 + '%',
+    '--phone-x': (phoneX / 1440) * 100 + '%',
+    '--phone-y': (phoneY / 957) * 100 + '%',
+  } as CSSProperties
+}
+
+function Cables() {
+  return <div className="cables">
+    <svg viewBox="0 0 1440 957" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 150 Q500 267 1000 235 Q1058 232 1116 226" />
+    </svg>
+    {clubs.map((club, index) => {
+      const { nodes, route } = cables[index]
+      return <Fragment key={club.id}>
+        <a className="connection" href={'#' + club.id} aria-label={club.name} style={cablePosition(nodes)}>
+          <span aria-hidden="true">{club.short}</span>
+        </a>
+        <svg viewBox="0 0 1440 957" preserveAspectRatio="none" aria-hidden="true">
+          {nodes.map(([x, y], i) =>
+            <path key={i} className={i ? 'phone' : 'wide'} d={`M${x} ${y} ${route}`} pathLength="100" />
+          )}
+        </svg>
+      </Fragment>
+    })}
+  </div>
+}
 
 function Header() {
   return <header id="top">
@@ -31,31 +71,17 @@ function Header() {
       )}
     </nav>
     <div className="campus">
-      <picture>
-        <source media="(max-width: 42rem)" srcSet={phoneCampus.src} />
-        <img src={campus.src} alt="" width="1440" height="957" />
-      </picture>
+      <div className="stage">
+        {layers.map(([name, image]) =>
+          <img key={name} data-layer={name} src={image.src} alt="" width={image.width} height={image.height} />
+        )}
+        <div className="textile" />
+        <Cables />
+      </div>
       <div className="welcome">
         <p>IIIT GUWAHATI</p>
         <h1>technical board.</h1>
         <a href="#main">[ enter the network ]</a>
-      </div>
-      <div className="cables">
-        <svg viewBox="0 0 1440 957" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 150 Q500 267 1000 235 Q1058 232 1116 226" />
-        </svg>
-        {clubs.map((club, index) => {
-          const { x, y, route } = cables[index]
-          return <Fragment key={club.id}>
-            <a className="connection" href={'#' + club.id} aria-label={club.name}
-              style={{ left: (x / 1440) * 100 + '%', top: (y / 957) * 100 + '%' }}>
-              <span aria-hidden="true">{club.name.split(',')[0]}</span>
-            </a>
-            <svg viewBox="0 0 1440 957" preserveAspectRatio="none" aria-hidden="true">
-              <path d={`M${x} ${y} ${route}`} pathLength="100" />
-            </svg>
-          </Fragment>
-        })}
       </div>
     </div>
   </header>
@@ -107,6 +133,7 @@ function Gymkhana() {
     <h2>19 clubs, one wire</h2>
     <p>The Technical Board is one of four boards under the Students’ Gymkhana Council.</p>
     <div className="directory">
+      <div className="poles" />
       {Object.entries(boards).map(([name, members]) => <div key={name}>
         <h3>{name}/</h3>
         <ul>
