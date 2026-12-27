@@ -1,0 +1,139 @@
+import { expect, test } from '@playwright/test'
+
+const pages = [
+  ['entropy', 'Entropy'], ['events', 'stay tuned'], ['projects', 'the lights are still on'],
+  ['team', 'who’s on the wire'], ['resources', 'take what you need'],
+] as const
+
+test('the homepage opens every board page and the wire joins them to the clubs', async ({ page }) => {
+  for (const [id, title] of pages) {
+    await page.goto('/')
+    await page.locator('.intro').getByRole('link', { name: id }).click()
+    await expect(page).toHaveURL('/' + id)
+    await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
+  }
+  await page.goto('/entropy')
+  for (const next of ['events', 'projects', 'team', 'resources', 'programming']) {
+    await page.getByRole('link', { name: /next on the wire/ }).click()
+    await expect(page).toHaveURL('/' + next)
+  }
+})
+
+test('the terminal opens board pages', async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel('Terminal command').fill('team')
+  await page.getByLabel('Terminal command').press('Enter')
+  await page.getByRole('link', { name: 'open team/' }).click()
+  await expect(page).toHaveURL('/team')
+})
+
+test('entropy falls apart and can be restored', async ({ page }) => {
+  await page.goto('/entropy')
+  const drawing = page.locator('h1 path')
+  await page.getByRole('button', { name: 'let it all go' }).click()
+  await expect(page.locator('output')).toHaveText('100%, heat death')
+  const gone = await drawing.getAttribute('d')
+  await page.getByRole('button', { name: 'restore order' }).click()
+  await expect(page.locator('output')).toHaveText('0%, perfect order')
+  expect(await drawing.getAttribute('d')).not.toBe(gone)
+  await page.getByLabel('Workshops fader').fill('70')
+  await expect(page.locator('output')).toHaveText('10%, mostly under control')
+})
+
+test('the entropy word is drawn at a readable size', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/entropy')
+  const box = await page.locator('h1 path').boundingBox()
+  expect(box!.width).toBeGreaterThan(800)
+  expect(box!.height).toBeGreaterThan(150)
+})
+
+test('the television tunes months and finds the next signal', async ({ page }) => {
+  await page.goto('/events')
+  const screen = page.getByRole('status')
+  await expect(screen).toContainText('From Boot to Shell')
+  await page.getByRole('button', { name: 'Next channel' }).click()
+  await expect(screen).toContainText('Nothing on this month.')
+  await page.getByRole('button', { name: 'find a signal' }).click()
+  await expect(screen).toContainText('TechSprint Hackathon')
+  await page.getByRole('button', { name: 'May, 1 event' }).click()
+  await expect(screen).toContainText('Google Cloud Quiz')
+  await expect(page.locator('#log li')).toHaveCount(4)
+})
+
+test('project lights switch by floor and all at once', async ({ page }) => {
+  await page.goto('/projects')
+  const floors = page.locator('.floor')
+  await page.locator('#floor-2').getByRole('switch').click()
+  await expect(page.locator('#floor-2')).toHaveAttribute('data-lit', 'off')
+  await page.getByRole('button', { name: 'lights out' }).click()
+  await expect(floors.and(page.locator('[data-lit="off"]'))).toHaveCount(4)
+  await page.getByRole('button', { name: 'lights on', exact: true }).click()
+  await expect(floors.and(page.locator('[data-lit="on"]'))).toHaveCount(4)
+})
+
+test('the eye follows the pointer and letters are addressed', async ({ page }) => {
+  await page.goto('/team')
+  const iris = page.locator('.iris')
+  const lookFrom = async (x: number, y: number) => {
+    await page.mouse.move(x, y)
+    await page.waitForTimeout(50)
+    return (await iris.boundingBox())!.x
+  }
+  // Moves are repeated because the first ones can arrive before the page is ready.
+  await expect(async () => {
+    expect(await lookFrom(1270, 700) - await lookFrom(10, 10)).toBeGreaterThan(20)
+  }).toPass()
+  await expect(page.locator('.camera')).toHaveCount(10)
+  await page.getByRole('button', { name: 'Mavericks' }).click()
+  await expect(page.getByText('Hello. My loss went up.')).toBeVisible()
+  await expect(page.getByRole('link', { name: /send to/ })).toHaveAttribute('href', /subject=For%20the%20Technical%20Board%3A%20Mavericks/)
+})
+
+test('the machine vends, surprises and searches its stock', async ({ page }) => {
+  await page.goto('/resources')
+  const hatch = page.locator('.hatch [role="status"]')
+  await page.getByRole('button', { name: /^A3, Codeforces/ }).click()
+  await expect(hatch.getByRole('link', { name: 'open codeforces.com' })).toBeVisible()
+  await page.getByRole('button', { name: 'surprise me' }).click()
+  await expect(hatch).not.toContainText('Codeforces')
+  await page.getByRole('button', { name: /^E1, Workshop slides/ }).click()
+  await expect(hatch).toContainText('Link coming soon')
+  const stock = page.locator('.aisles li')
+  await expect(stock).toHaveCount(20)
+  await page.getByLabel('~ $ grep').fill('robots')
+  await expect(stock).toHaveCount(4)
+  await page.getByRole('button', { name: 'start here', exact: true }).click()
+  await expect(stock).toHaveCount(2)
+  await page.getByLabel('~ $ grep').fill('zzz')
+  await expect(page.getByText('Nothing by that name.')).toBeVisible()
+})
+
+test('club pages drop something from their own shelf', async ({ page }) => {
+  await page.goto('/technocrats')
+  await page.getByRole('link', { name: 'open resources' }).click()
+  await expect(page.locator('.hatch [role="status"]')).toContainText('Tinkercad Circuits')
+})
+
+for (const width of [320, 390, 768, 1440]) {
+  test(`board pages fit a ${width}px screen`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 })
+    for (const [id] of pages) {
+      await page.goto('/' + id)
+      const wide = await page.locator('html, h1, h2, h3, .button, .item, .camera, .set, .machine').evaluateAll(elements =>
+        elements.filter(({ scrollWidth, clientWidth }) => scrollWidth > clientWidth + 1).map(({ outerHTML }) => outerHTML.slice(0, 80)))
+      expect(wide, id).toEqual([])
+    }
+  })
+}
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+  test('board pages show their content', async ({ page }) => {
+    for (const [id, title] of pages) {
+      await page.goto('/' + id)
+      await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
+    }
+    await expect(page.locator('.aisles li')).toHaveCount(20)
+  })
+})

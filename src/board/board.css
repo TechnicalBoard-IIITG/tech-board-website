@@ -189,6 +189,41 @@ body { background: #17131f }
 .projects #join { --band: 93px }
 .door { flex: 1 1 min(340px, 100%); max-width: 520px; height: auto }
 
+/* Team */
+.team .arrival { --x: 27.28%; --y: 19.04% }
+.monitor { flex: 1.35 1 min(420px, 100%); max-width: max(420px, (100svh - 300px) * 1.55); margin-inline: auto }
+.case { padding: clamp(14px, 2vw, 30px); border-radius: 28px; background: var(--ink); color: #b9b1c6 }
+.glass { overflow: hidden; border-radius: 34px / 28px; background: var(--screen); box-shadow: 0 0 80px rgba(190, 208, 232, .6) }
+.glass svg { display: block; width: 100%; height: auto }
+.case p { display: flex; justify-content: space-between; padding-top: 12px }
+.case .lamp { margin-right: 10px }
+.stand { width: 110px; height: clamp(40px, 9svh, 118px); margin: 0 auto; background: linear-gradient(var(--ink), var(--ink)) 50% 0 / 32px 100% no-repeat, linear-gradient(var(--ink), var(--ink)) 0 100% / 100% 14px no-repeat }
+.team .stage { padding-bottom: 0; align-items: flex-end }
+.team .pitch { align-self: center }
+.team .pitch p { max-width: 36ch }
+#people { position: relative; box-sizing: border-box; overflow: hidden; padding: clamp(48px, 8svh, 80px) var(--edge) 20px }
+#people .line { position: absolute; top: 0; left: 0; width: 100%; height: clamp(56px, 9svh, 90px) }
+#people > div { position: relative }
+.cameras { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 190px), 1fr)); gap: 22px clamp(14px, 2vw, 28px); margin-top: 32px }
+.cameras article { position: relative; padding-top: calc(var(--drop) * .5) }
+/* The wire each row hangs from. */
+.cameras article::before { content: ""; position: absolute; top: -12px; left: -40px; right: -40px; height: 2px; background: var(--ink) }
+.camera { position: relative; height: 100%; padding: 10px 10px 12px; border-radius: 14px; background: var(--ink); color: #ece8f0; transform-origin: 50% calc(var(--drop) * -.5 - 12px) }
+.camera > svg { position: absolute; bottom: calc(100% - 4px); left: calc(50% - 20px); width: 40px; height: calc(var(--drop) * .5 + 16px) }
+.portrait { height: clamp(84px, (100svh - 540px) / 2, 260px); display: grid; place-items: center; overflow: hidden; border-radius: 16px / 13px; background: var(--screen); color: #4d4860; font-size: 14px }
+.portrait img { width: 100%; height: 100%; object-fit: cover }
+.cam { display: flex; justify-content: space-between; align-items: center; padding-top: 6px; color: #b9b1c6; font-size: 14px }
+.camera h3 { font-size: 16px; overflow-wrap: anywhere }
+.camera h3 + p { font-size: 14px; line-height: 1.35 }
+.team #join { --band: 0px }
+.letter-paper { flex: 1.3 1 min(400px, 100%); padding: clamp(20px, 2.4vw, 32px); background: var(--screen); box-shadow: 0 0 90px rgba(190, 208, 232, .28) }
+.board #join .letter-paper p { margin: 0; font-size: 16px }
+.letter-paper p > span:first-child:not(.cursor) { color: var(--wine) }
+.board #join .letter-paper .hello { margin: 16px 0 }
+.letter-paper address { margin-bottom: 20px; font-style: normal; white-space: pre-line }
+.team #join .band { position: absolute; bottom: 0; left: 0; right: 0 }
+.team #join { padding-bottom: 125px }
+
 /* Resources */
 .resources .hero { background: linear-gradient(var(--paper), var(--mist) 62%) }
 .resources .arrival { --x: 14.5%; --y: 11.04% }

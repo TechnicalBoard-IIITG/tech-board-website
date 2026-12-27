@@ -7,7 +7,11 @@ const pages: Record<string, string[]> = {
   '/technocrats': ['.technocrats > header', '#kit', '#steps, .cautions', '#box', '.gamosa, #join', '.wire'],
   '/mavericks': ['.mavericks > header, #map', '.marble-controls', '#key', '.gamosa, #route', '#join', '.wire'],
   '/gdg': ['.gdg > header', '#exchange', '#directory', '#join', '.wire'],
-  '/resources': ['.resources > header', '#catalogue', '#add', '.wire'],
+  '/entropy': ['.hero', '#activities', '#hours', '#next', '.wire'],
+  '/events': ['.hero', '.schedule', '#join', '.wire'],
+  '/projects': ['.hero', '#floor-4', '#floor-3', '#floor-2', '#floor-1', '.sky + .band, #join', '.wire'],
+  '/team': ['.hero', '#people', '#join', '.wire'],
+  '/resources': ['.hero', '#stock', '#join', '.wire'],
 }
 
 test.use({ reducedMotion: 'reduce' })

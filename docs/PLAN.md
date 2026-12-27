@@ -67,10 +67,15 @@
 ## 13. Editable content and resources
 - [x] Move every name, date, link, event and description into one content model with an admin form at `/admin`. Validate on the server, keep each save as a restorable version and refuse saves that would overwrite another editor. Checked in [browser tests](../tests/admin.spec.ts).
 - [x] Keep the static export for GitHub Pages and add a server build for editing.
-- [x] Build the resource catalogue from the supplied board and link it from the homepage, terminal and club pages. Checked in [browser tests](../tests/resources.spec.ts).
+- [x] Add a resource page and link it from the homepage, terminal and club pages.
 - [x] Settle the club drawings and text by the time their section fills the screen.
 - [ ] Choose a host and database, set the production password and load confirmed names and dates.
-- [ ] Add the resource page to Home.fig.
+
+## 14. Board pages
+- [x] Build Entropy, Events, Projects and Team from the supplied boards and redesign Resources as the vending machine. Checked in [browser tests](../tests/board.spec.ts).
+- [x] Fill Team from the coordinators and roles, Events from the event log and Projects from the admin. Leave unconfirmed events and projects out.
+- [ ] Add confirmed projects, photos, coordinators, event dates and Entropy sponsors.
+- [ ] Add a named frame per board page to Home.fig.
 
 ## Later
 Tahoor can extend the motion with the optional network diagram or ambient sound. Replace pending announcements and role contacts when supplied. Add future pages to the design and test plan in the same PR.
