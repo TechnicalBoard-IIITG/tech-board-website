@@ -1,7 +1,7 @@
 'use client'
 
 import { useLayoutEffect, useRef, useState } from 'react'
-import { boards, clubs, email, events, festival } from './content'
+import { boards, clubPath, clubs, email, events, festival } from './content'
 
 function output(command: string) {
   switch (command) {
@@ -44,6 +44,7 @@ clear          clear terminal`
   if (!matches.length) return 'Unknown command or club. Type help for available commands.'
   return matches.map(club => <div key={club.id}>
     <a href={'#' + club.id}>{club.name}</a>{club.description}
+    <a href={clubPath(club.id)}>open {club.id}/</a>
   </div>)
 }
 

@@ -9,20 +9,25 @@
     "test": "playwright test"
   },
   "dependencies": {
+    "@fontsource/cabin": "^6.0.0",
+    "@fontsource/figtree": "^6.0.0",
     "@fontsource/ibm-plex-mono": "^5.2.0",
+    "@fontsource/saira-semi-condensed": "^6.0.0",
+    "@fontsource/saira-stencil-one": "^6.0.0",
+    "@fontsource/spectral": "^6.0.0",
     "@fontsource/workbench": "^5.2.0",
     "gsap": "^3.15.1",
+    "next": "^16.5.3",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "next": "^16.5.3"
+    "react-dom": "^19.2.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.60.0",
+    "@types/node": "^24.0.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
-    "typescript": "^6.0.0",
-    "@types/node": "^24.0.0",
-    "sirv-cli": "^3.0.0"
+    "sirv-cli": "^3.0.0",
+    "typescript": "^6.0.0"
   },
   "packageManager": "pnpm@12.29.0"
 }

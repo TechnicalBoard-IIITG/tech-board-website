@@ -1,11 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import logo from '../../public/techboard.svg'
-import '@fontsource/ibm-plex-mono/latin-400.css'
-import '@fontsource/ibm-plex-mono/latin-500.css'
-import '@fontsource/ibm-plex-mono/latin-600.css'
-import '@fontsource/workbench/latin-400.css'
-import '../site.css'
+import '../transitions.css'
 
 export const metadata: Metadata = {
   title: 'IIIT Guwahati Technical Board',

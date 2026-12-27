@@ -1,3 +1,8 @@
+const base = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
+
+export const homePath = base + '/'
+export const clubPath = (id: string) => `${base}/${id}`
+
 export const clubs = [
   {
     id: 'programming',
@@ -80,3 +85,4 @@ export const events = [
 
 export const festival = 'The annual technical festival of IIIT Guwahati, run by the Technical Board every Monsoon Semester.'
 export const email = 'gymkhana@iiitg.ac.in'
+export const pending = 'To be announced'

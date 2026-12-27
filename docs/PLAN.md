@@ -38,5 +38,12 @@
 - [ ] Update the terminal in Home.fig.
 - [ ] Complete independent review and check on a physical phone.
 
+## 9. Club pages
+- [x] Build a page for each club from the [supplied boards](https://claude.ai/artifact/YTeLZjrFqPC362gCKLogAw): printout, model kit, loss landscape and switchboard. Show unknown names and dates as pending.
+- [x] Join the homepage and four pages with one wire, a signal that crosses between documents and a shared footer. Cover links, controls, motion, reduced motion and 320px to 1440px layouts in [browser tests](../tests/clubs.spec.ts).
+- [ ] Add a named frame per club page to Home.fig.
+- [ ] Add the official GDG logo when the chapter supplies the file.
+- [ ] Complete independent review and check on a physical phone.
+
 ## Later
 Tahoor can extend the motion with the optional network diagram or ambient sound. Define Express endpoints only when the board needs server-side data. Replace pending announcements and role contacts when supplied. Add future pages to the design and test plan in the same PR.

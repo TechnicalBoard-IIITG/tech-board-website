@@ -32,6 +32,19 @@ The header in [page.tsx](../src/app/page.tsx) pairs each club link with a path i
 
 Hover or keyboard focus highlights the cable. The `signal` keyframes move a short crimson dash towards the pole in 0.65 seconds. Following a link uses the browser’s native fragment navigation. The destination article plays `receive` for 0.55 seconds along the guide and `arrival` for 0.65 seconds on its heading. These CSS animations run only with `prefers-reduced-motion: no-preference`. Reduced motion keeps the static highlight and visible focus.
 
+## Club pages
+
+Each page tells one story: the crimson signal lands on the overhead wire, runs into the machine and starts it. Load entrances are CSS in each club's stylesheet under [src/clubs](../src/clubs). Scroll effects are GSAP in [clubMotion.ts](../src/clubs/clubMotion.ts). Both run only without reduced motion.
+
+- **Between pages:** links load real documents. [transitions.css](../src/transitions.css) opts into cross-document view transitions, so the old page slides up and the next follows it. Returning home reverses the direction. [SignalHandoff](../src/clubs/SignalHandoff.tsx) gives the clicked link's diamond the `signal` name on `pageswap`, and it flies to the wire on the next page. Browsers without support follow the link normally.
+- **Shared footer:** the woven band slides, the live stretch of cable draws towards the next club and a pulse repeats along it. GDG leaves on the right and returns to Programming on the left.
+- **Programming:** paper feeds out of the printer and the banner prints by row. Strips unfold crease by crease, text prints by column and the judge types its example once.
+- **Technocrats:** the title sprays on and two parts snap off the frame. Steps assemble on scroll. A complete robot wakes, nods and waves.
+- **Mavericks:** contours spread from the global minimum, then a marble rolls. The route card marble follows the scroll.
+- **GDG:** overhead plugs drop in, sockets ring and the visitor's cord connects. Scrolling pushes the gamosa plug towards its socket.
+
+The programming sheet moves during load, so ScrollTrigger refreshes when `feed` ends. Judge, marble and cord timers check reduced motion before starting.
+
 ## Reduced motion
 
 Keep effects inside the `gsap.matchMedia()` callback for `prefers-reduced-motion: no-preference`. Switching to reduced motion reverts the tweens and triggers immediately. CSS defaults to full opacity. The layout effect calls `media.revert()` on unmount.

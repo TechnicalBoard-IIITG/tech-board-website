@@ -1,4 +1,8 @@
 import { Fragment, type CSSProperties } from 'react'
+import '@fontsource/ibm-plex-mono/latin-400.css'
+import '@fontsource/ibm-plex-mono/latin-500.css'
+import '@fontsource/ibm-plex-mono/latin-600.css'
+import '@fontsource/workbench/latin-400.css'
 import birds from '../../public/campus/birds.webp'
 import city from '../../public/campus/city.webp'
 import farHills from '../../public/campus/hills-far.webp'
@@ -6,9 +10,11 @@ import nearHills from '../../public/campus/hills-near.webp'
 import street from '../../public/campus/street.webp'
 import sun from '../../public/campus/sun.webp'
 import logo from '../../public/techboard.svg'
-import { boards, clubs, email, festival } from '../content'
+import { boards, clubPath, clubs, email, festival } from '../content'
+import { SignalHandoff } from '../clubs/SignalHandoff'
 import { Terminal } from '../Terminal'
 import { HomepageMotion } from '../homepageMotion'
+import '../site.css'
 
 function Prompt({ command }: { command: string }) {
   return <div className="label" aria-hidden="true"><span className="prompt">~ $</span> {command}</div>
@@ -97,6 +103,7 @@ function Clubs() {
         <h3>{club.name}</h3>
         <p>{club.description}</p>
         <div className="links">
+          <a className="enter" href={clubPath(club.id)}><span className="node" aria-hidden="true" />enter {club.short}</a>
           {club.links.map(([label, url]) => <a key={url} href={url}>{label}</a>)}
         </div>
       </div>
@@ -169,6 +176,7 @@ function Contact() {
 export default function Home() {
   return <>
     <HomepageMotion />
+    <SignalHandoff />
     <Header />
     <main id="main">
       <div className="intro split">

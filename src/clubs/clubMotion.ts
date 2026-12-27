@@ -1,0 +1,150 @@
+'use client'
+
+import { useLayoutEffect } from 'react'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { SplitText } from 'gsap/SplitText'
+import type { ClubId } from './ClubPage'
+
+gsap.registerPlugin(ScrollTrigger, SplitText)
+
+// Page-load entrances live in each club's stylesheet. This file adds whatever
+// depends on scrolling. Links are never hidden, only the text around them.
+
+const enter = (trigger: Element, line = 85) =>
+  ({ trigger, start: `clamp(top ${line}%)`, toggleActions: 'play none none reset' })
+const scrub = (trigger: Element, start = 'top 95%', end = 'top 45%') =>
+  ({ trigger, start, end: `clamp(${end})`, scrub: 0.4 })
+const all = (selector: string) => gsap.utils.toArray<HTMLElement>(selector)
+
+function programming() {
+  // The sheet is still sliding out when positions are first measured.
+  document.querySelector('.sheet')!.addEventListener('animationend', event => {
+    if ((event as AnimationEvent).animationName === 'feed') ScrollTrigger.refresh()
+  })
+
+  // Everything after the first page is printed a character column at a time.
+  for (const line of all('.programming :is(section h2, .print)')) {
+    gsap.fromTo(line, { clipPath: 'inset(0 100% 0 0)' }, {
+      clipPath: 'inset(0 0% 0 0)',
+      duration: line.matches('h2') ? 0.6 : 0.9,
+      ease: 'steps(24)',
+      clearProps: 'clipPath',
+      scrollTrigger: enter(line, 88),
+    })
+  }
+
+  // Strips start folded to one panel and open along each crease.
+  for (const strip of all('.strip')) {
+    const panels = [...strip.querySelectorAll('.panel')]
+    const folds = Number(strip.dataset.folds)
+    const opening = gsap.timeline({ scrollTrigger: enter(strip.parentElement!, 80), delay: folds * 0.35 })
+    opening.set(strip.querySelectorAll('.outline'), { opacity: 0 }, 0)
+      .set(panels, { stroke: '#141b22', strokeWidth: 2 }, 0)
+    for (let fold = 0; fold < folds; fold++) {
+      const hinge = 70 + 350 / 2 ** (folds - fold)
+      opening.fromTo(panels.slice(2 ** fold, 2 ** (fold + 1)),
+        { scaleX: -1, svgOrigin: `${hinge} 0`, visibility: 'hidden' },
+        { scaleX: 1, svgOrigin: `${hinge} 0`, visibility: 'visible', duration: 0.6, ease: 'power2.inOut' }, 0.3 + fold * 0.65)
+    }
+    opening.set(strip.querySelectorAll('.outline'), { opacity: 1 })
+      .set(panels, { clearProps: 'stroke,strokeWidth' }, '<')
+      .from(strip.querySelectorAll('.crease'), { scaleY: 0, stagger: 0.1, duration: 0.25 }, '<')
+  }
+
+  const gamosa = document.querySelector('.gamosa')!
+  gsap.fromTo('.gamosa pre', { clipPath: 'inset(0 0 100% 0)' }, {
+    clipPath: 'inset(0 0 0% 0)', ease: 'steps(18)', scrollTrigger: scrub(gamosa, 'top 92%', 'top 55%'),
+  })
+}
+
+function technocrats() {
+  all('#steps article').forEach((article, step) => {
+    const entrance = gsap.timeline({ scrollTrigger: enter(article, 70), defaults: { ease: 'back.out(1.5)', duration: 0.7 } })
+    entrance.from(article.querySelector('.number'), { scale: 0, transformOrigin: '0 100%' }, 0)
+    if (step === 0) {
+      const [legs, left, right] = article.querySelectorAll('use')
+      entrance.from(legs, { y: 160 }, 0.1).from(left, { x: -160 }, 0.25).from(right, { x: 160 }, 0.25)
+        .from(article.querySelector('svg > path'), { opacity: 0, duration: 0.3 }, 0.8)
+    } else {
+      // New parts drop on to what the previous step already built.
+      entrance.from(article.querySelectorAll('.fit'), { y: -420, stagger: 0.25, ease: 'bounce.out', duration: 0.9 }, 0.2)
+    }
+  })
+  all('.cautions > div').forEach((caution, i) => {
+    gsap.from(caution.querySelector('svg'), { rotation: -24, y: -14, duration: 1, delay: i * 0.15, ease: 'elastic.out(1.2, .35)', scrollTrigger: enter(caution) })
+    gsap.fromTo(caution.querySelector('.mark'), { opacity: 1 }, { opacity: 0.2, duration: 0.16, delay: 0.5 + i * 0.15, repeat: 5, yoyo: true, ease: 'steps(1)', scrollTrigger: enter(caution) })
+  })
+  for (const list of all('#box dl, #box ul')) {
+    gsap.from(list.children, { x: -40, opacity: 0, stagger: 0.12, duration: 0.6, ease: 'back.out(1.4)', scrollTrigger: enter(list) })
+  }
+}
+
+function mavericks() {
+  // The heading rolls downhill and settles.
+  const heading = document.querySelector('#key h2')!
+  const split = SplitText.create(heading, { type: 'words,chars', tag: 'span' })
+  gsap.from(split.chars, { y: -56, opacity: 0, stagger: 0.022, duration: 0.8, ease: 'bounce.out', scrollTrigger: enter(heading) })
+  all('.legend dl > div').forEach(entry => {
+    const [icon, text] = entry.children
+    gsap.from(icon, { scale: 0, rotation: -40, transformOrigin: '50% 90%', duration: 0.6, ease: 'back.out(2)', scrollTrigger: enter(entry, 88) })
+    gsap.from(text, { x: 24, opacity: 0, duration: 0.6, ease: 'power3.out', scrollTrigger: enter(entry, 88) })
+  })
+
+  const legs = document.querySelector('.legs')!
+  gsap.fromTo('.marble', { top: '0%' }, { top: '100%', ease: 'none', scrollTrigger: scrub(legs, 'top 80%', 'bottom 60%') })
+  for (const leg of all('.legs li')) {
+    gsap.fromTo(leg, { '--rule-scale': 0 }, { '--rule-scale': 1, duration: 0.8, ease: 'power2.inOut', scrollTrigger: enter(leg, 92) })
+    gsap.from(leg.children, { x: -24, opacity: 0, stagger: 0.08, duration: 0.5, ease: 'power2.out', scrollTrigger: enter(leg, 88) })
+  }
+}
+
+function gdg() {
+  gsap.from('.cards > div', { y: 90, rotation: i => [-4, 3, -3][i], opacity: 0, stagger: 0.12, duration: 0.8, ease: 'back.out(1.3)', scrollTrigger: enter(document.querySelector('.cards')!) })
+  // Scrolling pushes the plug home. It meets the socket at the end.
+  const line = document.querySelector('.line-in')!
+  gsap.fromTo('.plug', { xPercent: -55 }, { xPercent: 0, ease: 'none', scrollTrigger: scrub(line, 'top 100%', 'top 60%') })
+  gsap.fromTo('.socket > span', { scale: 1 }, { keyframes: { scale: [1, 1.25, 1] }, duration: 0.4, scrollTrigger: enter(line, 60) })
+}
+
+function shared() {
+  // The woven band is the thread through all five pages, so it always runs in.
+  if (document.querySelector('.woven')) {
+    gsap.fromTo('.woven', { clipPath: 'inset(0 100% 0 0)' }, {
+      clipPath: 'inset(0 0% 0 0)', ease: 'none', scrollTrigger: scrub(document.querySelector('.gamosa')!, 'top 100%', 'top 45%'),
+    })
+  }
+  const joinHeading = document.querySelector('#join h2')!
+  if (!document.querySelector('.programming')) {
+    const split = SplitText.create(joinHeading, { type: 'words', tag: 'span' })
+    gsap.from(split.words, { yPercent: 60, opacity: 0, stagger: 0.09, duration: 0.7, ease: 'power3.out', scrollTrigger: enter(joinHeading) })
+  }
+
+  const wire = document.querySelector('.wire')!
+  gsap.fromTo('.weave', { xPercent: 0 }, { xPercent: -19.463, ease: 'none', scrollTrigger: { trigger: wire, start: 'top bottom', end: 'max', scrub: 0.4 } })
+  gsap.from('.next strong', { x: -70, duration: 0.8, ease: 'power3.out', scrollTrigger: enter(wire, 80) })
+  // The live stretch of cable draws towards the next club, then carries signals.
+  const nav = wire.querySelector('nav')!
+  gsap.fromTo('.wire .route', { clipPath: 'inset(-20px 100% -20px 0)' }, {
+    clipPath: 'inset(-20px 0% -20px 0)', duration: 0.9, ease: 'power2.inOut', scrollTrigger: enter(nav, 95),
+  })
+  const carry = (live: boolean) => () => { wire.classList.toggle('live', live) }
+  ScrollTrigger.create({ trigger: nav, start: 'clamp(top 95%)', onEnter: carry(true), onLeaveBack: carry(false) })
+}
+
+const motions = { programming, technocrats, mavericks, gdg }
+
+export function ClubMotion({ id }: { id: ClubId }) {
+  useLayoutEffect(() => {
+    const media = gsap.matchMedia()
+    media.add('(prefers-reduced-motion: no-preference)', () => {
+      motions[id]()
+      shared()
+      let active = true
+      document.fonts.ready.then(() => { if (active) ScrollTrigger.refresh() })
+      return () => { active = false }
+    })
+    return () => media.revert()
+  }, [id])
+  return null
+}

@@ -30,6 +30,7 @@ The build type-checks the app and writes production files to `out/`. Playwright 
 ## Maintain the site
 
 - Edit [club data and events](src/content.ts) and [homepage sections](src/app/page.tsx). Confirm dates and role holders with the board before replacing pending announcements.
+- Edit the four club pages in [src/app](src/app) and their drawings, controls and styles in [src/clubs](src/clubs).
 - Keep [terminal commands](src/Terminal.tsx) and their help text in sync. Cover new behavior in [browser tests](tests).
 - Open [Home.fig](docs/Home.fig) in OpenPencil with Workbench and IBM Plex Mono installed. The 1440 × 5477 desktop frame has six sections with editable text over artwork extracted from the supplied PDF. Add a named frame for each new page.
 - Follow the [plan](docs/PLAN.md) and [agent guide](docs/AGENTS.md). Open a PR for substantial changes. GitHub Actions checks PRs and main. The [deployment guide](docs/DEPLOYMENT.md) covers college-owned Vercel previews, releases and rollback.

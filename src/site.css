@@ -156,6 +156,11 @@ article pre { position: relative; z-index: -1 }
 .flowing { color: var(--accent) }
 article p { color: #cdc6d8; max-width: 58ch; margin: .625rem 0 1.125rem }
 
+/* The crimson diamond flies from here to the club's own page. */
+.enter { display: inline-flex; align-items: center; gap: .75rem; font-weight: 600 }
+.enter .node { width: .625rem; height: .625rem; background: var(--accent); transform: rotate(45deg) }
+article:target .enter .node { view-transition-name: signal }
+
 #entropy, #gymkhana {
   --wire: var(--ink);
   --accent: var(--red);
@@ -407,4 +412,8 @@ nav { z-index: 1 }
   .directory li:has(a) { margin-bottom: 0 }
   /* A tap leaves hover behind, so only keyboard focus shows the club name. */
   .connection:hover:not(:focus-visible) span { display: none }
+}
+/* Coming back from a club page travels up the wire. */
+@media (prefers-reduced-motion: no-preference) {
+  :root { --leave-to: 100%; --arrive-from: -100% }
 }

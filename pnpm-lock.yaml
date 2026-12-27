@@ -185,9 +185,24 @@ importers:
 
   .:
     dependencies:
+      '@fontsource/cabin':
+        specifier: ^6.0.0
+        version: 6.0.0
+      '@fontsource/figtree':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource/ibm-plex-mono':
         specifier: ^5.2.0
         version: 5.3.2
+      '@fontsource/saira-semi-condensed':
+        specifier: ^6.0.0
+        version: 6.0.0
+      '@fontsource/saira-stencil-one':
+        specifier: ^6.0.0
+        version: 6.0.0
+      '@fontsource/spectral':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource/workbench':
         specifier: ^5.2.0
         version: 5.3.1
@@ -228,8 +243,23 @@ packages:
   '@emnapi/runtime@1.11.3':
     resolution: {integrity: sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==}
 
+  '@fontsource/cabin@6.0.0':
+    resolution: {integrity: sha512-+yX9IuEOFlfBdq9Kk/EZha6KoAIga7MYdpBmvug5uVFTachMit0sHiRJE8wL4h8zQ4VMqt10F43l3BjbrMC5GQ==}
+
+  '@fontsource/figtree@6.0.0':
+    resolution: {integrity: sha512-qAaaYOwszFue0MxyERWRa5lOS2hm3IvI9NlqZReowS75QWwb1Z4YaGs8NwCcnUoOCqilxNm+0aAWImDdDiy/WQ==}
+
   '@fontsource/ibm-plex-mono@5.3.2':
     resolution: {integrity: sha512-FTiS2Eikv25AeMo5qslJhEAV4VWzREQE37VzgXCd3ekccNCGaegEhJdj+rPTvAIxNbshImF1GzOcLFQR9d6T/w==}
+
+  '@fontsource/saira-semi-condensed@6.0.0':
+    resolution: {integrity: sha512-YCZCbrfSmSF9dInWp3lPnJFpMjg1Z73CtL6kxN2raBZPdpOi5JQ8AlkvDeNE4xAWKz0ZZjTPHN9jja0Ge47TxQ==}
+
+  '@fontsource/saira-stencil-one@6.0.0':
+    resolution: {integrity: sha512-SEnLAJsXwqFyMOmBMKA1xMYw49wsPWny2I6KcBLw8uYbQHto1Lx9xMMTU+h5hW86ZuLgEvCKg2blmEraybAldg==}
+
+  '@fontsource/spectral@6.0.0':
+    resolution: {integrity: sha512-M71qDQRvf5PH+Yr0fcU3hQh7yANUCSt3cERmDZac8sltNPgMSaGH0VXbbY8vIcPnQ6Jvab3zdtmo0SJf4OLHkQ==}
 
   '@fontsource/workbench@5.3.1':
     resolution: {integrity: sha512-tK2kb2OAF6NaHazlrBcaTYZ9pTNnukIJ5B9VqICCWcE2mUkty0o0iapLB8t25sVQruvTlYoJLupkRgfdRHfAYA==}
@@ -714,7 +744,17 @@ snapshots:
       tslib: 2.9.1
     optional: true
 
+  '@fontsource/cabin@6.0.0': {}
+
+  '@fontsource/figtree@6.0.0': {}
+
   '@fontsource/ibm-plex-mono@5.3.2': {}
+
+  '@fontsource/saira-semi-condensed@6.0.0': {}
+
+  '@fontsource/saira-stencil-one@6.0.0': {}
+
+  '@fontsource/spectral@6.0.0': {}
 
   '@fontsource/workbench@5.3.1': {}
 
