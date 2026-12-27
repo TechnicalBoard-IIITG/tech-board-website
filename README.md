@@ -8,7 +8,7 @@ Explore the four technical clubs, Entropy festival and Students’ Gymkhana dire
 
 ## Run locally
 
-Use Node 24 and pnpm. No environment variables or backend services are needed.
+Use Node 24 and pnpm. The public pages need no environment variables or backend services.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -17,20 +17,31 @@ pnpm dev
 
 Open the URL printed by Next.js. The site uses React, TypeScript and CSS, with Workbench and IBM Plex Mono served locally.
 
+## Edit content
+
+`/admin` changes names, coordinators, event queues, links, resource cards and other text without touching code. Copy `.env.example` to `.env.local`, set `ADMIN_PASSWORD`, then run:
+
+```sh
+pnpm dev:server
+```
+
+Open `http://localhost:3001/admin`. Saves appear on the next page load, and earlier versions can be restored. The GitHub Pages preview is static, so it has no admin and always shows the [built-in content](src/content/defaults.ts). See the [deployment guide](docs/DEPLOYMENT.md) to host the editable site.
+
 ## Verify changes
 
 ```sh
 pnpm exec playwright install chromium
 pnpm build
+pnpm build:server
 pnpm test
 ```
 
-The build type-checks the app and writes production files to `out/`. Playwright tests the production build. Run `pnpm preview` to inspect it manually.
+`pnpm build` type-checks the app and writes the static site to `out/`. `pnpm build:server` builds the version with `/admin`. Playwright tests both. Run `pnpm preview` to inspect it manually.
 
 ## Maintain the site
 
-- Edit [club data and events](src/content.ts) and [homepage sections](src/app/page.tsx). Confirm dates and role holders with the board before replacing pending announcements.
-- Edit the four club pages in [src/app](src/app) and their drawings, controls and styles in [src/clubs](src/clubs).
+- Change text in `/admin`, or edit the [built-in content](src/content/defaults.ts). To add an editable field, update its [type](src/content/index.ts), default and [form field](src/content/fields.ts). Edit [homepage sections](src/app/page.tsx) in code. Confirm dates and role holders with the board before replacing pending announcements.
+- Edit the club and resource pages in [src/app](src/app) and their drawings, controls and styles in [src/clubs](src/clubs).
 - Keep [terminal commands](src/Terminal.tsx) and their help text in sync. Cover new behavior in [browser tests](tests).
 - Open [Home.fig](docs/Home.fig) in OpenPencil with Workbench and IBM Plex Mono installed. The 1440 × 5477 desktop frame has six sections with editable text over artwork extracted from the supplied PDF. Add a named frame for each new page.
 - Follow the [plan](docs/PLAN.md) and [agent guide](docs/AGENTS.md). Open a PR for substantial changes. GitHub Actions checks PRs and main. The [deployment guide](docs/DEPLOYMENT.md) covers college-owned Vercel previews, releases and rollback.
