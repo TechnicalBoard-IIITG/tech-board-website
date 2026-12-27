@@ -29,7 +29,7 @@ clear          clear terminal`
     case 'log':
     case 'events':
     case 'git log --events':
-      return <><a href="#log">Event log</a>{events.map(event => event.join('  ')).join('\n')}</>
+      return events.map(event => event.join('  ')).join('\n')
     case 'tree':
     case 'tree ~/gymkhana':
       return <><a href="#gymkhana">Students’ Gymkhana Council</a>

@@ -10,13 +10,13 @@ function homepageMotion() {
   const media = gsap.matchMedia()
 
   media.add('(prefers-reduced-motion: no-preference)', () => {
-    gsap.from('.intro h1', {
+    gsap.from('h1', {
       y: 8,
       opacity: 0.55,
       duration: 0.42,
       ease: 'power2.out',
       clearProps: 'opacity,transform',
-      scrollTrigger: { trigger: '.intro h1', start: 'top bottom', once: true },
+      scrollTrigger: { trigger: 'h1', start: 'top bottom', once: true },
     })
 
     gsap.fromTo('.terminal', { '--terminal-opacity': 0.82 }, {

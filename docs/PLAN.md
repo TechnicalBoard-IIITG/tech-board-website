@@ -13,5 +13,21 @@
 ## 3. Homepage motion
 - [x] 3.1 Reveal the heading and terminal on entry and brighten the connected guide on scroll. Verify immediate keyboard access, reduced motion and the settled layout on desktop and phone. [Tahoor’s handoff](ANIMATIONS.md) · [Review](review-notes/002-phase-3.md)
 
+## 4. Wired Campus
+- [x] 4.1 Move the heading into the skyline and link the four cable nodes to existing club articles. Keep the terminal and guide below the textile.
+- [x] 4.2 Check keyboard, touch, motion and responsive layouts. Update and reopen the editable design and complete independent review. All 17 Chromium checks passed. Verified phone and tablet label taps, keyboard focus and reduced motion. Compared the reopened Home.fig hero with the desktop route. [Desktop](home-preview.png) · [Phone](review-notes/wired-campus-390.png)
+
+## 5. Next.js and pnpm
+- [x] Move the homepage to the App Router and export static HTML with local artwork and fonts.
+- [x] Verify the frozen pnpm install and both static builds. All 18 browser tests passed, including navigation with JavaScript disabled. Checked the Pages subpath and Next.js dev server at 390px and 1440px.
+
+- [x] Remove the hero tagline and refresh the design and previews.
+
+## 6. Site identity
+- [x] Add a Technical Board monogram to the home link and browser tab. Check both layouts and update the editable design.
+
+## 7. Scroll motion
+- [x] Remove the event section and its navigation link. Keep event history in the terminal. Give each club its own cable and update the design.
+
 ## Later
-Tahoor can extend the motion. Define Express endpoints only when the board needs server-side data. Replace pending announcements and role contacts when supplied. Add future pages to the design and test plan in the same PR.
+Tahoor can extend the motion with the optional network diagram or ambient sound. Define Express endpoints only when the board needs server-side data. Replace pending announcements and role contacts when supplied. Add future pages to the design and test plan in the same PR.

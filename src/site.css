@@ -22,7 +22,7 @@ button { cursor: pointer }
 h1, h2 { font: 400 min(6vw, 3.875rem)/1 "Workbench", monospace }
 h3 { font-size: 1.5rem; line-height: 1.3; font-weight: 500 }
 header { position: relative; color: var(--ink); background: var(--paper) }
-header img { display: block; width: 100%; height: auto }
+
 .skip { position: absolute; top: -8rem; left: 5%; z-index: 1; background: var(--ink); padding: .5rem }
 .skip:focus { top: .5rem }
 nav {
@@ -35,7 +35,13 @@ nav {
 }
 nav a, .directory a { color: inherit; text-decoration: none }
 nav a:hover, .directory a:hover { text-decoration: underline }
-nav a:first-child { margin-right: auto; font-weight: 600 }
+nav a:first-child {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin-right: auto;
+  font-weight: 600;
+}
 
 main > *, footer {
   position: relative;
@@ -61,7 +67,7 @@ main > *::before, footer::before {
 .split, article { display: grid; grid-template-columns: 49.25% 50.75% }
 .split > *, article > * { min-width: 0 }
 .intro { padding-block: 4.375rem 0 }
-h1 { font-size: min(7vw, 5.9375rem); line-height: .95 }
+h1 { line-height: .95 }
 .intro p { max-width: 35ch; margin-top: 1.5rem; font-size: 1.125rem }
 
 .terminal { max-width: 48rem }
@@ -99,6 +105,7 @@ form button:hover { background: var(--red) }
 #clubs { padding-block: 8.25rem 8rem }
 #clubs h2 { margin-bottom: 2.5rem }
 article {
+  position: relative;
   grid-template-columns: 30.6% 1fr;
   border-top: 1px solid var(--rule);
   padding-block: 2.5rem 2.875rem;
@@ -121,15 +128,7 @@ article p { color: #cdc6d8; max-width: 58ch; margin: .625rem 0 1.125rem }
 #entropy li { line-height: 1.85 }
 #entropy strong { display: block; color: var(--red); font-weight: 600; margin: 1.5rem 0 2rem }
 
-#log h2 { margin-bottom: 2.125rem }
-#log li {
-  display: grid;
-  grid-template-columns: 8rem 1fr 9rem;
-  border-top: 1px solid var(--rule);
-  padding-block: .9375rem;
-}
-#log span, address, dd { color: var(--muted) }
-#log li:first-child, #log li:first-child span { color: var(--accent) }
+address, dd { color: var(--muted) }
 
 #gymkhana { background: #a9a1b6; padding: 6rem 0 0 }
 #gymkhana > :is(.label, h2, p) { margin-left: 10%; margin-right: 5% }
@@ -156,7 +155,6 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
 @media (max-width: 75rem) {
   .intro { gap: 4vw; grid-template-columns: 38% 1fr }
   .intro p { font-size: 1rem }
-  h1 { font-size: 6.8vw }
   article { grid-template-columns: minmax(16rem, 31%) 1fr }
   footer .split { grid-template-columns: 1fr 1fr; gap: 3rem }
   .directory li { font-size: .9375rem }
@@ -166,13 +164,10 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
   main > *, footer, #clubs { padding-block: 4rem }
   .split, .intro, #entropy .split, footer .split { grid-template-columns: 1fr; gap: 2.5rem }
   .intro { padding-bottom: 0 }
-  h1 { font-size: min(14vw, 5.9375rem) }
   h2 { font-size: min(9.5vw, 3.875rem) }
   .intro p { max-width: 48ch; font-size: 1.125rem }
   article { grid-template-columns: 1fr; gap: 1.5rem }
   #entropy h2 { font-size: min(16vw, 6rem) }
-  #log li { grid-template-columns: 6.25rem 1fr }
-  #log span:last-child:not(:first-child) { grid-column: 2; font-size: .875rem }
   #gymkhana { padding-top: 4rem }
   .directory { grid-template-columns: 1fr 1fr; background-size: 200% 100%; padding-block: 10rem 2rem; row-gap: 2rem }
   .directory > div { padding-left: 10vw }
@@ -193,5 +188,139 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
   .directory { padding-top: 12rem }
   .directory li { font-size: .875rem }
   dl > div { font-size: .875rem; gap: .5rem; grid-template-columns: 1fr auto }
-  #log li { font-size: .875rem; grid-template-columns: 5.25rem 1fr }
+}
+
+.campus {
+  position: relative;
+  height: clamp(680px, 66.46vw, 1080px);
+  overflow: hidden;
+}
+nav { z-index: 1 }
+.skip { z-index: 2 }
+.campus img, .cables, .cables svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.welcome {
+  position: absolute;
+  top: 39%;
+  left: 8%;
+  font-size: clamp(1rem, 1.3vw, 1.375rem);
+}
+.welcome p:first-child {
+  color: var(--red);
+  font-size: .875rem;
+  font-weight: 600;
+  letter-spacing: .18em;
+}
+.welcome h1 {
+  font-size: min(6.4vw, 6.5rem);
+  margin: .12em 0 .2em;
+}
+.welcome a {
+  display: inline-block;
+  margin-top: .65rem;
+  padding-block: .5rem;
+  color: var(--red);
+  font-weight: 600;
+}
+.cables, .cables svg { pointer-events: none }
+.connection {
+  position: absolute;
+  transform: translate(-50%, calc(-100% + 22px));
+  display: grid;
+  justify-items: center;
+  pointer-events: auto;
+  color: var(--red);
+  text-decoration: none;
+}
+.connection::after {
+  content: "";
+  width: 44px;
+  height: 44px;
+}
+.connection::before {
+  position: absolute;
+  bottom: 14px;
+  content: "";
+  width: 10px;
+  height: 10px;
+  background: var(--red);
+  border: 3px solid var(--paper);
+  outline: 1px solid var(--red);
+  transform: rotate(45deg);
+}
+.connection span {
+  display: none;
+  width: max-content;
+  padding: .2rem .5rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: .875rem;
+}
+.connection:is(:hover, :focus-visible) span { display: block }
+.cables svg {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 4;
+  opacity: 0;
+}
+.cables svg:first-child {
+  stroke: var(--ink);
+  stroke-width: 1.75;
+  opacity: 1;
+}
+.connection:is(:hover, :focus-visible) + svg { opacity: 1 }
+@media (prefers-reduced-motion: no-preference) {
+  .connection:is(:hover, :focus-visible) + svg path {
+    animation: signal .65s ease-out;
+  }
+  article:target h3 { animation: arrival .65s ease-out }
+  article:target::before {
+    content: "";
+    position: absolute;
+    width: 5vw;
+    height: 2px;
+    background: var(--accent);
+    left: -5vw;
+    top: 3.25rem;
+    animation: receive .55s ease-out both;
+  }
+  @keyframes receive {
+    from { transform: translateX(-5vw); opacity: 0 }
+    40% { opacity: 1 }
+    to { transform: translateX(5vw); opacity: 0 }
+  }
+  @keyframes signal {
+    from { stroke-dasharray: 8 100; stroke-dashoffset: 0 }
+    to { stroke-dasharray: 8 100; stroke-dashoffset: -100 }
+  }
+  @keyframes arrival {
+    from { color: var(--accent); transform: translateX(6px) }
+  }
+}
+@media (max-width: 56rem) {
+  .welcome { left: 6%; width: 56% }
+  .welcome h1 { font-size: 6.7vw }
+}
+@media (max-width: 42rem) {
+  .campus { height: clamp(540px, 120vw, 660px) }
+  .campus img, .cables { width: 156%; left: auto; right: 0 }
+  .welcome { width: 53%; font-size: .875rem }
+  .welcome h1 { font-size: 10.6vw }
+  .welcome a { font-size: min(3.8vw, .8125rem); margin-top: .25rem }
+}
+@media (max-width: 42rem), (hover: none) {
+  .connection span {
+    display: block;
+    font-size: .75rem;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    color: var(--ink);
+    background: var(--paper);
+    padding: .25rem .1rem;
+  }
+  .connection:is(:hover, :focus-visible) span { color: var(--red) }
 }

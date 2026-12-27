@@ -10,22 +10,53 @@ test.describe('static homepage', () => {
   test.use({ javaScriptEnabled: false })
 
   test('heading and section links work without JavaScript', async ({ page }) => {
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1 })).toBeInViewport()
     const nav = page.getByRole('navigation', { name: 'Main' })
-    for (const id of ['clubs', 'entropy', 'log', 'gymkhana', 'contact']) {
+    const logo = nav.getByRole('link', { name: 'techboard@iiitg' }).locator('img')
+    await expect(logo).toBeVisible()
+    await expect.poll(() => logo.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+    for (const id of ['clubs', 'entropy', 'gymkhana', 'contact']) {
       await nav.getByRole('link', { name: id }).click()
       await expect(page.locator('#' + id)).toBeInViewport()
     }
   })
 })
 
-test('keyboard navigation reaches the main content and all five sections', async ({ page }) => {
+for (const width of [390, 1440]) {
+  test.describe(`campus at ${width}px`, () => {
+    test.use({ viewport: { width, height: width === 390 ? 844 : 900 }, hasTouch: width === 390 })
+
+    test('campus entrance and cable links reach their destinations', async ({ page }) => {
+      const header = page.getByRole('banner')
+      const entrance = header.getByRole('link', { name: /enter the network/i })
+      await expect(header.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 })
+      await expect(entrance).toBeInViewport({ ratio: 1 })
+      await entrance.click()
+      await expect(page).toHaveURL('/#main')
+      await expect(page.getByRole('main')).toBeInViewport()
+      for (const id of ['programming', 'mavericks', 'technocrats', 'gdg']) {
+        await page.goto('/')
+        const node = header.locator(`a[href="#${id}"]`)
+        await expect(node).toBeInViewport({ ratio: 1 })
+        if (width === 390) {
+          await expect(node.locator('span')).toBeVisible()
+          await node.locator('span').tap()
+        }
+        else await node.press('Enter')
+        await expect(page).toHaveURL('/#' + id)
+        await expect(page.locator('article#' + id)).toBeInViewport()
+      }
+    })
+  })
+}
+
+test('keyboard navigation reaches the main content and all four sections', async ({ page }) => {
   await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL('/#main')
   await expect(page.getByRole('main')).toBeInViewport()
-  for (const id of ['clubs', 'entropy', 'log', 'gymkhana', 'contact']) {
+  for (const id of ['clubs', 'entropy', 'gymkhana', 'contact']) {
     await page.getByRole('navigation').getByRole('link', { name: id }).press('Enter')
     await expect(page).toHaveURL('/#' + id)
     await expect(page.locator('#' + id)).toBeInViewport()
@@ -123,7 +154,7 @@ test('terminal input has an underline after running a command by keyboard', asyn
 })
 
 test.describe('homepage motion', () => {
-  test.use({ reducedMotion: 'reduce', viewport: { width: 1440, height: 1000 } })
+  test.use({ reducedMotion: 'reduce', viewport: { width: 1440, height: 1250 } })
 
   test('heading and terminal reveal without blocking keyboard input', async ({ page }) => {
     const intro = page.locator('h1, .terminal')
@@ -196,6 +227,7 @@ test('terminal handles typed commands, literal markup and clearing history', asy
     await input.fill(command)
     await input.press('Enter')
     await expect(log).toContainText(result, { ignoreCase: true })
+    if (command === 'events') await expect(page.locator('#log, a[href="#log"]')).toHaveCount(0)
     await expect(input).toHaveValue('')
   }
   await expect(log).toContainText('<b>hello</b>')

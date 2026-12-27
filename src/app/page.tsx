@@ -1,5 +1,8 @@
-import skyline from '../../public/skyline.png'
-import { boards, clubs, email, events, festival } from '../content'
+import { Fragment } from 'react'
+import campus from '../../public/campus.png'
+import phoneCampus from '../../public/campus-phone.png'
+import logo from '../../public/techboard.svg'
+import { boards, clubs, email, festival } from '../content'
 import { Terminal } from '../Terminal'
 import { HomepageMotion } from '../homepageMotion'
 
@@ -7,16 +10,54 @@ function Prompt({ command }: { command: string }) {
   return <div className="label" aria-hidden="true"><span className="prompt">~ $</span> {command}</div>
 }
 
+// Coordinates in the skyline's 1440 × 957 viewBox, shared by links and pulses.
+const cables = [
+  { x: 595, y: 271, route: 'Q840 283 1116 270' },
+  { x: 730, y: 197, route: 'Q920 199 1116 188' },
+  { x: 865, y: 340, route: 'Q990 341 1116 333' },
+  { x: 1000, y: 235, route: 'Q1058 232 1116 226' },
+]
+
 function Header() {
   return <header id="top">
     <a className="skip" href="#main">Skip to content</a>
     <nav aria-label="Main">
-      <a href="#top">techboard@iiitg</a>
-      {['clubs', 'entropy', 'log', 'gymkhana', 'contact'].map(section =>
+      <a href="#top">
+        <img src={logo.src} alt="" width="34" height="34" />
+        techboard@iiitg
+      </a>
+      {['clubs', 'entropy', 'gymkhana', 'contact'].map(section =>
         <a key={section} href={'#' + section}>{section}</a>
       )}
     </nav>
-    <img src={skyline.src} alt="" width="1440" height="756" />
+    <div className="campus">
+      <picture>
+        <source media="(max-width: 42rem)" srcSet={phoneCampus.src} />
+        <img src={campus.src} alt="" width="1440" height="957" />
+      </picture>
+      <div className="welcome">
+        <p>IIIT GUWAHATI</p>
+        <h1>technical board.</h1>
+        <a href="#main">[ enter the network ]</a>
+      </div>
+      <div className="cables">
+        <svg viewBox="0 0 1440 957" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 150 Q500 267 1000 235 Q1058 232 1116 226" />
+        </svg>
+        {clubs.map((club, index) => {
+          const { x, y, route } = cables[index]
+          return <Fragment key={club.id}>
+            <a className="connection" href={'#' + club.id} aria-label={club.name}
+              style={{ left: (x / 1440) * 100 + '%', top: (y / 957) * 100 + '%' }}>
+              <span aria-hidden="true">{club.name.split(',')[0]}</span>
+            </a>
+            <svg viewBox="0 0 1440 957" preserveAspectRatio="none" aria-hidden="true">
+              <path d={`M${x} ${y} ${route}`} pathLength="100" />
+            </svg>
+          </Fragment>
+        })}
+      </div>
+    </div>
   </header>
 }
 
@@ -57,19 +98,6 @@ function Entropy() {
         </div>
       </div>
     </div>
-  </section>
-}
-
-function EventLog() {
-  return <section id="log">
-    <Prompt command="git log --events" />
-    <h2>what’s been happening</h2>
-    <ul>
-      <li><span>next</span>To be announced</li>
-      {events.map(([date, title, club]) => <li key={title}>
-        <span>{date}</span>{title}<span>{club}</span>
-      </li>)}
-    </ul>
   </section>
 }
 
@@ -118,14 +146,13 @@ export default function Home() {
     <main id="main">
       <div className="intro split">
         <div>
-          <h1>technical<br />board</h1>
+          <h2>on the wire</h2>
           <p>Four student clubs and one annual tech fest at IIIT Guwahati. Come to write code, train models, build robots or ship something with friends.</p>
         </div>
         <Terminal />
       </div>
       <Clubs />
       <Entropy />
-      <EventLog />
       <Gymkhana />
     </main>
     <Contact />
