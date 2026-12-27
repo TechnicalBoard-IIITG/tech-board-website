@@ -1,9 +1,12 @@
+'use client'
+
+import { useLayoutEffect } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 gsap.registerPlugin(ScrollTrigger)
 
-export function homepageMotion() {
+function homepageMotion() {
   const media = gsap.matchMedia()
 
   media.add('(prefers-reduced-motion: no-preference)', () => {
@@ -32,4 +35,9 @@ export function homepageMotion() {
   })
 
   return () => media.revert()
+}
+
+export function HomepageMotion() {
+  useLayoutEffect(homepageMotion, [])
+  return null
 }

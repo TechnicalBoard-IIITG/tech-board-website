@@ -1,6 +1,6 @@
 # Working on the IIITG Technical Board site
 
-Use Node 24 and npm. Run `npm ci`, `npx playwright install chromium`, then `npm run dev`. Before review run `npm run build` and `npm test`. Inspect desktop at 1440px, a narrow phone and keyboard navigation against the design. Check commands and anchor targets with JavaScript enabled.
+Use Node 24 and pnpm. Run `pnpm install --frozen-lockfile`, `pnpm exec playwright install chromium`, then `pnpm dev`. Before review run `pnpm build` and `pnpm test`. Inspect desktop at 1440px, a narrow phone and keyboard navigation against the design. Check commands and anchor targets with JavaScript enabled.
 
 Keep React and TypeScript in src, static art in public, browser tests in tests and design files in docs. Add a failing user-facing test before a fix. Verify the failure, implement the smallest fix, rerun the suite and request independent review. Use current-session workers with inherited settings for the TDD loop. Keep test and implementation edits separate.
 

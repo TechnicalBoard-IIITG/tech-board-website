@@ -8,28 +8,28 @@ Explore the four technical clubs, Entropy festival, event log and Students’ Gy
 
 ## Run locally
 
-Use Node 24 and npm. No environment variables or backend services are needed.
+Use Node 24 and pnpm. No environment variables or backend services are needed.
 
 ```sh
-npm ci
-npm run dev
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
-Open the URL printed by Vite. The site uses React, TypeScript and CSS, with Workbench and IBM Plex Mono served locally.
+Open the URL printed by Next.js. The site uses React, TypeScript and CSS, with Workbench and IBM Plex Mono served locally.
 
 ## Verify changes
 
 ```sh
-npx playwright install chromium
-npm run build
-npm test
+pnpm exec playwright install chromium
+pnpm build
+pnpm test
 ```
 
-The build type-checks the app and writes production files to `dist/`. Playwright tests the production build. Run `npm run preview` to inspect it manually.
+The build type-checks the app and writes production files to `out/`. Playwright tests the production build. Run `pnpm preview` to inspect it manually.
 
 ## Maintain the site
 
-- Edit [club data and events](src/content.ts) and [homepage sections](src/main.tsx). Confirm dates and role holders with the board before replacing pending announcements.
+- Edit [club data and events](src/content.ts) and [homepage sections](src/app/page.tsx). Confirm dates and role holders with the board before replacing pending announcements.
 - Keep [terminal commands](src/Terminal.tsx) and their help text in sync. Cover new behavior in [browser tests](tests).
 - Open [Home.fig](docs/Home.fig) in OpenPencil with Workbench and IBM Plex Mono installed. The 1440 × 5947 desktop frame has seven sections with editable text over artwork extracted from the supplied PDF. Add a named frame for each new page.
 - Follow the [plan](docs/PLAN.md) and [agent guide](docs/AGENTS.md). Open a PR for substantial changes. GitHub Actions checks PRs and main. The [deployment guide](docs/DEPLOYMENT.md) covers college-owned Vercel previews, releases and rollback.

@@ -1,13 +1,7 @@
-import { useLayoutEffect } from 'react'
-import { createRoot } from 'react-dom/client'
-import '@fontsource/ibm-plex-mono/latin-400.css'
-import '@fontsource/ibm-plex-mono/latin-500.css'
-import '@fontsource/ibm-plex-mono/latin-600.css'
-import '@fontsource/workbench/latin-400.css'
-import { boards, clubs, email, events, festival } from './content'
-import { Terminal } from './Terminal'
-import { homepageMotion } from './homepageMotion'
-import './site.css'
+import skyline from '../../public/skyline.png'
+import { boards, clubs, email, events, festival } from '../content'
+import { Terminal } from '../Terminal'
+import { HomepageMotion } from '../homepageMotion'
 
 function Prompt({ command }: { command: string }) {
   return <div className="label" aria-hidden="true"><span className="prompt">~ $</span> {command}</div>
@@ -22,7 +16,7 @@ function Header() {
         <a key={section} href={'#' + section}>{section}</a>
       )}
     </nav>
-    <img src={import.meta.env.BASE_URL + 'skyline.png'} alt="" width="1440" height="756" />
+    <img src={skyline.src} alt="" width="1440" height="756" />
   </header>
 }
 
@@ -117,10 +111,9 @@ function Contact() {
   </footer>
 }
 
-function App() {
-  useLayoutEffect(homepageMotion, [])
-
+export default function Home() {
   return <>
+    <HomepageMotion />
     <Header />
     <main id="main">
       <div className="intro split">
@@ -138,5 +131,3 @@ function App() {
     <Contact />
   </>
 }
-
-createRoot(document.getElementById('root')!).render(<App />)

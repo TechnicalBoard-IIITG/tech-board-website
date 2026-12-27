@@ -2,7 +2,7 @@
 
 ## GitHub Pages preview
 
-Merges to main run the production build and browser tests before publishing to the [public preview](https://technicalboard-iiitg.github.io/tech-board-website/). The repository's Pages source is GitHub Actions. The same build works under the repository subpath and at the root of a future college domain.
+Merges to main run the production build and browser tests before publishing to the [public preview](https://technicalboard-iiitg.github.io/tech-board-website/). The repository's Pages source is GitHub Actions. CI sets `NEXT_PUBLIC_BASE_PATH=/tech-board-website` when exporting for Pages. Local and Vercel builds use the domain root by default.
 
 ## College Vercel production
 

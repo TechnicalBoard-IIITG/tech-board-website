@@ -6,6 +6,19 @@ test.beforeEach(async ({ page }) => {
   await page.evaluate(() => document.fonts.ready)
 })
 
+test.describe('static homepage', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('heading and section links work without JavaScript', async ({ page }) => {
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    const nav = page.getByRole('navigation', { name: 'Main' })
+    for (const id of ['clubs', 'entropy', 'log', 'gymkhana', 'contact']) {
+      await nav.getByRole('link', { name: id }).click()
+      await expect(page.locator('#' + id)).toBeInViewport()
+    }
+  })
+})
+
 test('keyboard navigation reaches the main content and all five sections', async ({ page }) => {
   await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused()
