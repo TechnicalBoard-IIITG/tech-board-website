@@ -78,6 +78,35 @@ body { background: #17131f }
 .band { flex: none; position: relative; height: 93px; overflow: hidden; background: var(--ink) }
 .band svg { display: block; width: 100%; height: 93px }
 
+/* Entropy */
+.entropy .wires { position: relative; margin: -1vw 0 -3vw }
+.entropy .arrival { --x: 23.03%; --y: 59.6% }
+.entropy h1 { position: relative; flex: 1; min-height: 190px; margin: 0 }
+.entropy h1 svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--ink); overflow: visible }
+.controls { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 72px; padding: 16px var(--edge) clamp(16px, 3svh, 40px) }
+.controls p { flex: 1 1 min(380px, 100%); max-width: 40ch; font-size: 20px; line-height: 1.45 }
+.controls > div { flex: 1 1 min(420px, 100%); min-width: 0 }
+.controls label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px }
+.controls output { color: var(--wine); font-weight: 600 }
+.controls input { display: block; width: 100%; height: 44px; margin: 0 0 8px; accent-color: var(--wine) }
+.cloth { flex: none; display: block; width: 100%; height: clamp(64px, 12svh, 120px); background: var(--ink); fill: #8f1f3c }
+.faders { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(46%, 130px), 1fr)); gap: 1px; margin-top: clamp(16px, 3svh, 36px); border: 1px solid #453c55; background: #453c55 }
+.faders > div { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: clamp(4px, 1svh, 10px); padding: clamp(10px, 2.2svh, 24px) 10px; background: var(--ink); text-align: center }
+.faders input { writing-mode: vertical-lr; direction: rtl; width: 44px; height: clamp(110px, 22svh, 240px); margin: 0; accent-color: var(--rose) }
+.letter { font: 56px/1 var(--display); transition: color .3s, transform .3s }
+.letter[data-loose] { color: #8f7f9f; transform: rotate(8deg) translateY(4px) }
+.level { color: var(--rose) }
+.faders h3 { font-size: 16px }
+.faders p { color: #b9b1c6; font-size: 14px; line-height: 1.45 }
+#hours { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); align-content: stretch; align-items: stretch }
+#hours > div { display: grid; align-content: center; padding: 48px var(--edge); background: var(--mist); color: var(--ink) }
+#hours > div + div { background: var(--wine); color: #fff }
+#hours h2 { font-size: clamp(48px, 7vw, 110px) }
+#hours p { min-height: 4.8em; max-width: 42ch; margin-top: 18px; font-size: 20px }
+.board .dates { margin: 0 0 clamp(24px, 6svh, 64px); color: var(--rose); font-size: clamp(44px, 9vw, 132px); line-height: 1 }
+.sponsors { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 8px }
+.sponsors a { min-height: 44px; display: flex; align-items: center }
+
 /* Resources */
 .resources .hero { background: linear-gradient(var(--paper), var(--mist) 62%) }
 .resources .arrival { --x: 14.5%; --y: 11.04% }
