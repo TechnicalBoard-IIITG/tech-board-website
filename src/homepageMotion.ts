@@ -33,7 +33,6 @@ function revealHeader() {
     scrollTrigger: { trigger: 'header', start: 'top bottom', toggleActions: 'play none restart none' },
   })
   entrance
-    .from('nav a', { opacity: 0.2, stagger: 0.06 }, 0)
     .from('.connection', { opacity: 0, stagger: 0.12, clearProps: 'opacity' }, 0.15)
     .from('.welcome p', { y: 18, opacity: 0 }, 0)
     .from('h1', { opacity: 0.15, duration: 0.6 }, 0)

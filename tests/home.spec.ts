@@ -9,16 +9,17 @@ test.beforeEach(async ({ page }) => {
 test.describe('static homepage', () => {
   test.use({ javaScriptEnabled: false })
 
-  test('heading and section links work without JavaScript', async ({ page }) => {
-    await expect(page.getByRole('heading', { level: 1 })).toBeInViewport()
-    const nav = page.getByRole('navigation', { name: 'Main' })
-    const logo = nav.getByRole('link', { name: 'techboard@iiitg' }).locator('img')
-    await expect(logo).toBeVisible()
-    await expect.poll(() => logo.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
-    for (const id of ['clubs', 'entropy', 'gymkhana', 'contact']) {
-      await nav.getByRole('link', { name: id }).click()
-      await expect(page.locator('#' + id)).toBeInViewport()
-    }
+  test('heading, arrow and cable links work without JavaScript', async ({ page }) => {
+    const header = page.getByRole('banner')
+    await expect(header.getByRole('heading', { level: 1 })).toBeInViewport()
+    await expect(header.getByRole('navigation')).toHaveCount(0)
+    await header.getByRole('link', { name: 'Scroll to content' }).click()
+    await expect(page).toHaveURL('/#main')
+    await expect(page.getByRole('main')).toBeInViewport()
+    await page.goto('/')
+    await header.getByRole('link', { name: 'Programming Club' }).click()
+    await expect(page).toHaveURL('/#programming')
+    await expect(page.locator('#programming')).toBeInViewport()
   })
 })
 
@@ -28,9 +29,12 @@ for (const width of [390, 1440]) {
 
     test('campus entrance and cable links scroll smoothly to centered content', async ({ page }) => {
       const header = page.getByRole('banner')
-      const entrance = header.getByRole('link', { name: /enter the network/i })
+      const entrance = header.getByRole('link', { name: 'Scroll to content' })
       await expect(header.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 })
-      for (const id of ['main', 'programming', 'mavericks', 'technocrats', 'gdg']) {
+      await expect(header.getByRole('navigation')).toHaveCount(0)
+      await expect(header.getByText(/enter the network/i)).toHaveCount(0)
+      const destinations = width === 390 ? ['main'] : ['main', 'programming', 'mavericks', 'technocrats', 'gdg']
+      for (const id of destinations) {
         await page.goto('/')
         await page.evaluate(() => document.fonts.ready)
         await expect(header.locator('h1 span').first()).toBeAttached()
@@ -43,7 +47,6 @@ for (const width of [390, 1440]) {
           return samples
         })
         if (id === 'main') await link.click()
-        else if (width === 390) await link.tap()
         else await link.press('Enter')
         await expect(page).toHaveURL('/#' + id)
         await expect.poll(() => content.evaluate(el => {
@@ -62,7 +65,7 @@ for (const width of [390, 1440]) {
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.reload()
       await page.evaluate(() => document.fonts.ready)
-      const leftEdges = await page.locator('.welcome > *').evaluateAll(elements => {
+      const leftEdges = await page.locator('.welcome > p, .welcome > h1').evaluateAll(elements => {
         const context = document.createElement('canvas').getContext('2d')!
         return elements.map(element => {
           const text = element.firstChild!
@@ -77,10 +80,19 @@ for (const width of [390, 1440]) {
       expect(Math.max(...leftEdges) - Math.min(...leftEdges)).toBeLessThanOrEqual(2)
     })
 
-    test('cable names are visible in boxes with connector lines', async ({ page }) => {
-      const labels = page.locator('.connection span')
-      await expect(labels).toHaveCount(4)
-      for (const label of await labels.all()) {
+    test('wires stay visible on phones and cable links have connected boxes on desktop', async ({ page }) => {
+      const cables = page.locator('.connection')
+      if (width === 390) {
+        const wire = page.locator('.cables > svg').first()
+        await expect(wire).toBeVisible()
+        await expect(wire).toHaveCSS('opacity', '1')
+        await expect(wire.locator('path').first()).toBeAttached()
+        await expect(page.locator('.connection:visible, .connection span:visible')).toHaveCount(0)
+        return
+      }
+      await expect(cables).toHaveCount(4)
+      for (const cable of await cables.all()) {
+        const label = cable.locator('span')
         await expect(label).toBeVisible()
         await expect(label).toBeInViewport({ ratio: 1 })
         expect(await label.evaluate(el => {
@@ -108,19 +120,20 @@ test('campus entrance centers content immediately with reduced motion', async ({
   expect(distance).toBeLessThan(4)
 })
 
-test('keyboard navigation reaches the main content and all four sections', async ({ page }) => {
+test('keyboard navigation reaches the main content and all four clubs', async ({ page }) => {
   await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL('/#main')
   await expect(page.getByRole('main')).toBeInViewport()
-  for (const id of ['clubs', 'entropy', 'gymkhana', 'contact']) {
-    await page.getByRole('navigation').getByRole('link', { name: id }).press('Enter')
+  for (const [index, id] of ['programming', 'mavericks', 'technocrats', 'gdg'].entries()) {
+    await page.goto('/')
+    for (let tab = 0; tab < index + 2; tab++) await page.keyboard.press('Tab')
+    await expect(page.locator(`.connection[href="#${id}"]`)).toBeFocused()
+    await page.keyboard.press('Enter')
     await expect(page).toHaveURL('/#' + id)
     await expect(page.locator('#' + id)).toBeInViewport()
   }
-  await page.getByRole('navigation').getByRole('link', { name: 'techboard@iiitg' }).click()
-  await expect(page.getByRole('navigation')).toBeInViewport()
 })
 
 for (const width of [390, 1440]) {
@@ -268,11 +281,11 @@ test.describe('homepage motion', () => {
     await expect.poll(dimmest).toBe(1)
   })
 
-  for (const id of ['clubs', 'mavericks']) {
+  for (const id of ['programming', 'mavericks']) {
     test(`club anchor #${id} settles artwork, copy and dividers for following clubs`, async ({ page }) => {
-      await page.setViewportSize({ width: 390, height: 720 })
+      await page.setViewportSize(id === 'mavericks' ? { width: 900, height: 600 } : { width: 390, height: 720 })
       const destination = page.locator('#' + id)
-      const articles = page.locator(id === 'clubs' ? '#clubs article' : `#${id}, #${id} ~ article`)
+      const articles = page.locator(`#${id}, #${id} ~ article`)
       const originalArt = await articles.locator('pre').allTextContents()
       const lastClub = articles.last()
       const lastHeading = lastClub.locator('h3')
@@ -288,7 +301,7 @@ test.describe('homepage motion', () => {
       }), originalArt)
       await page.emulateMedia({ reducedMotion: 'no-preference' })
       await expect(lastArt.locator('span').first()).toBeAttached()
-      if (id === 'clubs') await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'clubs' }).click()
+      if (id === 'programming') await page.getByRole('log').getByRole('link', { name: 'Programming Club' }).click()
       else await page.locator(`.connection[href="#${id}"]`).click()
       await expect(page).toHaveURL('/#' + id)
       await expect(destination).toBeInViewport()
@@ -526,7 +539,7 @@ for (const width of [320, 390, 768]) {
   test.describe(`touch layout at ${width}px`, () => {
     test.use({ viewport: { width, height: 850 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' })
 
-    test('cable dots stay clear of each other and names stay on screen', async ({ page }) => {
+    if (width === 768) test('tablet cable dots and labels stay clear of each other', async ({ page }) => {
       await page.evaluate(() => document.fonts.ready)
       const nodes = page.locator('.connection')
       const boxes = []
@@ -552,8 +565,9 @@ for (const width of [320, 390, 768]) {
       }
     })
 
-    test('navigation and club links have comfortable touch targets', async ({ page }) => {
-      for (const link of await page.locator('nav a, .connection, .links a, .directory a').all()) {
+    test('hero and club links have comfortable touch targets', async ({ page }) => {
+      const links = page.locator('.welcome a, .connection, .links a, .directory a')
+      for (const link of await links.filter({ visible: true }).all()) {
         expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(43.5)
       }
     })

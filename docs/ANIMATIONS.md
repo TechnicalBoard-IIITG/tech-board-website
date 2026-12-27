@@ -6,7 +6,7 @@
 
 The character formations on [s1d labs](https://labs.s1d.me/) inspired the flowing club art. This implementation uses the site's original ASCII and ordinary HTML text.
 
-- On entry, the navigation and four cable links fade in sequence. The title rises letter by letter, then one crimson signal runs down each cable. Returning from below the header replays the sequence.
+- On entry, the title rises letter by letter and the down arrow fades in. Where the cable links appear, they fade in sequence and one crimson signal runs down each cable. Returning from below the header replays the sequence.
 - Text waits until it is 10–14% inside the viewport. `onEnter()` sets that line and caps it just before the end of the page, so the footer always finishes. Scrolling back above a block resets it.
 - Section titles rise by character and paragraphs by word, from fully transparent. Each sequence runs on its own clock, even when scrolling stops.
 - Prompts type themselves out with a stepped `clip-path`. Club divider lines draw from the left as the article scrolls in.
@@ -30,9 +30,9 @@ Below 42rem the artwork is cropped around the pole at its true proportions, with
 
 ## Campus cables
 
-The header in [page.tsx](../src/app/page.tsx) pairs each club link with a path in the 1440 × 957 artwork coordinate system. Each diamond sits on a separate wire. The fourth wire is a static SVG curve. Phones use a second position on the same wire, inside the cropped view. Each diamond has a visible boxed club name connected by a short line. On phones the labels around the nearest nodes are staggered. Each diamond keeps a 44px target.
+The header in [page.tsx](../src/app/page.tsx) pairs each club link with a path in the 1440 × 957 artwork coordinate system. Each diamond sits on a separate wire and has a boxed name connected by a short line. Each diamond keeps a 44px target. At 42rem and below, only the static wires are visible.
 
-Hover or keyboard focus highlights the label and cable. The `signal` keyframes move a short crimson dash towards the pole in 0.65 seconds. Activating the entrance, Clubs navigation, or an internal club link briefly enables smooth scrolling for native fragment navigation. The intro or club copy lands in the center of the viewport. Use the top edge for content taller than the viewport and for the Clubs section heading. The destination article plays `receive` for 0.55 seconds along the guide and `arrival` for 0.65 seconds on its heading. With reduced motion, the same destination appears immediately and the static highlight remains.
+Hover or keyboard focus highlights the label and cable. The `signal` keyframes move a short crimson dash towards the pole in 0.65 seconds. The down arrow and internal club links use smooth native fragment navigation. The intro or club copy lands in the center of the viewport. Use the top edge for content taller than the viewport and for the Clubs section heading. The destination article plays `receive` for 0.55 seconds along the guide and `arrival` for 0.65 seconds on its heading. With reduced motion, the same destination appears immediately and the static highlight remains.
 
 Jumping to Clubs or a club holds the destination and following reveals at their finished frames, including ASCII art and dividers. Once the destination leaves the bottom of the viewport on an upward scroll, the regular reveals replay on the next pass.
 

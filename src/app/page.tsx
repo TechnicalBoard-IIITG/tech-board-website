@@ -5,7 +5,6 @@ import farHills from '../../public/campus/hills-far.webp'
 import nearHills from '../../public/campus/hills-near.webp'
 import street from '../../public/campus/street.webp'
 import sun from '../../public/campus/sun.webp'
-import logo from '../../public/techboard.svg'
 import { boards, clubs, email, festival } from '../content'
 import { Terminal } from '../Terminal'
 import { HomepageMotion } from '../homepageMotion'
@@ -38,21 +37,18 @@ function Street() {
   </svg>
 }
 
-// Artwork coordinates shared by links and pulses. Phones use the second
-// position on the same wire, inside the cropped view.
+// Artwork coordinates shared by desktop links and their wire pulses.
 const cables = [
-  { nodes: [[595, 271], [695, 272]], route: 'Q840 283 1116 270' },
-  { nodes: [[730, 197], [770, 196]], route: 'Q920 199 1116 188' },
-  { nodes: [[865, 340], [850, 340]], route: 'Q990 341 1116 333' },
-  { nodes: [[1000, 235], [930, 239]], route: 'Q1058 232 1116 226' },
+  { x: 595, y: 271, route: 'Q840 283 1116 270' },
+  { x: 730, y: 197, route: 'Q920 199 1116 188' },
+  { x: 865, y: 340, route: 'Q990 341 1116 333' },
+  { x: 1000, y: 235, route: 'Q1058 232 1116 226' },
 ]
 
-function cablePosition([[x, y], [phoneX, phoneY]]: number[][]) {
+function cablePosition(x: number, y: number) {
   return {
     '--x': (x / 1440) * 100 + '%',
     '--y': (y / 957) * 100 + '%',
-    '--phone-x': (phoneX / 1440) * 100 + '%',
-    '--phone-y': (phoneY / 957) * 100 + '%',
   } as CSSProperties
 }
 
@@ -62,15 +58,13 @@ function Cables() {
       <path d="M0 150 Q500 267 1000 235 Q1058 232 1116 226" />
     </svg>
     {clubs.map((club, index) => {
-      const { nodes, route } = cables[index]
+      const { x, y, route } = cables[index]
       return <Fragment key={club.id}>
-        <a className="connection" href={'#' + club.id} aria-label={club.name} style={cablePosition(nodes)}>
+        <a className="connection" href={'#' + club.id} aria-label={club.name} style={cablePosition(x, y)}>
           <span aria-hidden="true">{club.short}</span>
         </a>
         <svg viewBox="0 0 1440 957" preserveAspectRatio="none" aria-hidden="true">
-          {nodes.map(([x, y], i) =>
-            <path key={i} className={i ? 'phone' : 'wide'} d={`M${x} ${y} ${route}`} pathLength="100" />
-          )}
+          <path d={`M${x} ${y} ${route}`} pathLength="100" />
         </svg>
       </Fragment>
     })}
@@ -80,15 +74,6 @@ function Cables() {
 function Header() {
   return <header id="top">
     <a className="skip" href="#main">Skip to content</a>
-    <nav aria-label="Main">
-      <a href="#top">
-        <img src={logo.src} alt="" width="34" height="34" />
-        techboard@iiitg
-      </a>
-      {['clubs', 'entropy', 'gymkhana', 'contact'].map(section =>
-        <a key={section} href={'#' + section}>{section}</a>
-      )}
-    </nav>
     <div className="campus">
       <div className="stage">
         {layers.map(([name, image]) =>
@@ -101,7 +86,7 @@ function Header() {
       <div className="welcome">
         <p>IIIT GUWAHATI</p>
         <h1>technical board.</h1>
-        <a href="#main">[ enter the network ]</a>
+        <a href="#main" aria-label="Scroll to content"><span aria-hidden="true">↓</span></a>
       </div>
     </div>
   </header>

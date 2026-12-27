@@ -25,23 +25,8 @@ header { position: relative; color: var(--ink); background: var(--paper) url("..
 
 .skip { position: absolute; top: -8rem; left: 5%; z-index: 1; background: var(--ink); padding: .5rem }
 .skip:focus { top: .5rem }
-nav {
-  position: absolute;
-  inset: 0 5% auto;
-  display: flex;
-  align-items: center;
-  gap: 2vw;
-  padding-block: 1.125rem;
-}
-nav a, .directory a { color: inherit; text-decoration: none }
-nav a:hover, .directory a:hover { text-decoration: underline }
-nav a:first-child {
-  display: flex;
-  align-items: center;
-  gap: .75rem;
-  margin-right: auto;
-  font-weight: 600;
-}
+.directory a { color: inherit; text-decoration: none }
+.directory a:hover { text-decoration: underline }
 
 main > *, footer {
   position: relative;
@@ -236,8 +221,6 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
 }
 
 @media (max-width: 42rem) {
-  nav { position: relative; inset: auto; flex-wrap: wrap; justify-content: space-between; gap: 0; padding: .75rem 5% 0; font-size: clamp(.75rem, 3.5vw, 1rem) }
-  nav a:first-child { width: 100%; font-size: 1rem }
   .titlebar { padding-inline: 1rem }
   .screen { padding: 1rem }
   .output { height: 16rem; padding-right: 0; font-size: .875rem }
@@ -257,8 +240,6 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
   height: var(--height);
   overflow: hidden;
 }
-nav { z-index: 1 }
-.skip { z-index: 2 }
 /* Narrow screens crop the artwork around the pole instead of squashing it. */
 .stage {
   --width: max(100%, var(--height) * 1440 / 957);
@@ -300,7 +281,6 @@ nav { z-index: 1 }
   position: absolute;
   top: 39%;
   left: 8%;
-  font-size: clamp(1rem, 1.3vw, 1.375rem);
 }
 .welcome p:first-child {
   color: var(--red);
@@ -311,22 +291,26 @@ nav { z-index: 1 }
 .welcome h1 {
   font-size: min(6.4vw, 6.5rem);
   margin: .12em 0 .2em;
-  /* Align the visible Workbench glyph with the mono text above and below. */
+  /* Align the visible Workbench glyph with the mono text above. */
   margin-inline-start: -.095em;
 }
 .welcome a {
-  display: inline-block;
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
   margin-top: .65rem;
-  margin-inline-start: -.14em;
-  padding-block: .5rem;
   color: var(--red);
+  font-size: 1.5rem;
   font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
 }
 .cables, .cables svg { pointer-events: none }
 .connection {
   position: absolute;
-  left: calc(var(--node-x, var(--x)) - 22px);
-  top: calc(var(--node-y, var(--y)) - 22px);
+  left: calc(var(--x) - 22px);
+  top: calc(var(--y) - 22px);
   width: 44px;
   height: 44px;
   pointer-events: auto;
@@ -349,7 +333,7 @@ nav { z-index: 1 }
   position: absolute;
   z-index: 1;
   bottom: calc(50% + 16px);
-  left: calc(50% + var(--label-offset, 0px));
+  left: 50%;
   transform: translateX(-50%);
   width: max-content;
   padding: .15rem .4rem;
@@ -361,7 +345,7 @@ nav { z-index: 1 }
   content: "";
   position: absolute;
   top: 100%;
-  left: calc(50% - var(--label-offset, 0px));
+  left: 50%;
   width: 1px;
   height: 11px;
   background: var(--red);
@@ -382,7 +366,6 @@ nav { z-index: 1 }
   stroke-width: 1.75;
   opacity: 1;
 }
-.cables .phone { display: none }
 .connection:is(:hover, :focus-visible) + svg { opacity: 1 }
 @media (prefers-reduced-motion: no-preference) {
   :root.campus-scroll { scroll-behavior: smooth }
@@ -423,27 +406,17 @@ nav { z-index: 1 }
   .welcome h1 { font-size: 6.7vw }
 }
 @media (max-width: 42rem) {
-  /* The sky above the wires sits behind the navigation. */
-  .campus { --height: min(156vw, 680px); margin-top: -3.25rem }
+  .campus { --height: min(156vw, 680px) }
   /* Clear of the two-line title. */
   [data-layer="sun"] { left: 69.44% }
   [data-layer="birds"] { left: 70.42% }
-  .cables .phone { display: inline }
-  .cables .wide { display: none }
-  .connection { --node-x: var(--phone-x); --node-y: var(--phone-y) }
-  .connection span { font-size: .6875rem }
-  .connection:first-of-type { --label-offset: 1.5rem }
-  .connection:nth-of-type(3) { --label-offset: 2.5rem }
-  .connection:last-of-type { --label-offset: .875rem }
-  .connection:first-of-type span { top: calc(50% + 16px); bottom: auto }
-  .connection:first-of-type span::before { top: auto; bottom: 100% }
-  .welcome { width: 60%; font-size: .875rem }
+  .connection, .connection + svg { display: none }
+  .welcome { width: 60% }
   .welcome h1 { font-size: min(10.6vw, 4rem) }
-  .welcome a { font-size: min(3.8vw, .875rem); margin-top: 0; padding-block: .75rem }
+  .welcome a { margin-top: 0 }
 }
 @media (max-width: 42rem), (hover: none) {
-  nav a, .links a, .directory a { min-height: 2.75rem }
-  nav a, .links a, .directory a { display: inline-flex; align-items: center }
+  .links a, .directory a { min-height: 2.75rem; display: inline-flex; align-items: center }
   .links { row-gap: 0 }
   .directory li:has(a) { margin-bottom: 0 }
 }
