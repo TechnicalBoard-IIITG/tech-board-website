@@ -1,0 +1,16 @@
+/* Pages are separate documents joined by one wire. Following it pushes the old
+   page away while the crimson diamond crosses between the two. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto }
+
+  ::view-transition-group(*) { animation-duration: .75s; animation-timing-function: cubic-bezier(.7, 0, .2, 1) }
+  ::view-transition-old(root), ::view-transition-new(root) {
+    animation-duration: .75s;
+    animation-timing-function: cubic-bezier(.7, 0, .2, 1);
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(root) { animation-name: page-leave }
+  ::view-transition-new(root) { animation-name: page-arrive }
+  @keyframes page-leave { to { transform: translateY(var(--leave-to, -100%)) } }
+  @keyframes page-arrive { from { transform: translateY(var(--arrive-from, 100%)) } }
+}

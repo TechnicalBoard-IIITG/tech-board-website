@@ -1,0 +1,115 @@
+body { background: #e4eee6 }
+.mavericks {
+  --ink: #17383d;
+  --pink: #b3126b;
+  --edge: clamp(20px, 4vw, 56px);
+  --serif: "Spectral", Georgia, serif;
+  color: var(--ink);
+  background: #e4eee6;
+  font: 18px/1.55 "Cabin", "Gill Sans", sans-serif;
+}
+.mavericks a { color: var(--ink) }
+.mavericks a:hover { color: var(--pink) }
+.mavericks :focus-visible { outline: 3px solid var(--pink); outline-offset: 3px }
+.mavericks .marble-controls :focus-visible { outline-color: #ff8fc6 }
+.mavericks header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 28px; padding: 6px var(--edge); border-bottom: 2px solid var(--ink) }
+.mavericks header span { font-weight: 700 }
+.mavericks nav { gap: 0 26px }
+.mavericks nav a { min-height: 48px }
+.mavericks h2 { margin-bottom: 18px; font: 600 clamp(38px, 4.4vw, 62px)/1.05 var(--serif) }
+
+/* Narrow screens crop the left of the map. Very wide ones crop the bottom. */
+.map { --height: clamp(430px, min(57vw, 100svh - 62px), 1000px); position: relative; height: var(--height); overflow: hidden }
+.terrain { position: absolute; top: 0; right: 0; width: max(100%, var(--height) * 1440 / 820); aspect-ratio: 1440 / 820 }
+.terrain svg { display: block; width: 100%; height: 100%; cursor: crosshair }
+.terrain .phone { display: none }
+.mavericks .arrival { --x: 17.36%; --y: 7.07% }
+.places { fill: var(--ink); font: italic 600 26px var(--serif); paint-order: stroke; stroke: #e4eee6; stroke-width: 6px; stroke-linejoin: round }
+.terrain .route { fill: none; stroke-linejoin: round; stroke-linecap: round }
+.title { position: absolute; left: var(--edge); bottom: clamp(20px, 3vw, 44px); max-width: 90%; pointer-events: none; paint-order: stroke fill }
+.mavericks h1 { font: 600 clamp(36px, max(9vw, min(11.5vw, 44px)), 132px)/1 var(--serif); letter-spacing: .06em; text-transform: uppercase; -webkit-text-stroke: 10px #e4eee6 }
+.title p { margin-top: 6px; font: italic 600 clamp(16px, 2.3vw, 32px)/1.25 var(--serif); -webkit-text-stroke: 7px #e4eee6 }
+
+.marble-controls { gap: 28px 64px; align-items: center; padding: clamp(24px, 3vw, 40px) var(--edge); background: var(--ink); color: #fff }
+.marble-controls > :first-child { flex: 1 1 min(400px, 100%) }
+.marble-controls > :last-child { flex: 1.2 1 min(440px, 100%) }
+.marble-controls p { max-width: 44ch; margin-bottom: 16px; font-size: 21px; line-height: 1.4 }
+.marble-controls [role="status"] { max-width: none; min-height: 88px; margin-bottom: 10px; font-weight: 600 }
+.marble-controls label { display: flex; justify-content: space-between; font-weight: 600 }
+.marble-controls input { display: block; width: 100%; height: 44px; margin: 0 0 12px; accent-color: #ff8fc6 }
+.marble-controls svg { display: block; width: 100%; height: auto }
+.actions { display: flex; flex-wrap: wrap; gap: 12px }
+.actions button { min-height: 50px; padding: 0 22px; border: 2px solid #fff; background: #fff; color: var(--ink); font-weight: 700 }
+.actions .hollow, .actions button:hover { background: none; color: #fff }
+.actions .hollow:hover { background: #fff; color: var(--ink) }
+
+.mavericks :is(#key, #route, #join) { padding: clamp(56px, 7vw, 100px) var(--edge) }
+#key { gap: 48px 80px }
+#key > :first-child { flex: 1 1 min(340px, 100%) }
+#key > div > p { max-width: 46ch; font-size: 20px }
+.legend { flex: 1.3 1 min(460px, 100%); padding: clamp(22px, 3vw, 36px); border: 2px solid var(--ink); background: #f4f8f3 }
+.mavericks .legend h2 { margin-bottom: 20px; font: 700 24px/1.2 "Cabin", sans-serif }
+.legend dl { display: grid; gap: 22px }
+.legend dl > div { display: flex; gap: 22px }
+.legend svg { flex: none; overflow: visible }
+.legend dt { font-size: 20px; font-weight: 700 }
+.legend dd { max-width: 48ch }
+.mavericks .gamosa { display: block; width: 100%; height: 128px; box-sizing: content-box; border-block: 2px solid #98582a }
+
+.legs { position: relative; padding-left: 40px; margin-top: 28px }
+.track { position: absolute; left: 10px; top: 32px; bottom: 32px; border-left: 3px dashed #98582a }
+.marble { position: absolute; left: -13px; top: 100%; width: 24px; height: 24px; margin-top: -12px; border: 4px solid #fff; border-radius: 50%; background: var(--pink) }
+.legs li { position: relative; display: flex; flex-wrap: wrap; gap: 2px 32px; padding: 18px 0 }
+.legs li::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: var(--ink); transform: scaleX(var(--rule-scale, 1)); transform-origin: left }
+.legs li:first-child::before { height: 2px }
+.legs ol { border-bottom: 2px solid var(--ink) }
+.legs strong { flex: 0 0 150px }
+.legs li span { flex: 1 1 200px }
+.legs li span:last-child { flex: 0 1 150px }
+
+.mavericks #join { gap: 40px 80px; align-items: flex-end; background: #82bbbd }
+.mavericks #join > :first-child { flex: 1.4 1 min(420px, 100%) }
+.mavericks #join > :last-child { flex: 1 1 min(300px, 100%) }
+.mavericks #join h2 { margin-bottom: 16px; font-size: clamp(42px, 6.4vw, 92px); line-height: 1 }
+.mavericks #join > :first-child p { max-width: 48ch; margin-bottom: 24px; font-size: 20px }
+.mavericks #join .button { display: inline-flex; align-items: center; min-height: 56px; padding: 0 26px; background: var(--pink); color: #fff; font-size: 20px; font-weight: 700; text-decoration: none }
+.mavericks #join .button:hover { background: var(--ink) }
+.mavericks #join > :last-child a { display: flex; align-items: center; width: fit-content; min-height: 44px; margin-top: 14px }
+
+@media (max-width: 42rem) {
+  .terrain .phone { display: inline }
+  .terrain .wide { display: none }
+  .mavericks .arrival { --x: 68.06%; --y: 8.54% }
+  .mavericks header span { display: none }
+  .mavericks #join .button { padding-inline: 18px; font-size: 18px }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ground { animation: survey 1.5s cubic-bezier(.3, 0, .2, 1) .3s backwards }
+  .places text { animation: name-place .5s ease-out backwards }
+  .places text:nth-child(1) { animation-delay: .7s }
+  .places text:nth-child(2) { animation-delay: 1.15s }
+  .places text:nth-child(3) { animation-delay: .95s }
+  .places text:nth-child(4) { animation-delay: .85s }
+  .places text:nth-child(5) { animation-delay: 1.05s }
+  .places text:nth-child(6) { animation-delay: 1.35s }
+  .title > * { animation: roll-in .9s cubic-bezier(.2, .8, .2, 1) .45s backwards }
+  .title > p { animation-delay: .65s }
+  .ball { animation: drop .5s cubic-bezier(.5, 0, .9, .6) .95s backwards }
+  @keyframes survey { from { clip-path: circle(0 at 1090px 560px) } to { clip-path: circle(1300px at 1090px 560px) } }
+  @keyframes name-place { from { opacity: 0 } }
+  @keyframes roll-in { from { transform: translateX(-60px); opacity: 0 } }
+  @keyframes drop { from { transform: translateY(-300px) } }
+}
+
+@media (max-width: 42rem) {
+  .mavericks #key { gap: 28px; padding-block: 40px }
+  .legend { padding: 18px }
+  .legend dl, .legend dl > div { gap: 14px }
+}
+
+.mavericks #route { --band: 132px }
+/* Navigation and map share the first screen. */
+@media (min-width: 56.0625rem) {
+  .map { --height: calc(100svh - 62px) }
+}

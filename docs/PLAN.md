@@ -55,5 +55,14 @@
 - [x] Trim the empty sky above the wires and raise the artwork, title, and down arrow together.
 - [x] Verify the production build and all 44 Chromium tests, and reopen the updated desktop and phone heroes.
 
+## 12. Club pages
+- [x] Build a page for each club from the [supplied boards](https://claude.ai/artifact/YTeLZjrFqPC362gCKLogAw): printout, model kit, loss landscape and switchboard. Show unknown names and dates as pending.
+- [x] Join the homepage and four pages with one wire, a signal that crosses between documents and a shared footer. Cover links, controls, motion, reduced motion and 320px to 1440px layouts in [browser tests](../tests/clubs.spec.ts).
+- [x] Show the same unlabelled cable dots on phones and desktop, with current that always flows. Desktop shows the club name on hover or focus.
+- [x] Give every section its own screen. Desktop sections match the window from 1280 by 720 to 1920 by 1080, checked in [browser tests](../tests/fit.spec.ts). Phones start each section on a new screen and let long ones scroll.
+- [ ] Add a named frame per club page to Home.fig.
+- [ ] Add the official GDG logo when the chapter supplies the file.
+- [ ] Complete independent review and check on a physical phone.
+
 ## Later
 Tahoor can extend the motion with the optional network diagram or ambient sound. Define Express endpoints only when the board needs server-side data. Replace pending announcements and role contacts when supplied. Add future pages to the design and test plan in the same PR.

@@ -1,0 +1,127 @@
+/* Shared by the four club pages. Each club styles its own document below .club. */
+* { box-sizing: border-box }
+body { margin: 0 }
+h1, h2, h3, p, pre, ul, ol, dl, dd { margin: 0 }
+ul, ol { list-style: none; padding: 0 }
+button, input { font: inherit; color: inherit }
+button { cursor: pointer }
+
+.skip {
+  position: absolute;
+  top: -8rem;
+  left: 5%;
+  z-index: 3;
+  padding: .75rem 1rem;
+  background: #17131f;
+  color: #fff;
+  font: 1rem/1.5 "IBM Plex Mono", monospace;
+}
+.skip:focus { top: .5rem }
+
+.club { overflow-x: clip; min-width: 0 }
+.club a { text-underline-offset: 4px }
+.club nav { display: flex; flex-wrap: wrap }
+.club nav a { min-height: 44px; display: flex; align-items: center }
+.club nav .home { gap: .625rem; font-weight: 700; text-decoration: none }
+.club nav .home:hover { text-decoration: underline }
+.home img { view-transition-name: techboard }
+.pair { display: flex; flex-wrap: wrap }
+.pair > * { min-width: 0 }
+
+.node {
+  display: block;
+  width: 12px;
+  height: 12px;
+  background: #b3203f;
+  outline: 1px solid #b3203f;
+  outline-offset: 3px;
+  transform: rotate(45deg);
+}
+.arrival {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  margin: -6px 0 0 -6px;
+  view-transition-name: signal;
+  pointer-events: none;
+}
+/* A dash that runs along any wire drawn with pathLength="100". */
+.pulse {
+  fill: none;
+  stroke: #d9274e;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 8 200;
+  stroke-dashoffset: 10;
+}
+
+.wire {
+  position: relative;
+  overflow: hidden;
+  background: #17131f;
+  color: #ece8f0;
+  font: 500 1rem/1.5 "IBM Plex Mono", monospace;
+}
+.wire a { color: inherit }
+.wire a:focus-visible { outline: 2px dashed currentColor; outline-offset: 3px }
+.weave {
+  width: 124.167%;
+  height: clamp(3rem, 6.5vw, 5.5rem);
+  background: url("../../public/campus/textile.webp") 0 0 / auto 100%;
+}
+.next { display: block; width: fit-content; padding: 3.5rem 5% 1.5rem; text-decoration: none }
+.next span { display: block; color: #b9b1c6 }
+.next strong { display: block; font: 400 clamp(2.25rem, 8vw, 6.5rem)/1.05 "Workbench", monospace }
+.next:hover strong { color: #f0899a }
+.wire nav { position: relative }
+.wire svg { display: block; width: 100%; height: 120px; fill: none; stroke: #766989; stroke-width: 2 }
+.wire .route { stroke: #d9274e; stroke-width: 3 }
+.wire .pulse { stroke: #f0899a }
+.wire ul { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); margin-top: -120px }
+.wire li { position: relative; display: flex; justify-content: center; height: 220px }
+/* The pole and its crossbar. */
+.wire li::before, .wire li::after { content: ""; position: absolute; left: 50%; background: #4d425e }
+.wire li::before { top: 18px; bottom: 0; width: 6px; margin-left: -3px }
+.wire li::after { top: 46px; width: min(72px, 60%); height: 5px; transform: translateX(-50%) }
+.wire li a {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 44px;
+  width: 100%;
+  height: fit-content;
+  padding-top: 34px;
+  text-align: center;
+  text-decoration: none;
+}
+.wire li a > span:last-child { padding: .25rem .375rem; background: #17131f }
+.wire li a:hover > span:last-child { text-decoration: underline; text-underline-offset: .3em }
+.wire li [aria-current] { color: #f0899a }
+.wire .node { background: #d9274e; outline-color: #d9274e }
+.wire li a:not([aria-current]) .node { background: #17131f; outline: 2px solid #f0899a; outline-offset: 0 }
+.wire li a:not([aria-current]):hover .node { background: #f0899a }
+.back { display: flex; align-items: center; width: fit-content; min-height: 44px; margin: 1.25rem 5% 2rem }
+
+@media (max-width: 42rem) {
+  .club nav .home { width: 100% }
+  .wire li { font-size: clamp(.6875rem, 3.2vw, .875rem) }
+  .wire li a > span:last-child { padding-inline: 0 }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pulse { animation: pulse 2.4s cubic-bezier(.4, 0, .6, 1) .6s infinite }
+  .wire .pulse { animation-delay: calc(var(--leg) * .8s); animation-play-state: paused }
+  .wire.live .pulse { animation-play-state: running }
+  .arrival { animation: land .5s .7s }
+  @keyframes pulse { 0% { stroke-dashoffset: 10 } 45%, to { stroke-dashoffset: -101 } }
+  @keyframes land { 40% { transform: rotate(45deg) scale(1.8) } }
+}
+
+/* Every section owns a screen. Decorative bands share the screen of the section they lead into. */
+.club { --band: 0px }
+.panel { min-height: calc(100svh - var(--band)); display: grid; align-content: center }
+.panel > * { min-width: 0 }
+.pair.panel { display: flex; align-content: center }
+.wire { min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between }
