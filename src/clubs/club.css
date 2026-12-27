@@ -111,8 +111,8 @@ button { cursor: pointer }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .pulse { animation: pulse 2.4s cubic-bezier(.4, 0, .6, 1) var(--at, .6s) 3 }
-  .wire .pulse { animation-delay: calc(var(--leg) * .8s); animation-iteration-count: infinite; animation-play-state: paused }
+  .pulse { animation: pulse 2.4s cubic-bezier(.4, 0, .6, 1) .6s infinite }
+  .wire .pulse { animation-delay: calc(var(--leg) * .8s); animation-play-state: paused }
   .wire.live .pulse { animation-play-state: running }
   .arrival { animation: land .5s .7s }
   @keyframes pulse { 0% { stroke-dashoffset: 10 } 45%, to { stroke-dashoffset: -101 } }

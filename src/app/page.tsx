@@ -43,18 +43,21 @@ function Street() {
   </svg>
 }
 
-// Artwork coordinates shared by desktop links and their wire pulses.
+// Artwork coordinates shared by links and their current. Phones use the second
+// position on the same wire, inside the cropped view.
 const cables = [
-  { x: 595, y: 271, route: 'Q840 283 1116 270' },
-  { x: 730, y: 197, route: 'Q920 199 1116 188' },
-  { x: 865, y: 340, route: 'Q990 341 1116 333' },
-  { x: 1000, y: 235, route: 'Q1058 232 1116 226' },
+  { nodes: [[595, 271], [695, 272]], route: 'Q840 283 1116 270' },
+  { nodes: [[730, 197], [770, 196]], route: 'Q920 199 1116 188' },
+  { nodes: [[865, 340], [850, 340]], route: 'Q990 341 1116 333' },
+  { nodes: [[1000, 235], [930, 239]], route: 'Q1058 232 1116 226' },
 ]
 
-function cablePosition(x: number, y: number) {
+function cablePosition([[x, y], [phoneX, phoneY]]: number[][]) {
   return {
     '--x': (x / 1440) * 100 + '%',
     '--y': (y / 957) * 100 + '%',
+    '--phone-x': (phoneX / 1440) * 100 + '%',
+    '--phone-y': (phoneY / 957) * 100 + '%',
   } as CSSProperties
 }
 
@@ -64,13 +67,15 @@ function Cables() {
       <path d="M0 150 Q500 267 1000 235 Q1058 232 1116 226" />
     </svg>
     {clubs.map((club, index) => {
-      const { x, y, route } = cables[index]
+      const { nodes, route } = cables[index]
       return <Fragment key={club.id}>
-        <a className="connection" href={'#' + club.id} aria-label={club.name} style={cablePosition(x, y)}>
+        <a className="connection" href={'#' + club.id} aria-label={club.name} style={cablePosition(nodes)}>
           <span aria-hidden="true">{club.short}</span>
         </a>
         <svg viewBox="0 0 1440 957" preserveAspectRatio="none" aria-hidden="true">
-          <path d={`M${x} ${y} ${route}`} pathLength="100" />
+          {nodes.map(([x, y], i) =>
+            <path key={i} className={i ? 'phone' : 'wide'} d={`M${x} ${y} ${route}`} pathLength="100" />
+          )}
         </svg>
       </Fragment>
     })}

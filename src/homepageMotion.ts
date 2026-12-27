@@ -38,17 +38,6 @@ function revealHeader() {
     .from('h1', { opacity: 0.15, duration: 0.6 }, 0)
     .from(title.chars, { yPercent: 70, opacity: 0, stagger: 0.035 }, 0.05)
     .from('.welcome a', { opacity: 0 }, 0.55)
-
-  // One signal runs down each cable to introduce the club links.
-  gsap.utils.toArray<SVGElement>('.connection + svg').forEach((cable, i) => {
-    entrance
-      .fromTo(cable, { opacity: 1 }, { opacity: 0, duration: 0.2, clearProps: 'opacity', immediateRender: false }, 1.5 + i * 0.18)
-      .fromTo(cable.children,
-        { strokeDasharray: '8 100', strokeDashoffset: 0 },
-        { strokeDashoffset: -100, duration: 0.8, ease: 'power1.in', clearProps: 'all', immediateRender: false },
-        0.9 + i * 0.18)
-      .set(cable, { opacity: 1 }, 0.9 + i * 0.18)
-  })
 }
 
 function moveCampus() {
