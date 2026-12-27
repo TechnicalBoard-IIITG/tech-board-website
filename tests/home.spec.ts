@@ -33,7 +33,7 @@ for (const width of [390, 1440]) {
       await expect(header.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 })
       await expect(header.getByRole('navigation')).toHaveCount(0)
       await expect(header.getByText(/enter the network/i)).toHaveCount(0)
-      const destinations = width === 390 ? ['main'] : ['main', 'programming', 'mavericks', 'technocrats', 'gdg']
+      const destinations = ['main', 'programming', 'mavericks', 'technocrats', 'gdg']
       for (const id of destinations) {
         await page.goto('/')
         await page.evaluate(() => document.fonts.ready)
@@ -91,31 +91,57 @@ for (const width of [390, 1440]) {
       expect(Math.max(...leftEdges) - Math.min(...leftEdges)).toBeLessThanOrEqual(2)
     })
 
-    test('wires stay visible on phones and cable links have connected boxes on desktop', async ({ page }) => {
-      const cables = page.locator('.connection')
-      if (width === 390) {
-        const wire = page.locator('.cables > svg').first()
-        await expect(wire).toBeVisible()
-        await expect(wire).toHaveCSS('opacity', '1')
-        await expect(wire.locator('path').first()).toBeAttached()
-        await expect(page.locator('.connection:visible, .connection span:visible')).toHaveCount(0)
-        return
+    test('unlabelled cable dots sit on their wires and carry current without hover', async ({ page }) => {
+      const dots = page.locator('.connection')
+      await expect(dots).toHaveCount(4)
+      for (const dot of await dots.all()) {
+        await expect(dot).toBeInViewport({ ratio: 1 })
+        await expect(dot).toHaveAccessibleName(/\S/)
+        expect(await dot.innerText()).toBe('')
       }
-      await expect(cables).toHaveCount(4)
-      for (const cable of await cables.all()) {
-        const label = cable.locator('span')
-        await expect(label).toBeVisible()
-        await expect(label).toBeInViewport({ ratio: 1 })
-        expect(await label.evaluate(el => {
-          const box = getComputedStyle(el)
-          const line = getComputedStyle(el, '::before')
-          return (box.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(box.borderWidth) > 0) &&
-            line.content !== 'none' && parseFloat(line.height) > 2
-        })).toBe(true)
+      const flow = () => page.locator('.connection + svg').evaluateAll(cables => cables.map(cable => {
+        const path = [...cable.querySelectorAll('path')].find(el => getComputedStyle(el).display !== 'none')!
+        const start = path.getPointAtLength(0).matrixTransform(path.getScreenCTM()!)
+        const dot = cable.previousElementSibling!.getBoundingClientRect()
+        return {
+          visible: getComputedStyle(cable).opacity === '1',
+          offset: getComputedStyle(path).strokeDashoffset,
+          gap: Math.hypot(start.x - dot.x - dot.width / 2, start.y - dot.y - dot.height / 2),
+        }
+      }))
+      const before = await flow()
+      // Long enough to rule out a one-off entrance.
+      await page.waitForTimeout(4000)
+      const later = await flow()
+      await page.waitForTimeout(150)
+      const after = await flow()
+      for (const [i, cable] of after.entries()) {
+        expect(before[i].gap).toBeLessThan(2)
+        expect(cable.visible).toBe(true)
+        expect(cable.offset).not.toBe(later[i].offset)
       }
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      const still = await flow()
+      await page.waitForTimeout(150)
+      expect(await flow()).toEqual(still)
     })
   })
 }
+
+test('desktop dots name their club on hover and keyboard focus', async ({ page }) => {
+  const dots = page.locator('.connection')
+  for (const [i, name] of ['Programming', 'Mavericks', 'Technocrats', 'GDG on Campus'].entries()) {
+    const label = dots.nth(i).getByText(name, { exact: true })
+    await expect(label).toBeHidden()
+    await dots.nth(i).hover()
+    await expect(label).toBeInViewport({ ratio: 1 })
+    await page.mouse.move(0, 600)
+    await expect(label).toBeHidden()
+  }
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  await expect(dots.first().getByText('Programming')).toBeVisible()
+})
 
 test('campus entrance centers content immediately with reduced motion', async ({ page }) => {
   const titleGlyphs = page.locator('h1 span')
@@ -536,8 +562,7 @@ for (const width of [320, 390, 768, 1440]) {
     await page.getByRole('textbox').press('Enter')
     await page.getByRole('button', { name: 'tree' }).click()
     await expect(page.getByRole('log')).toContainText('welfare/')
-    // Cable labels deliberately extend past the diamond's hit box.
-    const overflowing = await page.locator('html, h1, h2, h3, a:not(.connection), .connection span, [role="log"]').evaluateAll(elements =>
+    const overflowing = await page.locator('html, h1, h2, h3, a, [role="log"]').evaluateAll(elements =>
       elements.filter(element => element.scrollWidth > element.clientWidth + 1 ||
         element.getBoundingClientRect().right > innerWidth + 1 ||
         element.getBoundingClientRect().left < -1).map(element => element.id || element.tagName)
@@ -550,16 +575,12 @@ for (const width of [320, 390, 768]) {
   test.describe(`touch layout at ${width}px`, () => {
     test.use({ viewport: { width, height: 850 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' })
 
-    if (width === 768) test('tablet cable dots and labels stay clear of each other', async ({ page }) => {
+    test('cable dots stay clear of each other', async ({ page }) => {
       await page.evaluate(() => document.fonts.ready)
       const nodes = page.locator('.connection')
       const boxes = []
-      const labels = []
       for (const name of ['Programming Club', 'Mavericks, the Machine Learning Society', 'Technocrats', 'GDG on Campus']) {
         const node = page.getByRole('banner').getByRole('link', { name, exact: true })
-        const label = node.locator('span')
-        await expect(label).toBeInViewport({ ratio: 1 })
-        labels.push((await label.boundingBox())!)
         const box = (await node.boundingBox())!
         expect(box.x).toBeGreaterThanOrEqual(0)
         boxes.push({ x: box.x + box.width / 2, y: box.y + box.height / 2 })
@@ -567,12 +588,6 @@ for (const width of [320, 390, 768]) {
       await expect(nodes).toHaveCount(4)
       for (const [i, a] of boxes.entries()) {
         for (const b of boxes.slice(i + 1)) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(44)
-      }
-      for (const [i, a] of labels.entries()) {
-        for (const b of labels.slice(i + 1)) {
-          expect(a.x + a.width <= b.x || b.x + b.width <= a.x ||
-            a.y + a.height <= b.y || b.y + b.height <= a.y).toBe(true)
-        }
       }
     })
 

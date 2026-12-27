@@ -6,7 +6,7 @@
 
 The character formations on [s1d labs](https://labs.s1d.me/) inspired the flowing club art. This implementation uses the site's original ASCII and ordinary HTML text.
 
-- On entry, the title rises letter by letter and the down arrow fades in. Where the cable links appear, they fade in sequence and one crimson signal runs down each cable. Returning from below the header replays the sequence.
+- On entry, the title rises letter by letter and the down arrow fades in. The four cable dots fade in sequence. Returning from below the header replays the sequence.
 - Text waits until it is 10–14% inside the viewport. `onEnter()` sets that line and caps it just before the end of the page, so the footer always finishes. Scrolling back above a block resets it.
 - Section titles rise by character and paragraphs by word, from fully transparent. Each sequence runs on its own clock, even when scrolling stops.
 - Prompts type themselves out with a stepped `clip-path`. Club divider lines draw from the left as the article scrolls in.
@@ -30,9 +30,9 @@ The campus trims empty sky above the wires. The artwork and title move up by the
 
 ## Campus cables
 
-The header in [page.tsx](../src/app/page.tsx) pairs each club link with a path in the 1440 × 957 artwork coordinate system. Each diamond sits on a separate wire and has a boxed name connected by a short line. Each diamond keeps a 44px target. At 42rem and below, only the static wires are visible.
+The header in [page.tsx](../src/app/page.tsx) pairs each club link with a path in the 1440 × 957 artwork coordinate system. Each diamond sits on a separate wire at every width, with no visible name at rest. Hover or keyboard focus shows the name on devices with a pointer. Its link keeps an accessible name and a 44px target. At 42rem and below, a second position on the same wire keeps each diamond inside the cropped view.
 
-Hover or keyboard focus highlights the label and cable. The `signal` keyframes move a short crimson dash towards the pole in 0.65 seconds. The down arrow and internal club links use smooth native fragment navigation. The intro or club copy lands in the center of the viewport. Use the top edge for content taller than the viewport and for the Clubs section heading. The destination article plays `receive` for 0.55 seconds along the guide and `arrival` for 0.65 seconds on its heading. With reduced motion, the same destination appears immediately and the static highlight remains.
+The `signal` keyframes move crimson dashes from each diamond to the pole without stopping. The dash pattern repeats every 1.8 seconds, so the loop has no seam. Hover or keyboard focus enlarges the diamond and lights its whole cable. Overhead wires on the club pages repeat their pulse too. Reduced motion stops the current. The down arrow and internal club links use smooth native fragment navigation. The intro or club copy lands in the center of the viewport. Use the top edge for content taller than the viewport and for the Clubs section heading. The destination article plays `receive` for 0.55 seconds along the guide and `arrival` for 0.65 seconds on its heading. With reduced motion, the same destination appears immediately and the static highlight remains.
 
 Jumping to Clubs or a club holds the destination and following reveals at their finished frames, including ASCII art and dividers. Once the destination leaves the bottom of the viewport on an upward scroll, the regular reveals replay on the next pass.
 
@@ -48,6 +48,10 @@ Each page tells one story: the crimson signal lands on the overhead wire, runs i
 - **GDG:** overhead plugs drop in, sockets ring and the visitor's cord connects. Scrolling pushes the gamosa plug towards its socket.
 
 The programming sheet moves during load, so ScrollTrigger refreshes when `feed` ends. Judge, marble and cord timers check reduced motion before starting.
+
+## Section sizing
+
+Each section fills one screen and centers its content. Homepage text scales with the window height above 56rem. On club pages `.panel` sets the height, and `--band` reserves room for a woven strip or caution bar sharing that screen. Update `--band` when those heights change.
 
 ## Reduced motion
 

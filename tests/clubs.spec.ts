@@ -41,11 +41,12 @@ test('the signal moves between pages as a view transition', async ({ page }) => 
   await page.addInitScript(() => {
     addEventListener('pagereveal', event => {
       const { viewTransition } = event as PageRevealEvent
-      if (!viewTransition) return
+      const report = (text: string) => { document.documentElement.dataset.transition = text }
+      if (!viewTransition) return report('none')
       viewTransition.ready.then(() => {
         const groups = document.getAnimations().map(animation => (animation.effect as KeyframeEffect).pseudoElement)
-        document.documentElement.dataset.transition = groups.join(' ')
-      })
+        report(groups.join(' '))
+      }, error => report(String(error)))
     })
   })
   const seen = () => page.locator('html').getAttribute('data-transition')
