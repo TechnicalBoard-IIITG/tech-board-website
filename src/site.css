@@ -235,19 +235,20 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
 }
 
 .campus {
-  --height: clamp(680px, 66.46vw, 1080px);
+  --art-height: clamp(680px, 66.46vw, 1080px);
+  --top-crop: clamp(2rem, 5vw, 6rem);
   position: relative;
-  height: var(--height);
+  height: calc(var(--art-height) - var(--top-crop));
   overflow: hidden;
 }
 /* Narrow screens crop the artwork around the pole instead of squashing it. */
 .stage {
-  --width: max(100%, var(--height) * 1440 / 957);
+  --width: max(100%, var(--art-height) * 1440 / 957);
   position: absolute;
-  top: 0;
+  top: calc(-1 * var(--top-crop));
   right: max(100% - var(--width), var(--width) * -.1236);
   width: var(--width);
-  height: 100%;
+  height: var(--art-height);
 }
 .stage img { position: absolute }
 [data-layer="sun"] { left: 61.11%; top: 45.35%; width: 12.64%; height: 19.02% }
@@ -279,7 +280,7 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
 }
 .welcome {
   position: absolute;
-  top: 39%;
+  top: calc(var(--art-height) * .39 - var(--top-crop));
   left: 8%;
 }
 .welcome p:first-child {
@@ -406,7 +407,10 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
   .welcome h1 { font-size: 6.7vw }
 }
 @media (max-width: 42rem) {
-  .campus { --height: min(156vw, 680px) }
+  .campus {
+    --art-height: min(156vw, 680px);
+    --top-crop: clamp(2rem, 10vw, 3.5rem);
+  }
   /* Clear of the two-line title. */
   [data-layer="sun"] { left: 69.44% }
   [data-layer="birds"] { left: 70.42% }

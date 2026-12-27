@@ -26,7 +26,7 @@ The header stacks transparent layers cut from [campus.png](../public/campus.png)
 
 The campus street layer masks the two lower wire arches. The pole braces meet the mast and two leads run from the top crossarm to the hanging transformer. Gymkhana’s wires run edge to edge. Its masts and centered columns sit beyond the guide.
 
-Below 42rem the artwork is cropped around the pole at its true proportions, with the sun moved clear of the two-line title.
+The campus trims empty sky above the wires. The artwork and title move up by the same amount, keeping the title below the wires and the desktop buttons on their original cables. Below 42rem the artwork also crops around the pole at its true proportions, with the sun moved clear of the two-line title.
 
 ## Campus cables
 

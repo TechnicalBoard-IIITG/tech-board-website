@@ -61,6 +61,17 @@ for (const width of [390, 1440]) {
       }
     })
 
+    test('hero title and wires sit nearer the top of the campus', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.reload()
+      const eyebrow = page.getByText('IIIT GUWAHATI', { exact: true })
+      const wire = page.locator('.cables > svg').first().locator('path').first()
+      await expect(eyebrow).toBeInViewport()
+      await expect(wire).toBeInViewport()
+      expect((await eyebrow.boundingBox())!.y).toBeLessThan(width === 390 ? 210 : 330)
+      expect((await wire.boundingBox())!.y).toBeLessThan(width === 390 ? 75 : 105)
+    })
+
     test('hero copy shares a visible left edge', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.reload()
