@@ -46,5 +46,10 @@
 - [x] Verify the production build, all 44 Chromium tests, phone and desktop layouts, and local Firefox preview.
 - [x] Update and reopen Home.fig with the campus and Gymkhana layouts, editable labels and motion notes.
 
+## 10. Campus hero controls
+- [x] Remove the top navigation, replace the entrance copy with a down arrow, and hide the cable buttons on phones while keeping the wires visible.
+- [x] Verify the production build and all 42 Chromium tests, and reopen the updated desktop and phone heroes in OpenPencil.
+- [x] Confirm GitHub About links to the existing Pages URL and check the deployment against main.
+
 ## Later
 Tahoor can extend the motion with the optional network diagram or ambient sound. Define Express endpoints only when the board needs server-side data. Replace pending announcements and role contacts when supplied. Add future pages to the design and test plan in the same PR.
