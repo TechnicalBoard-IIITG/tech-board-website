@@ -68,6 +68,7 @@ export function Terminal() {
   }
 
   return <section aria-label="Terminal" className="terminal">
+    <div className="titlebar" aria-hidden="true">techboard@iiitg: ~</div>
     <div className="screen">
       <div className="output" ref={log} role="log" aria-label="Command output" tabIndex={0}>
         {commands.map((command, i) => <div key={i + ':' + command}>

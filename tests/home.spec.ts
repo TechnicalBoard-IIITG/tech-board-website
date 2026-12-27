@@ -39,8 +39,7 @@ for (const width of [390, 1440]) {
         const node = header.locator(`a[href="#${id}"]`)
         await expect(node).toBeInViewport({ ratio: 1 })
         if (width === 390) {
-          await expect(node.locator('span')).toBeVisible()
-          await node.locator('span').tap()
+          await node.tap()
         }
         else await node.press('Enter')
         await expect(page).toHaveURL('/#' + id)
@@ -175,6 +174,62 @@ test.describe('homepage motion', () => {
     for (const item of await intro.all()) await expect(item).toHaveCSS('opacity', '1')
   })
 
+  test('campus artwork gains depth on scroll and settles with reduced motion', async ({ page }) => {
+    const offset = (name: string) => page.locator(`.campus [data-layer="${name}"]`).evaluate(el =>
+      new DOMMatrix(getComputedStyle(el).transform).m42)
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.evaluate(() => window.scrollTo(0, 600))
+    await expect.poll(async () => {
+      const sun = await offset('sun')
+      const hills = await offset('hills-far')
+      const city = await offset('city')
+      return sun > hills && hills > city && city > 0
+    }).toBe(true)
+    expect(await offset('street')).toBe(0)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    for (const name of ['sun', 'hills-far', 'city']) await expect.poll(() => offset(name)).toBe(0)
+  })
+
+  test('section text waits until it is inside the viewport before revealing', async ({ page }) => {
+    const heading = page.getByRole('heading', { name: 'four clubs' })
+    const dimmest = () => heading.evaluate(el => Math.min(...[el, ...el.querySelectorAll('*')]
+      .map(node => Number(getComputedStyle(node).opacity))))
+    expect(await dimmest()).toBe(1)
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    const placeAt = (ratio: number) => heading.evaluate((el, ratio) =>
+      window.scrollBy(0, el.getBoundingClientRect().top - innerHeight * ratio), ratio)
+    await placeAt(0.95)
+    await page.waitForTimeout(1200)
+    expect(await dimmest()).toBeLessThan(0.2)
+    await placeAt(0.6)
+    await expect.poll(dimmest).toBe(1)
+  })
+
+  test('footer finishes revealing at the end of the page', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    const dim = () => page.locator('footer').evaluate(footer =>
+      [...footer.querySelectorAll('*')].filter(el => getComputedStyle(el).opacity !== '1').length)
+    for (const [width, height] of [[390, 844], [1440, 900], [1440, 2200]]) {
+      await page.setViewportSize({ width, height })
+      await page.goto('about:blank')
+      await page.goto('/')
+      await expect(page.locator('h1 span').first()).toBeAttached()
+      await expect.poll(dim).toBeGreaterThan(0)
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+      await expect.poll(dim).toBe(0)
+    }
+  })
+
+  test('Gymkhana poles rise on scroll', async ({ page }) => {
+    const poles = page.locator('.poles')
+    const offset = () => poles.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).m42)
+    expect(await offset()).toBe(0)
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await expect.poll(offset).toBeGreaterThan(0)
+    await poles.evaluate(el => el.parentElement!.scrollIntoView())
+    await expect.poll(offset).toBe(0)
+  })
+
   test('club art moves on scroll and settles with reduced motion', async ({ page }) => {
     const art = page.locator('#programming pre')
     const original = await art.textContent()
@@ -186,6 +241,30 @@ test.describe('homepage motion', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await expect.poll(moving).toBe(false)
     expect(await art.textContent()).toBe(original)
+  })
+
+  test('club art flows out of the drawing above it and forms the next one', async ({ page }) => {
+    const art = page.locator('#mavericks pre')
+    const original = await art.textContent()
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    const placeAt = (ratio: number) => art.evaluate((el, ratio) =>
+      window.scrollBy(0, el.getBoundingClientRect().top - innerHeight * ratio), ratio)
+    const inPreviousArt = () => page.evaluate(() => {
+      const box = document.querySelector('#programming pre')!.getBoundingClientRect()
+      return [...document.querySelectorAll('#mavericks pre span')].filter(glyph => {
+        const { top, bottom } = glyph.getBoundingClientRect()
+        return Number(getComputedStyle(glyph).opacity) > 0.1 && top > box.top - 20 && bottom < box.bottom + 20
+      }).length
+    })
+    await placeAt(0.86)
+    await expect.poll(inPreviousArt).toBeGreaterThan(5)
+    await placeAt(0.3)
+    await expect.poll(inPreviousArt).toBe(0)
+    await expect.poll(() => art.textContent()).toBe(original)
+    await expect.poll(() => art.locator('span').evaluateAll(glyphs => glyphs.every(glyph => {
+      const style = getComputedStyle(glyph)
+      return style.transform === 'none' && style.opacity === '1'
+    }))).toBe(true)
   })
 
   test('Gymkhana directory reveals on scroll and settles with reduced motion', async ({ page }) => {
@@ -276,5 +355,41 @@ for (const width of [320, 390, 768, 1440]) {
         element.getBoundingClientRect().left < -1).map(element => element.id || element.tagName)
     )
     expect(overflowing).toEqual([])
+  })
+}
+
+for (const width of [320, 390, 768]) {
+  test.describe(`touch layout at ${width}px`, () => {
+    test.use({ viewport: { width, height: 850 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' })
+
+    test('cable dots stay unlabelled, named for assistive tech and clear of each other', async ({ page }) => {
+      const nodes = page.locator('.connection')
+      const boxes = []
+      for (const name of ['Programming Club', 'Mavericks, the Machine Learning Society', 'Technocrats', 'GDG on Campus']) {
+        const node = page.getByRole('banner').getByRole('link', { name, exact: true })
+        await expect(node.locator('span')).toBeHidden()
+        const box = (await node.boundingBox())!
+        expect(box.x).toBeGreaterThanOrEqual(0)
+        boxes.push({ x: box.x + box.width / 2, y: box.y + box.height / 2 })
+      }
+      await expect(nodes).toHaveCount(4)
+      for (const [i, a] of boxes.entries()) {
+        for (const b of boxes.slice(i + 1)) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(44)
+      }
+    })
+
+    test('navigation and club links have comfortable touch targets', async ({ page }) => {
+      for (const link of await page.locator('nav a, .connection, .links a, .directory a').all()) {
+        expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(43.5)
+      }
+    })
+
+    test('campus artwork keeps its proportions', async ({ page }) => {
+      const ratio = await page.locator('.campus [data-layer="sun"]').evaluate(el => {
+        const { width, height } = el.getBoundingClientRect()
+        return width / height
+      })
+      expect(ratio).toBeCloseTo(1, 1)
+    })
   })
 }
