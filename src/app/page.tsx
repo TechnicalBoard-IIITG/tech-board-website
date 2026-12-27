@@ -16,8 +16,27 @@ function Prompt({ command }: { command: string }) {
 
 // Back to front. site.css places each layer within the 1440 × 957 artwork.
 const layers = Object.entries({
-  sun, birds, 'hills-far': farHills, 'hills-near': nearHills, city, street,
+  sun, birds, 'hills-far': farHills, 'hills-near': nearHills, city,
 })
+
+function Street() {
+  return <svg data-layer="street" viewBox="0 0 1440 772" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <clipPath id="street-silhouette">
+        {/* Exclude the lower arches and their leads from the campus artwork. */}
+        <path clipRule="evenodd" d="
+          M0 0 H1440 V772 H0 Z
+          M1105 248 L1086 255 V450 H1068 L938 650 L955 670 L968 665 L977 651 H1098 V455 H1104 Z
+          M1127 252 L1133 251 L1145 255 L1166 257 V458 H1134 V260 L1127 256 Z
+          M1172 474 H1200 L1309 612 V638 L1297 634 L1172 493 Z
+        " />
+      </clipPath>
+    </defs>
+    <image href={street.src} width={street.width} height={street.height} clipPath="url(#street-silhouette)" />
+    <path d="M1096 151 L1110 164 M1135 151 L1121 164" strokeWidth="7" />
+    <path d="M1139 98 V463 M1161 98 V463" strokeWidth="2" />
+  </svg>
+}
 
 // Artwork coordinates shared by links and pulses. Phones use the second
 // position on the same wire, inside the cropped view.
@@ -75,6 +94,7 @@ function Header() {
         {layers.map(([name, image]) =>
           <img key={name} data-layer={name} src={image.src} alt="" width={image.width} height={image.height} />
         )}
+        <Street />
         <div className="textile" />
         <Cables />
       </div>
@@ -127,13 +147,41 @@ function Entropy() {
   </section>
 }
 
+function GymkhanaPoles() {
+  // The first and last masts match the directory's 7.5% side padding.
+  const firstMast = 75
+  return <svg className="poles" viewBox="0 0 1000 568" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <g id="gymkhana-mast">
+        <path d="M0 0 V568" strokeWidth="5" vectorEffect="non-scaling-stroke" />
+        <path d="M-16 29 H16 M-12 68 H12" strokeWidth="3" vectorEffect="non-scaling-stroke" />
+      </g>
+    </defs>
+    {[
+      { className: 'desktop-masts', columns: 4 },
+      { className: 'mobile-masts', columns: 2 },
+    ].map(({ className, columns }) => {
+      const spacing = (1000 - 2 * firstMast) / columns
+      const masts = Array.from({ length: columns + 1 }, (_, index) => firstMast + index * spacing)
+      return <g key={className} className={className}>
+        {/* Start and end at offscreen masts so the wires reach both edges. */}
+        {[[29, 54], [29, 76], [68, 72]].map(([height, dip]) =>
+          <path key={dip} d={`M${firstMast - spacing} ${height} ${`q${spacing / 2} ${dip} ${spacing} 0 `.repeat(columns + 2)}`}
+            vectorEffect="non-scaling-stroke" />
+        )}
+        {masts.map(x => <use key={x} href="#gymkhana-mast" x={x} />)}
+      </g>
+    })}
+  </svg>
+}
+
 function Gymkhana() {
   return <section id="gymkhana">
     <Prompt command="tree ~/gymkhana" />
     <h2>19 clubs, one wire</h2>
     <p>The Technical Board is one of four boards under the Students’ Gymkhana Council.</p>
     <div className="directory">
-      <div className="poles" />
+      <GymkhanaPoles />
       {Object.entries(boards).map(([name, members]) => <div key={name}>
         <h3>{name}/</h3>
         <ul>
