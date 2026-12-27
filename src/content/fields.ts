@@ -1,6 +1,8 @@
+import { months } from './index'
+
 // One description of the content drives both the admin form and validation.
 
-export type Text = { type: 'text', label: string, hint?: string, long?: boolean, optional?: boolean, max?: number, format?: 'url' | 'email' }
+export type Text = { type: 'text', label: string, hint?: string, long?: boolean, optional?: boolean, max?: number, format?: 'url' | 'email' | 'year' }
 export type Choice = { type: 'choice', label: string, options: readonly string[] }
 export type List = { type: 'list', label: string, hint?: string, item: string, of: Field, min?: number, max: number }
 export type Group = { type: 'group', label: string, hint?: string, fields: Record<string, Field> }
@@ -16,8 +18,9 @@ const list = (label: string, item: string, of: Field, max: number, rest: Partial
 
 const blank = 'Leave empty to show “To be announced”.'
 const link = group('Link', { label: text('Label'), url: text('Address', { format: 'url', max: 300 }) })
+const photo = text('Photo address', { format: 'url', max: 300, optional: true, hint: 'A link to an image that is already online.' })
 const club = (label: string) => group(label, {
-  coordinators: list('Coordinators', 'coordinator', text('Name'), 6, { hint: blank }),
+  coordinators: list('Coordinators', 'coordinator', group('Coordinator', { name: text('Name'), photo }), 6, { hint: 'Also shown on the team page. ' + blank }),
   queue: list('Event queue', 'event', group('Event', {
     title: text('Event'),
     when: text('Date and room', { optional: true, hint: blank }),
@@ -45,16 +48,34 @@ export const contentFields = group('Website content', {
       name: text('Socket label', { max: 12 }), title: text('Event'), when: text('Date'), about: paragraph('About', { max: 160 }),
     }), 4, { min: 4, hint: 'The drawing has exactly four sockets.' }),
   }),
-  events: list('Event log', 'event', group('Event', { when: text('Date'), title: text('Event'), host: text('Host') }), 40, { hint: 'Shown by the homepage terminal. Put the newest first.' }),
+  events: list('Events', 'event', group('Event', {
+    title: text('Event'),
+    host: text('Club or host'),
+    month: { type: 'choice', label: 'Month', options: months },
+    year: text('Year', { optional: true, format: 'year', hint: 'Leave empty while the date is not confirmed.' }),
+    details: text('Day, time and room', { optional: true }),
+  }), 60, { hint: 'Shown on the events page and in the homepage terminal. Events move to the past once their month is over.' }),
+  projects: list('Projects', 'project', group('Project', {
+    name: text('Name', { max: 60 }),
+    about: text('One line about it', { max: 80 }),
+    club: { type: 'choice', label: 'Club', options: ['Programming', 'Technocrats', 'Mavericks', 'GDG on Campus'] },
+    makers: text('Made by'),
+    year: text('Year', { format: 'year' }),
+    photo,
+    url: text('Link', { format: 'url', max: 300, optional: true }),
+  }), 60),
   entropy: group('Entropy', {
     next: text('Next edition', { optional: true, hint: blank }),
     about: paragraph('About'),
-    detail: paragraph('Details'),
-    activities: list('Activities', 'activity', text('Activity', { max: 32 }), 8, { min: 1 }),
+    detail: paragraph('Homepage details'),
+    day: paragraph('By day'),
+    night: paragraph('By night'),
+    activities: list('Activities', 'activity', group('Activity', { name: text('Name', { max: 32 }), about: text('About', { max: 60 }) }), 7, { min: 7, hint: 'Each activity holds one letter of the word entropy, so there are always seven.' }),
     links: list('Links', 'link', link, 4),
+    sponsors: list('Sponsors', 'sponsor', group('Sponsor', { label: text('Name'), url: text('Address', { format: 'url', max: 300 }) }), 20),
   }),
   contact: group('Homepage and contact', {
-    roles: list('Board roles', 'role', group('Role', { role: text('Role'), name: text('Name', { optional: true, hint: blank }) }), 6, { hint: 'Club coordinators are added to this list automatically.' }),
+    roles: list('Board roles', 'role', group('Role', { role: text('Role'), name: text('Name', { optional: true, hint: blank }), photo }), 6, { hint: 'Also shown on the team page. Club coordinators are added automatically.' }),
     note: paragraph('Contact message'),
     email: text('Email', { format: 'email' }),
     address: paragraph('Address'),
@@ -92,6 +113,7 @@ function checkText(field: Text, value: string) {
   const max = field.max ?? 100
   if (!value) return field.optional ? '' : 'Fill this in.'
   if (value.length > max) return `Use ${max} characters or fewer.`
+  if (field.format === 'year' && !/^20\d\d$/.test(value)) return 'Enter a year such as 2027.'
   if (field.format === 'email' && !/^[^\s@<>"?&]+@[^\s@<>"?&]+\.[^\s@<>"?&]+$/.test(value)) return 'Enter an email address.'
   if (field.format === 'url') {
     // Only web addresses, so a saved link can never run a script.

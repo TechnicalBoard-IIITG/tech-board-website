@@ -57,7 +57,7 @@ function Input({ field, path, value, errors, change }: { field: Field, path: str
     <label htmlFor={path}>{field.label}</label>
     {field.type === 'choice' ? <select {...shared}>{field.options.map(option => <option key={option}>{option}</option>)}</select>
       : field.long ? <textarea rows={3} {...shared} />
-        : <input type="text" inputMode={field.format} {...shared} />}
+        : <input type="text" inputMode={field.format === 'year' ? 'numeric' : field.format} {...shared} />}
     {(error || hint) && <p id={path + '-note'} className={error ? 'problem' : 'hint'}>{error || hint}</p>}
   </div>
 }

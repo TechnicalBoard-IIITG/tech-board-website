@@ -1,7 +1,7 @@
 'use client'
 
 import { useLayoutEffect, useRef, useState } from 'react'
-import { clubPath, resourcesPath, type Club, type ClubId, type Content } from './content'
+import { boardPath, boardPages, clubPath, newestFirst, type BoardPageId, type Club, type ClubId, type Content } from './content'
 
 type Props = {
   clubs: (Club & { id: ClubId })[]
@@ -20,6 +20,8 @@ cat clubs/*    read all four profiles
 entropy        festival details
 events         event log
 tree           Gymkhana directory
+projects       things students have built
+team           who runs the board
 resources      places to learn, by club
 contact        contact the Technical Board
 clear          clear terminal`
@@ -34,19 +36,23 @@ clear          clear terminal`
       </>
     case 'entropy':
     case 'man entropy':
-      return <><a href="#entropy">Entropy</a>{festival}</>
+      return <><a href="#entropy">Entropy</a>{festival}<a href={boardPath('entropy')}>open entropy/</a></>
     case 'log':
     case 'events':
     case 'git log --events':
-      return events.map(({ when, title, host }) => [when, title, host].join('  ')).join('\n')
+      return <>{newestFirst(events).map(({ month, year, title, host }) => [month.slice(0, 3), year || 'TBA', ' ' + title, ' ' + host].join(' ')).join('\n')}
+        <a href={boardPath('events')}>open events/</a></>
     case 'tree':
     case 'tree ~/gymkhana':
       return <><a href="#gymkhana">Students’ Gymkhana Council</a>
         {Object.entries(boards).map(([name, members]) => name + '/ ' + members.join(', ')).join('\n')}
       </>
+    case 'ls board':
+      return boardPages.map(id => <a key={id} href={boardPath(id)}>open {id}/</a>)
+    case 'projects':
+    case 'team':
     case 'resources':
-    case 'open resources':
-      return <a href={resourcesPath}>open resources/</a>
+      return <a href={boardPath(command as BoardPageId)}>open {command}/</a>
     case 'who':
     case 'contact':
       return <><a href="#contact">Technical Board</a><a href={'mailto:' + email}>{email}</a></>

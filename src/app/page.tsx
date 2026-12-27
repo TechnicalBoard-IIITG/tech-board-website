@@ -9,7 +9,7 @@ import farHills from '../../public/campus/hills-far.webp'
 import nearHills from '../../public/campus/hills-near.webp'
 import street from '../../public/campus/street.webp'
 import sun from '../../public/campus/sun.webp'
-import { boards, clubArt, clubList, clubPath, names, orPending, resourcesPath, type Content } from '../content'
+import { boards, clubArt, clubList, clubPath, names, orPending, boardPages, boardPath, slug, type Content } from '../content'
 import { getContent } from '../content/store'
 import { SignalHandoff } from '../clubs/SignalHandoff'
 import { Terminal } from '../Terminal'
@@ -133,12 +133,13 @@ function Entropy({ content: { entropy } }: Props) {
         <p>{entropy.about}</p>
         <p>{entropy.detail}</p>
         <ul>
-          {entropy.activities.map(activity =>
-            <li key={activity}>--{activity}</li>
+          {entropy.activities.map(({ name }) =>
+            <li key={name}>--{slug(name)}</li>
           )}
         </ul>
         <strong>next: {orPending(entropy.next)}</strong>
         <div className="links">
+          <a className="enter" href={boardPath('entropy')}><span className="node" aria-hidden="true" />enter Entropy</a>
           {entropy.links.map(({ label, url }) => <a key={url} href={url}>{label}</a>)}
         </div>
       </div>
@@ -230,7 +231,7 @@ export default async function Home() {
           <h2>on the wire</h2>
           <p>{content.intro}</p>
           <div className="links">
-            <a className="enter" href={resourcesPath}><span className="node" aria-hidden="true" />open resources</a>
+            {boardPages.map(id => <a key={id} className="enter" href={boardPath(id)}><span className="node" aria-hidden="true" />{id}</a>)}
           </div>
         </div>
         <Terminal clubs={clubList(content)} boards={boards(content)} events={content.events} festival={content.entropy.about} email={content.contact.email} />

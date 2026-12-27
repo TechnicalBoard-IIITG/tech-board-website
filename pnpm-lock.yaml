@@ -194,9 +194,6 @@ importers:
       '@fontsource/ibm-plex-mono':
         specifier: ^5.2.0
         version: 5.3.2
-      '@fontsource/ibm-plex-sans':
-        specifier: ^6.0.0
-        version: 6.0.0
       '@fontsource/saira-semi-condensed':
         specifier: ^6.0.0
         version: 6.0.0
@@ -257,9 +254,6 @@ packages:
 
   '@fontsource/ibm-plex-mono@5.3.2':
     resolution: {integrity: sha512-FTiS2Eikv25AeMo5qslJhEAV4VWzREQE37VzgXCd3ekccNCGaegEhJdj+rPTvAIxNbshImF1GzOcLFQR9d6T/w==}
-
-  '@fontsource/ibm-plex-sans@6.0.0':
-    resolution: {integrity: sha512-L8r1xxGj/CtzvHP8wpyJlubDdzG34PE1cK9gjxedSpHmm1GEqUduYEDMSNCjClqUNqIq3sZil40djT9ZItIB3w==}
 
   '@fontsource/saira-semi-condensed@6.0.0':
     resolution: {integrity: sha512-YCZCbrfSmSF9dInWp3lPnJFpMjg1Z73CtL6kxN2raBZPdpOi5JQ8AlkvDeNE4xAWKz0ZZjTPHN9jja0Ge47TxQ==}
@@ -848,8 +842,6 @@ snapshots:
   '@fontsource/figtree@6.0.0': {}
 
   '@fontsource/ibm-plex-mono@5.3.2': {}
-
-  '@fontsource/ibm-plex-sans@6.0.0': {}
 
   '@fontsource/saira-semi-condensed@6.0.0': {}
 
