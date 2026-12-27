@@ -1,14 +1,23 @@
-# Homepage motion for future
+# Homepage motion
 
-Tune the three effects in [homepageMotion.ts](../src/homepageMotion.ts). [App](../src/main.tsx) sets them up in a layout effect. [site.css](../src/site.css) controls the guide and terminal opacity, including keyboard focus.
+[HomepageMotion](../src/homepageMotion.ts) runs GSAP ScrollTrigger and SplitText after hydration. The [stylesheet](../src/site.css) handles cable signals, article arrivals and focus. The site uses native scroll and fragment links.
 
-| Target | Trigger | What to tune |
-| --- | --- | --- |
-| `.intro h1` | Once when the heading enters the viewport | Starts 8px below its resting position at 55% opacity. Adjust `y`, `opacity`, `duration` (0.42 seconds) or `ease` (`power2.out`). The tween clears its inline transform and opacity when it finishes. |
-| `.terminal` | Once when the terminal enters the viewport | `--terminal-opacity` rises from 0.82 to 1 over 0.36 seconds. The terminal stays still. Focus anywhere inside immediately gives it full opacity. |
-| Section and footer guides | Each section’s top moves from the viewport bottom to 60% down the viewport | `--guide-opacity` rises from 0.55 to 1 on the existing vertical `::before` line. Adjust the starting opacity or end position. `scrub: true` follows scrolling in either direction. `clamp` keeps the end reachable near the footer. |
+## Text and artwork
 
-The heading and terminal have separate triggers so the stacked phone layout works even when the terminal starts offscreen. The guide stays connected through Gymkhana and the footer.
+The character formations on [s1d labs](https://labs.s1d.me/) inspired the scattered club art. This implementation uses the site's original ASCII and ordinary HTML text.
+
+- On entry, the navigation and four cable links fade in sequence. The institute name lifts, the title rises letter by letter, and the entrance link brightens. Returning from below the header replays the sequence.
+- Section titles rise by character and paragraphs by word. Each sequence starts at the viewport edge and finishes on its own clock, even when scrolling stops. Scrolling back above a block resets it.
+- Club ASCII and the trailing Entropy letters gather from scattered positions with a 0.35-second scrub between the viewport bottom and 55% of its height. Scrolling upward reverses the movement. Whitespace preserves the original columns.
+- Prompts, club names, the Entropy heading, announcement and address lift 22px. Festival activities, directory entries and contact rows arrive 65ms apart. Interactive rows fade in place. Focus restores full opacity immediately.
+- The terminal brightens from 45% to full opacity over 0.65 seconds. Shortcuts fade in when they enter the viewport. The terminal stays usable throughout.
+- Section and footer guides brighten from 55% opacity to full as the section top moves from the bottom to 60% of the viewport. The scrub reverses on upward scroll.
+
+## Campus cables
+
+The header in [page.tsx](../src/app/page.tsx) pairs each club link with a path in the 1440 × 957 artwork coordinate system. Each diamond sits on a separate wire. The fourth wire is a static SVG curve. The phone crop uses the same coordinates. The link and its label share a target. Touch screens show the names continuously.
+
+Hover or keyboard focus highlights the cable. The `signal` keyframes move a short crimson dash towards the pole in 0.65 seconds. Following a link uses the browser’s native fragment navigation. The destination article plays `receive` for 0.55 seconds along the guide and `arrival` for 0.65 seconds on its heading. These CSS animations run only with `prefers-reduced-motion: no-preference`. Reduced motion keeps the static highlight and visible focus.
 
 ## Reduced motion
 
@@ -16,6 +25,6 @@ Keep effects inside the `gsap.matchMedia()` callback for `prefers-reduced-motion
 
 ## Extending the base
 
-Try a shorter heading lift or a softer guide change first. If a new section needs emphasis, try its existing prompt label. Keep the sky, skyline, wires and woven border still. Preserve native scrolling, anchor jumps and immediate access to controls. Update this file with each effect and [Home.fig](Home.fig) when the static design changes.
+Keep the sky, skyline, wires and woven border still. Preserve native scrolling, anchor jumps and immediate access to controls. Update this file with each effect and [Home.fig](Home.fig) when the static design changes.
 
-Run `npm run build` then `npm test`. At 1440px and 390px, scroll both ways, tab into the terminal during entry and run `help`. Check the solid underline and all four `cat` shortcuts. Toggle reduced motion during a reveal and reload with it enabled. Check that the page stays readable and focus stays put.
+Run `pnpm build` then `pnpm test`. At 1440px and 390px, scroll both ways, tab into the terminal during entry and run `help`. Check the solid underline and all four `cat` shortcuts. Toggle reduced motion during a reveal and reload with it enabled. Check that the page stays readable and focus stays put.

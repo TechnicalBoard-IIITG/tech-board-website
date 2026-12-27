@@ -28,6 +28,7 @@
 
 ## 7. Scroll motion
 - [x] Remove the event section and its navigation link. Keep event history in the terminal. Give each club its own cable and update the design.
+- [x] Animate headings, paragraphs, ASCII art, lists, terminal and footer. Verified all 20 production tests, desktop and phone scrolling in both directions, and reduced-motion cleanup.
 
 ## Later
 Tahoor can extend the motion with the optional network diagram or ambient sound. Define Express endpoints only when the board needs server-side data. Replace pending announcements and role contacts when supplied. Add future pages to the design and test plan in the same PR.

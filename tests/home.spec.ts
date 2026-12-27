@@ -175,6 +175,32 @@ test.describe('homepage motion', () => {
     for (const item of await intro.all()) await expect(item).toHaveCSS('opacity', '1')
   })
 
+  test('club art moves on scroll and settles with reduced motion', async ({ page }) => {
+    const art = page.locator('#programming pre')
+    const original = await art.textContent()
+    const moving = () => art.locator('span').evaluateAll(chars =>
+      chars.some(char => getComputedStyle(char).transform !== 'none'))
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await art.evaluate(el => window.scrollBy(0, el.getBoundingClientRect().top - innerHeight * 0.8))
+    await expect.poll(moving).toBe(true)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await expect.poll(moving).toBe(false)
+    expect(await art.textContent()).toBe(original)
+  })
+
+  test('Gymkhana directory reveals on scroll and settles with reduced motion', async ({ page }) => {
+    const item = page.locator('#gymkhana .directory li').last()
+    await expect(item).toHaveCSS('opacity', '1')
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await item.evaluate(el => window.scrollBy(0, el.getBoundingClientRect().top - innerHeight * 0.8))
+    await expect.poll(async () => {
+      const opacity = await item.evaluate(el => Number(getComputedStyle(el).opacity))
+      return opacity > 0 && opacity < 1
+    }, { timeout: 2000, intervals: [20] }).toBe(true)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await expect(item).toHaveCSS('opacity', '1')
+  })
+
   test('guide brightens on scroll and stays complete with reduced motion', async ({ page }) => {
     const section = page.locator('#gymkhana')
     const opacity = () => section.evaluate(el => Number(getComputedStyle(el, '::before').opacity))
