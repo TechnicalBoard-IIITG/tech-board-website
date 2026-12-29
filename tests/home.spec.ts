@@ -316,6 +316,8 @@ test.describe('homepage motion', () => {
       const opacity = Number(getComputedStyle(item).opacity)
       return opacity > 0 && opacity < 1
     }), undefined, { timeout: 2000 })
+    // A moving terminal can slip out from under a click.
+    expect(await page.locator('.terminal').evaluate(el => getComputedStyle(el).transform)).toBe('none')
 
     const input = page.getByRole('textbox', { name: 'Terminal command' })
     await input.focus()

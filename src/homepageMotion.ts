@@ -371,12 +371,11 @@ function homepageMotion() {
     document.querySelectorAll('h2:not(#entropy h2), main p, footer p').forEach(revealText)
     const restoreArtwork = flowArtwork()
 
-    gsap.fromTo('.terminal', { '--terminal-opacity': 0.15, y: 36 }, {
+    // It fades in place. A link that moves between press and release loses the click.
+    gsap.fromTo('.terminal', { '--terminal-opacity': 0.15 }, {
       '--terminal-opacity': 1,
-      y: 0,
       duration: 0.8,
       ease: 'power3.out',
-      clearProps: 'transform',
       scrollTrigger: onEnter(document.querySelector('.terminal')!, 0.88),
     })
 

@@ -12,7 +12,7 @@ The character formations on [s1d labs](https://labs.s1d.me/) inspired the flowin
 - Prompts type themselves out with a stepped `clip-path`. Club divider lines draw from the left as the article scrolls in.
 - `flowArtwork()` turns text into other text. Letters of “four clubs” stream down to form the first ASCII drawing, and each drawing streams into the next. Characters switch from the source glyph to their own halfway. They pass behind the club text and dim further on narrow screens. The word entropy drops its decaying copies straight down. Each flow starts at the bottom of the viewport and ends just before the drawing reaches its resting place, set by `restLine()`, so no drawing is left half formed when the section fills the screen. It reverses on upward scroll. Whitespace preserves the original columns.
 - Club names, the Entropy heading, announcement and address lift 32px. Festival activities, directory entries and contact rows arrive 70ms apart. Interactive rows fade in place. Focus restores full opacity immediately.
-- The terminal lifts 36px and brightens from 15% to full opacity over 0.8 seconds. It stays usable throughout. New output prints line by line with a stepped `clip-path`.
+- The terminal brightens from 15% to full opacity over 0.8 seconds. It does not move, because a link that moves between press and release loses the click. New output prints line by line with a stepped `clip-path`.
 - Section and footer guides brighten from 55% opacity to full as the section top moves from the bottom to 60% of the viewport. The scrub reverses on upward scroll.
 
 ## Campus depth
