@@ -17,7 +17,7 @@ export default async function Resources() {
   const { resources, contact: { email } } = content
   return <BoardPage id="resources">
     <PartShapes />
-    <Machine resources={resources} art={groupArt} clubs={Object.fromEntries(clubList(content).map(({ id, name }) => [id, { name, path: clubPath(id) }]))} />
+    <Machine resources={resources} art={groupArt} clubs={Object.fromEntries(clubList(content).map(({ id, short }) => [id, { name: short, path: clubPath(id) }]))} />
     <section id="join" className="panel guided light">
       <Prompt>restock</Prompt>
       <div className="columns">

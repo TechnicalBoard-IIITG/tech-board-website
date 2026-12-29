@@ -1,4 +1,4 @@
-# The compiler runner. Read docs/COMPILER.md before you change a line here.
+# The compiler runner. docs/BACKEND.md explains every line here.
 name: tech-board-runner
 services:
   runner:
@@ -15,7 +15,7 @@ services:
       -http-addr=:5050, -parallelism=4, -no-fallback, -release,
       -output-limit=32m, -copy-out-limit=32m, -file-timeout=5m, -open-file-limit=256,
     ]
-    # Boxing programs in needs these. See "What the runner may do" in the guide.
+    # Boxing programs in needs these. It avoids --privileged, but SYS_ADMIN is still strong.
     cap_drop: [ALL]
     cap_add: [SYS_ADMIN, SETUID, SETGID, CHOWN, DAC_OVERRIDE, KILL, SETFCAP]
     security_opt: [seccomp=unconfined, apparmor=unconfined, systempaths=unconfined]

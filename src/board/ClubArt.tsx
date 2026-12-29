@@ -14,7 +14,7 @@ const paper = <svg {...fill} preserveAspectRatio="xMinYMin slice" viewBox="0 0 5
     <pattern id="holes" width="40" height="28" patternUnits="userSpaceOnUse"><path d="M0 0h40v28H0z" fill="#faf9f1" /><circle cx="20" cy="14" r="6" fill="#17131f" /></pattern>
   </defs>
   <path d="M0 0h2000v2000H0z" fill="url(#fold)" /><path d="M0 0h40v2000H0z" fill="url(#holes)" /><path d="M40 0v2000" stroke="#8b968c" strokeWidth="2" strokeDasharray="2 5" />
-  <g fill="#141b22" fontSize="22" fontWeight="600" xmlSpace="preserve">{clubArt.programming.split('\n').map((line, i) => <text key={i} x="68" y={50 + i * 42}>{line}</text>)}</g>
+  <g fill="#141b22" fontSize="22" fontWeight="600" style={{ whiteSpace: 'pre' }}>{clubArt.programming.split('\n').map((line, i) => <text key={i} x="68" y={50 + i * 42}>{line}</text>)}</g>
 </svg>
 
 // The finished robot from the Technocrats model kit, still in its frame.
@@ -45,7 +45,7 @@ const cords = <svg {...fill} preserveAspectRatio="xMidYMin slice" viewBox="0 0 5
     <path d="M36 4L68 44L36 84L4 44zM36 20L20 44L36 68L52 44z" fill="#bd2230" fillRule="evenodd" /><path d="M36 35L43 44L36 53L29 44zM0 0H11L0 14zM72 0V14L61 0zM0 88V74L11 88zM72 88H61L72 74z" fill="#bd2230" />
   </pattern></defs>
   <path d="M-1000 0h3000v3000h-3000z" fill="#fff" />
-  {[['#4285f4', 70, 150], ['#ea4335', 210, 250], ['#f9ab00', 350, 110], ['#34a853', 490, 210]].map(([color, x, length]) => <g key={x} transform={`translate(${x} 0)`} strokeLinejoin="round">
+  {[['#4285f4', 115, 150], ['#ea4335', 225, 250], ['#f9ab00', 335, 110], ['#34a853', 445, 210]].map(([color, x, length]) => <g key={x} transform={`translate(${x} 0)`} strokeLinejoin="round">
     <path d={`M0 -60V${length}`} stroke="#1f1f1f" strokeWidth="76" /><path d={`M0 -60V${length}`} stroke="#fff" strokeWidth="68" /><path d={`M0 -60V${length}`} stroke="url(#cord)" strokeWidth="68" />
     <g transform={`translate(0 ${length})`} stroke="#1f1f1f" strokeWidth="4"><path d="M-46 0H46V88Q46 102 32 102H-32Q-46 102 -46 88z" fill={String(color)} /><path d="M-46 24H46M-46 48H46M-46 72H46" /><path d="M-18 102H18V146L8 166Q0 176 -8 166L-18 146z" fill="#d9dce1" /></g>
   </g>)}

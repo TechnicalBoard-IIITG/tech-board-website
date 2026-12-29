@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/TechnicalBoard-IIITG/tech-board-website/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TechnicalBoard-IIITG/tech-board-website/actions/workflows/ci.yml)
 
-Explore the four technical clubs, Entropy festival and Students’ Gymkhana directory. Use the navigation links or try `help`, `events`, `cat mavericks` and `tree` in the terminal. Commands read local data in the browser.
+Explore the four technical clubs, Entropy festival and Students’ Gymkhana directory. Use the navigation links or try `help`, `events`, `cat mavericks` and `tree` in the terminal. Commands read local data in the browser. Every page links to the next along one wire.
 
 ![Homepage skyline, woven border and interactive club terminal](docs/home-preview.png)
 
@@ -32,6 +32,12 @@ Open `http://localhost:3001/admin`. Saves appear on the next page load, and earl
 ## Event registration
 
 In `/admin`, open Events and set an event's Registration to Open. You can also set the number of places and a closing time. The events page then shows a form asking for a name and an `@iiitg.ac.in` email. Signed-in editors see and remove registrations at `/admin/registrations`. The static preview has no registration. See the [API notes](docs/API.md) for the rules and limits.
+
+## Run code
+
+The editor on `/programming` takes nine languages. Run works only on the server build with the [compiler runner](docs/BACKEND.md#the-compiler) started.
+
+The [backend guide](docs/BACKEND.md) covers how everything connects, and how to build and test it.
 
 ## Verify changes
 

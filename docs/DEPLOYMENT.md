@@ -1,12 +1,13 @@
 # Deployment guide
 
-The site runs in one of two ways.
+The site runs in one of two ways. The [backend guide](BACKEND.md) explains the parts and how to try them on your own machine.
 
 | | Static preview | Editable site |
 | --- | --- | --- |
 | Pages | All | All |
 | `/admin` editing | No | Yes |
 | Event registration | No | Yes |
+| Run in the code editor | No | With a [runner](BACKEND.md#start-the-runner) |
 | Content | [Built-in defaults](../src/content/defaults.ts) | Database |
 | Build | `pnpm build` | `pnpm build:server` |
 | Host | GitHub Pages, already running | Vercel and Turso, or a college server |
@@ -25,6 +26,7 @@ GitHub Actions tests every merge to `main`, then publishes the [public preview](
 | `ADMIN_PASSWORD` | Always | 12 characters or more. Generate one with `openssl rand -base64 18`. |
 | `DATABASE_URL` | On Vercel | `libsql://…` for Turso. A server defaults to the file `data/site.db`. |
 | `DATABASE_AUTH_TOKEN` | With Turso | The database token. |
+| `COMPILER_URL`, `COMPILER_KEY` | For Run | The address and key of the [compiler runner](BACKEND.md#start-the-runner). Without both, Run stays off. |
 
 Everyone who edits shares the one password. Keep it in the board's password manager and never in Git, chat or a pull request.
 
@@ -158,6 +160,10 @@ To restore, stop the service, copy a backup over `/srv/techboard/data/site.db` a
 sudo -iu techboard sh -c 'cd site && git pull --ff-only && pnpm install --frozen-lockfile && pnpm build:server'
 sudo systemctl restart techboard
 ```
+
+## Compiler runner
+
+Optional for both options. Vercel cannot host it, because it needs Docker. Use a separate virtual machine that holds nothing else, follow the [backend guide](BACKEND.md#start-the-runner), and read [what a program can reach](BACKEND.md#what-a-program-can-reach) first.
 
 ## Launch checklist
 

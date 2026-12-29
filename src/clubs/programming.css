@@ -84,7 +84,7 @@ body { background: #aeb3a6 }
 .editor:focus-within { outline: 3px solid var(--tone); outline-offset: 2px }
 .compiler .editor textarea { flex: 1; min-width: 0; border: 0; outline: 0; tab-size: 4 }
 .compiler textarea { display: block; width: 100%; padding: 14px; resize: vertical; font: inherit; line-height: 28px; overscroll-behavior-x: contain }
-.numbers { flex: 0 0 auto; min-width: 5ch; height: 0; min-height: 100%; overflow: hidden; padding: 14px 10px; border-right: 2px solid var(--tone); background: var(--band); color: var(--tone); text-align: right; user-select: none }
+.numbers { flex: 0 0 auto; min-width: 5ch; contain: size; overflow: hidden; padding: 14px 10px; border-right: 2px solid var(--tone); background: var(--band); color: var(--tone); text-align: right; user-select: none }
 .numbers span { display: block }
 /* Room for the scrollbar the textarea may show. */
 .numbers::after { content: ""; display: block; height: 28px }

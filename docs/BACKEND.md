@@ -1,0 +1,243 @@
+# Backend guide
+
+How the server side works, how to run it on your own machine, and how to test it. [API.md](API.md) lists each route and status code. [DEPLOYMENT.md](DEPLOYMENT.md) covers putting it online.
+
+## What it does
+
+- Lets board members edit the site's text, events and links at `/admin`, with a history of every save.
+- Registers students for events and lets signed-in editors see and remove them.
+- Runs programs written in the editor on `/programming`, inside a separate locked-down container.
+
+It does not send email, verify that an email belongs to the student, have separate editor accounts, or store any code people run.
+
+## How it connects
+
+```mermaid
+flowchart LR
+  page[Page in the browser] -->|form, JSON| api[API routes, Next.js]
+  admin["/admin"] --> api
+  api --> store[src/content] --> db[(SQLite file or Turso)]
+  page -.->|text shown on load| store
+  api -->|key, private address| runner[runner, go-judge in Docker]
+  runner --> box[One sealed box per program]
+```
+
+One codebase makes two builds. Files ending in `.server.ts` or `.server.tsx` exist only in the server build.
+
+| | `pnpm build` | `pnpm build:server` |
+| --- | --- | --- |
+| Result | Plain files in `out/`, for GitHub Pages | A Node server in `.next-server/` |
+| Text | Built in, from `src/content/defaults.ts` | Latest save in the database |
+| `/admin`, registration, Run | No | Yes. Run also needs a runner. |
+
+## What happens when
+
+**Someone opens a page.** `getContent()` reads the newest save. If the database cannot be reached, the page shows the built-in text and the server logs “Could not read saved content”.
+
+**A student registers.**
+1. The form on `/events` posts `event`, `name` and `email` to `/api/registrations`.
+2. The route checks that the request came from this site, the fields are valid and the event is open.
+3. One database transaction adds the student only if a place is left.
+4. Registering twice gives the same answer as the first time and keeps one place.
+
+**An editor signs in.** The password is compared in constant time with `ADMIN_PASSWORD`. A match sets a signed cookie for 12 hours that scripts cannot read. Ten wrong tries pause that address for 15 minutes.
+
+**An editor saves.** The server checks every field, then adds a new version. If someone else saved first, the save is refused with 409 and nothing is lost.
+
+**An editor opens `/admin/registrations`.** The page lists students by event and can remove one or a whole list. A list stays reachable after its event is removed from the site.
+
+**Someone presses Run.** See [the compiler](#the-compiler).
+
+## Database
+
+The server creates both tables the first time it connects.
+
+| Table | Columns | Rule |
+| --- | --- | --- |
+| `revisions` | `version`, `saved_at`, `content` (all the text as JSON) | `version` is unique, so two people cannot save over each other |
+| `registrations` | `event`, `email`, `name`, `created_at` | One row for each event and email |
+
+An event takes registrations when it is set to Open, its closing time has not passed (Indian time) and its month is not over. Events with no limit stop at 5000.
+
+## Settings
+
+Put these in `.env.local` for local work. Never commit it.
+
+| Name | Needed | Meaning |
+| --- | --- | --- |
+| `ADMIN_PASSWORD` | For `/admin` | 12 characters or more. Changing it signs everyone out. |
+| `DATABASE_URL` | On Vercel | `libsql://…` or `file:path`. Defaults to `file:data/site.db`. |
+| `DATABASE_AUTH_TOKEN` | With Turso | The database token. |
+| `COMPILER_URL` | For Run | Where the runner listens, such as `http://127.0.0.1:5050`. |
+| `COMPILER_KEY` | For Run | The same key as in `runner/.env`. |
+| `SITE_MODE` | On Vercel | `server`. The scripts set it for you elsewhere. |
+| `INSECURE_COOKIES` | Tests only | `1` lets sign-in work over plain HTTP. Never set it on a real site. |
+| `NEXT_PUBLIC_BASE_PATH` | GitHub Pages | The folder the site is served from. |
+
+## Security and student data
+
+- Browsers send their origin with every write, and the routes refuse other sites.
+- The sign-in limit trusts the last address in `X-Forwarded-For`, so the server must sit behind a proxy that sets it.
+- The database and its backups hold student names and emails. Limit who can open them, delete a list when its event is over, and delete old backups too.
+- Everyone who edits shares one password, so the site cannot say who made a change.
+
+## Where things are
+
+| Path | What |
+| --- | --- |
+| `src/app/api/*/route.server.ts` | The routes: `session`, `content`, `registrations`, `run` |
+| `src/app/admin/` and `src/admin/` | The admin pages, form, and sign-in in `session.ts` |
+| `src/content/store.ts` | Database connection, saves and versions |
+| `src/content/registrations.ts` | Adding, listing and removing students |
+| `src/content/fields.ts` | Every editable field and its checks |
+| `src/compiler/languages.ts` | Languages, colors and starter programs |
+| `src/compiler/run.ts` | How each language compiles, limits, the queue |
+| `src/clubs/Compiler.tsx` | The editor |
+| `runner/` | The runner's Docker files |
+| `tests/admin.spec.ts`, `registration.spec.ts`, `compiler.spec.ts` | Tests |
+
+## Build and run it locally
+
+You need Git, [Node 24](https://nodejs.org/en/download) and pnpm. Docker is only for Run.
+
+1. **Install.**
+   ```sh
+   pnpm install --frozen-lockfile
+   ```
+   On Windows, run this once first, because the server scripts use Unix shell syntax:
+   ```powershell
+   pnpm config set script-shell "C:\Program Files\Git\bin\bash.exe"
+   ```
+2. **Add settings.** Copy `.env.example` to `.env.local` and set `ADMIN_PASSWORD`.
+3. **Start it.** `pnpm dev:server`, then open `http://localhost:3001/admin` and sign in.
+4. **Create an event.** In `/admin`, open Events, add one in this month or later, set Registration to Open and Places to 1, then save.
+5. **Register.** Open `http://localhost:3001/events` and register with any `@iiitg.ac.in` address.
+6. **Check the rules.**
+   - The same address again: still accepted, still one row at `/admin/registrations`.
+   - A second address: refused, because the event is full.
+   - Set Registration to Closed and save: the form is gone.
+
+Commands for the finished build:
+
+```sh
+pnpm build:server
+pnpm start --port 3000
+```
+
+Sign-in on a finished build needs HTTPS. For a quick local look, start it with `INSECURE_COOKIES=1`.
+
+## Run the automated tests
+
+```sh
+pnpm exec playwright install chromium
+pnpm build
+pnpm build:server
+pnpm test
+```
+
+Both builds must exist first. The tests use their own ports, password and an empty temporary database, so your data is safe. To run one file, use `pnpm test tests/registration.spec.ts`. The compiler tests use a labelled stand-in for the runner. [Test the real one](#test-the-real-runner) separately.
+
+## Back up and restore
+
+Local or college server, with `sqlite3` installed:
+
+```sh
+sqlite3 data/site.db ".backup backup.db"
+```
+
+To restore, stop the site, copy `backup.db` over `data/site.db`, delete `data/site.db-wal` and `data/site.db-shm` if they exist, then start it. For Turso, use the dump command in the [deployment guide](DEPLOYMENT.md#looking-after-it).
+
+## The compiler
+
+### Why this runner
+
+We run [go-judge](https://github.com/criyle/go-judge), an open-source (MIT) sandbox built for programming judges, on a machine the board controls. It costs nothing, needs no account and gets regular releases.
+
+| Option | Why not |
+| --- | --- |
+| Judge0 | Its last stable release is from April 2024 and asks for an older Linux setting (cgroup v1). Its compilers are old. |
+| Piston | Its public service stopped being open in February 2026. Hosting it needs a fully privileged container. |
+| Hosted services | They need an account, and student code would leave the college. |
+| WebAssembly in the browser | No single, small option covers all nine languages. |
+
+### Languages
+
+C, C++, Go, Rust, Python, Java, TypeScript, C# and x86-64 Assembly. To add one, install it in `runner/Dockerfile`, add how it compiles to `run.ts` and its name, colors and starter to `languages.ts`.
+
+### What happens to a program
+
+1. The editor posts the language, code and input to `/api/run`.
+2. The route checks the size and language. At most 4 programs run at once and 20 wait. After that people are asked to try again.
+3. The runner compiles the code in one box and runs it in a second. Each box is thrown away.
+4. The answer comes back as plain text. The code is never stored or logged.
+
+### Limits
+
+| | Compiling | Running |
+| --- | --- | --- |
+| Processor time | 10 s | 3 s |
+| Total time | 15 s | 6 s |
+| Memory | 512 MB | 256 MB |
+| Processes and threads | 64 | 64 |
+| Text printed | 64 KB each for output and errors | the same |
+
+Code can be 50,000 characters and input 10,000. One network address gets 120 runs a minute, high enough for a full lab. The whole container has 4 processors and 2.5 GB.
+
+### What a program can reach
+
+Each box has its own empty network, its own process list, read-only system files and two small folders that vanish afterwards. It runs as an ordinary user with a filter on system calls. It cannot see the site, the database or the runner's key.
+
+**The trade-off:** building these boxes needs strong rights. The container is not run with `--privileged`, but it has `SYS_ADMIN` and Docker's own filters are off, so a bug in go-judge or Linux could let a program take over the machine. **Put the runner on a separate virtual machine that holds nothing else.** Do not run it beside the site's database. Keep that machine updated.
+
+### Start the runner
+
+It needs a 64-bit Intel or AMD machine with Docker, cgroup v2 (normal on Ubuntu 22.04 and later), about 3 GB of free memory and 10 GB of disk. The first build downloads roughly 1 GB.
+
+```sh
+cd runner
+cp .env.example .env        # then set COMPILER_KEY, e.g. from: openssl rand -hex 32
+docker compose up -d --build
+docker compose ps           # wait for "healthy"
+```
+
+Put the same key and `COMPILER_URL=http://127.0.0.1:5050` in the site's settings and restart the site. Run turns on.
+
+| Task | Command, in `runner/` |
+| --- | --- |
+| Is it well? | `docker compose ps` |
+| Logs | `docker compose logs --tail 50` |
+| Stop | `docker compose down` |
+| Update | Change the versions in `Dockerfile`, then `docker compose up -d --build` |
+| Remove everything | `docker compose down --rmi local` |
+
+The port opens on the same machine only. If the site is elsewhere, including on Vercel, put the runner behind HTTPS and set `COMPILER_URL` to that address. The key is then the only guard, so also limit which addresses may connect where you can.
+
+### Test the real runner
+
+With the runner started and the key in your shell:
+
+```sh
+COMPILER_URL=http://127.0.0.1:5050 COMPILER_KEY=your-key node runner/check.ts
+```
+
+It runs every language and a set of hostile programs, and stops if the limits are not active. Run it after every update, and never against a machine you care about.
+
+## Known limits
+
+- Emails are not verified.
+- The sign-in pause, run limit and run queue are counted inside one server process. Several processes each keep their own count.
+- Pressing Run does not stop when someone leaves the page. The program ends by itself within its limits.
+- The runner is proven on Docker Desktop for Windows only. See the [plan](PLAN.md) for what is still unchecked.
+
+## Common problems
+
+| What you see | Fix |
+| --- | --- |
+| `'SITE_MODE' is not recognized` | Set pnpm's script shell, step 1. |
+| Port 3001 or 4174 is in use | Stop the other copy of the site. |
+| “Set ADMIN_PASSWORD…” | It is missing or under 12 characters. Restart after changing it. |
+| Sign-in works, then asks again | You are on plain HTTP with a finished build. |
+| Tests cannot find a build | Run both builds first. |
+| “The compiler is switched off” | `COMPILER_URL` or `COMPILER_KEY` is missing. |
+| “The compiler is offline” | The runner is stopped, or the keys differ. |
+| The runner keeps restarting | `docker compose logs`. “cgroup” means Docker is using cgroup v1. |
