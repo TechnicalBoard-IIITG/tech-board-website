@@ -403,7 +403,7 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
   }
 }
 @media (max-width: 56rem) {
-  .welcome { left: 6%; width: 56% }
+  .welcome { top: calc(var(--art-height) * .445 - var(--top-crop)); left: 6%; width: 56% }
   .welcome h1 { font-size: 5.6vw }
 }
 @media (max-width: 42rem) {
@@ -414,7 +414,7 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
   .stage { right: max(100% - var(--width), var(--width) * -.233) }
   /* Close behind the pole, where the cropped view can still show it. */
   [data-layer="sun"] { left: 70.4% }
-  .welcome { top: calc(var(--art-height) * .46 - var(--top-crop)); width: 60% }
+  .welcome { top: calc(var(--art-height) * .467 - var(--top-crop)); width: 60% }
   .welcome p:first-child { font-size: 4.9vw; line-height: 1.2 }
   .connection span { font-size: clamp(.625rem, 2.9vw, .75rem) }
   .welcome h1 { font-size: min(9.2vw, 3.45rem) }
