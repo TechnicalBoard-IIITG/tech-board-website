@@ -29,8 +29,12 @@ export default async function Projects() {
             <p>It’s yours. Finish something, then send a photo, a link and two honest sentences. Projects that only nearly work are welcome too.</p>
             <a className="button" href={mailto(email, 'A project for the Technical Board page')}>send in a project</a>
           </div>
-          <svg className="door" viewBox="0 0 420 300" role="img" aria-label="A dark doorway with a thin line of light under the door">
-            <path d="M130 0h160v272H130z" fill="#0b0910" stroke="#453c55" strokeWidth="6" /><circle cx="268" cy="146" r="5" fill="#8f7f9f" /><path d="M0 275H420" stroke="#453c55" strokeWidth="3" />
+          <svg className="door" viewBox="0 0 420 300" role="img" aria-label="A door standing open on a lit room">
+            <path d="M130 0h160v272H130z" fill="#f0899a" />
+            {/* Open here, so it stays open without motion. clubMotion.ts starts it closed. */}
+            <polygon className="leaf" points="133,3 178,30 178,244 133,270" fill="#0b0910" stroke="#453c55" strokeWidth="2" />
+            <ellipse className="knob" cx="170" cy="142" rx="2.5" ry="5" fill="#8f7f9f" />
+            <path d="M130 275V0H290V275" fill="none" stroke="#453c55" strokeWidth="6" /><path d="M0 275H420" stroke="#453c55" strokeWidth="3" />
             <g className="glow"><path d="M136 270h148v5H136z" fill="#f0899a" /><path d="M136 276h148l54 24H82z" fill="#f0899a" opacity=".22" /></g>
             <path className="feet" d="M186 269h16v7h-16zM214 269h16v7h-16z" fill="#0b0910" />
           </svg>

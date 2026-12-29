@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, type ReactNode } from 'react'
-import { Arrival } from '../clubs/Arrival'
+import { Arrival, WireNode } from '../clubs/Arrival'
 import type { Project } from '../content'
 import { Weave } from './weave'
 
@@ -41,10 +41,11 @@ export function Building({ floors, children }: { floors: Floor[], children: Reac
         <div className="roof">
           <svg viewBox="0 0 1280 210" aria-hidden="true">
             <g><path d="M984 -40Q1200 20 1400 -120M984 -16Q1200 50 1400 -84M984 6Q1200 80 1400 -44" /><path d="M932 -38Q820 110 724 122M942 -16Q830 124 724 124" /></g>
-            <path className="post" d="M0 194h1280v16H0zM560 128h170v70H560zM548 120h194v12H548zM612 150h30v48h-30zM976 -62h10v262h-10zM930 -40h102v7H930zM940 -18h82v6h-82zM948 4h66v6h-66zM1076 68h124v82h-124zM1066 60h144v12h-144zM1090 150h8v50h-8zM1178 150h8v50h-8zM1134 150h8v50h-8zM1080 168h116v5h-116z" />
             <path className="pulse" d="M1400 -120Q1200 20 984 -40" pathLength="100" />
+            <path className="post" d="M0 194h1280v16H0zM560 128h170v70H560zM548 120h194v12H548zM612 150h30v48h-30zM976 -62h10v262h-10zM930 -40h102v7H930zM940 -18h82v6h-82zM948 4h66v6h-66zM1076 68h124v82h-124zM1066 60h144v12h-144zM1090 150h8v50h-8zM1178 150h8v50h-8zM1134 150h8v50h-8zM1080 168h116v5h-116z" />
           </svg>
           <Arrival />
+          <WireNode x="64.06%" y="37.62%" />
         </div>
       </section>
       <div className="building">

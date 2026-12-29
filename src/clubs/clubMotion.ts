@@ -123,9 +123,9 @@ function shared() {
   const wire = document.querySelector('.wire')!
   gsap.fromTo('.weave', { xPercent: 0 }, { xPercent: -19.463, ease: 'none', scrollTrigger: { trigger: wire, start: 'top bottom', end: 'max', scrub: 0.4 } })
   gsap.from('.next strong', { x: -70, duration: 0.8, ease: 'power3.out', scrollTrigger: enter(wire, 80) })
-  // The live stretch of cable draws towards the next club, then carries signals.
+  // The live stretch of cable draws towards the next stop, then carries signals.
   const nav = wire.querySelector('nav')!
-  gsap.fromTo('.wire .route', { clipPath: 'inset(-20px 100% -20px 0)' }, {
+  if (nav.querySelector('.route')) gsap.fromTo('.wire .route', { clipPath: 'inset(-20px 100% -20px 0)' }, {
     clipPath: 'inset(-20px 0% -20px 0)', duration: 0.9, ease: 'power2.inOut', scrollTrigger: enter(nav, 95),
   })
   const carry = (live: boolean) => () => { wire.classList.toggle('live', live) }
@@ -149,7 +149,16 @@ function board() {
   }
 }
 
-const motions = { entropy: board, events: board, projects: board, team: board, resources: board, programming, technocrats, mavericks, gdg }
+// The basement door swings in about its left jamb once the section arrives.
+function projects() {
+  board()
+  const swing = gsap.timeline({ scrollTrigger: enter(document.querySelector('.door')!, 70), defaults: { duration: 1.4, ease: 'power2.inOut' } })
+  swing.from('.leaf', { attr: { points: '133,3 287,3 287,270 133,270' } }, 0)
+    .from('.knob', { attr: { cx: 268, cy: 146, rx: 5, ry: 5 } }, 0)
+    .from('.feet', { opacity: 1, duration: 0.3 }, 0)
+}
+
+const motions = { entropy: board, events: board, projects, team: board, resources: board, programming, technocrats, mavericks, gdg }
 
 export function ClubMotion({ id }: { id: PageId }) {
   useLayoutEffect(() => {

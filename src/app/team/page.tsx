@@ -3,7 +3,7 @@ import type { Metadata, Viewport } from 'next'
 import { BoardPage, Prompt } from '../../board/BoardPage'
 import { Eye } from '../../board/Eye'
 import { Letter } from '../../board/Letter'
-import { Arrival } from '../../clubs/Arrival'
+import { Arrival, WireNode } from '../../clubs/Arrival'
 import { clubList, orPending, type Person } from '../../content'
 import { getContent } from '../../content/store'
 
@@ -33,6 +33,8 @@ export default async function Team() {
           <path className="pulse" d="M-20 60Q500 176 1045 170" pathLength="100" />
         </svg>
         <Arrival />
+        <WireNode x="52.78%" y="27.04%" />
+        <WireNode x="90.28%" y="21.31%" />
       </div>
       <div className="stage">
         <div className="pitch">

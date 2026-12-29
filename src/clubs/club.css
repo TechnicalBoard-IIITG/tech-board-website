@@ -37,14 +37,14 @@ button { cursor: pointer }
   outline-offset: 3px;
   transform: rotate(45deg);
 }
-.arrival {
+.arrival, .on-wire {
   position: absolute;
   left: var(--x);
   top: var(--y);
   margin: -6px 0 0 -6px;
-  view-transition-name: signal;
   pointer-events: none;
 }
+.arrival { view-transition-name: signal }
 /* A dash that runs along any wire drawn with pathLength="100". */
 .pulse {
   fill: none;
@@ -73,28 +73,29 @@ button { cursor: pointer }
 .next { display: block; width: fit-content; padding: 3.5rem 5% 3rem; text-decoration: none }
 .next span { display: block; color: #b9b1c6 }
 .next .node { display: inline-block; margin: 0 1rem 0 4px; background: #d9274e; outline-color: #d9274e }
-.next strong { display: block; font: 400 clamp(2.25rem, 8vw, 6.5rem)/1.05 "Workbench", monospace }
+.next strong { display: block; font: 400 clamp(2.25rem, 8vw, 6.5rem)/1.25 "Workbench", monospace; letter-spacing: .1em }
 .next:hover strong { color: #f0899a }
 .wire nav { position: relative }
-/* The same poles as the Gymkhana directory. Each one leads down to its club. */
+/* The same poles as the Gymkhana directory. Each one leads down to its page. */
 .wire svg { display: block; width: 100%; height: 174px; fill: none; stroke: #766989; stroke-width: 1.5 }
 .wire .route { stroke: #d9274e; stroke-width: 3 }
 .wire .pulse { stroke: #f0899a }
-.wire ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) }
+.wire ul { display: grid; grid-template-columns: repeat(var(--stops), minmax(0, 1fr)) }
 .wire li a {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
-  padding-top: 8px;
   text-align: center;
   text-decoration: none;
 }
 .wire li a > span:last-child { max-width: 100%; padding: .25rem .375rem; overflow-wrap: anywhere }
 .wire li a:hover > span:last-child { text-decoration: underline; text-underline-offset: .3em }
+.board ~ .wire li { text-transform: capitalize }
 .wire li [aria-current] { color: #f0899a }
 .wire .node { background: #d9274e; outline-color: #d9274e }
-.wire li a:not([aria-current]) .node { background: #17131f; outline: 2px solid #f0899a; outline-offset: 0 }
+/* The top tip meets the foot of the pole. --tip is how far the turned outline rises above the 12px box. */
+.wire li .node { --tip: 8.14px; margin: var(--tip) 0 calc(22px - var(--tip)) }
+.wire li a:not([aria-current]) .node { --tip: 5.31px; background: #17131f; outline: 2px solid #f0899a; outline-offset: 0 }
 .wire li a:not([aria-current]):hover .node { background: #f0899a }
 .ways { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 2rem; margin: 2.5rem 5% 2rem }
 .ways a { display: flex; align-items: center; gap: 1rem; min-height: 44px }
@@ -104,11 +105,13 @@ button { cursor: pointer }
   .wire li { font-size: clamp(.6875rem, 3.2vw, .875rem) }
   /* Linux rounds letters up to 7px, so an 11 letter name needs 77 of the 80px at 320px. */
   .wire li a > span:last-child { max-width: calc(100% - 2px); padding-inline: 0 }
+  /* Five columns leave 64px there, and "Resources" needs 63. */
+  .board ~ .wire li a > span:last-child { max-width: 100% }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .pulse { animation: pulse 2.4s cubic-bezier(.4, 0, .6, 1) .6s infinite }
-  .wire .pulse { animation-delay: calc(var(--leg) * .8s); animation-play-state: paused }
+  .wire .pulse { animation-delay: 0s; animation-play-state: paused }
   .wire.live .pulse { animation-play-state: running }
   .arrival { animation: land .5s .7s }
   @keyframes pulse { 0% { stroke-dashoffset: 10 } 45%, to { stroke-dashoffset: -101 } }
