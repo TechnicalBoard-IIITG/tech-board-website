@@ -38,7 +38,7 @@ One codebase makes two builds. Files ending in `.server.ts` or `.server.tsx` exi
 1. The form on `/events` posts `event`, `name` and `email` to `/api/registrations`.
 2. The route checks that the request came from this site, the fields are valid and the event is open.
 3. One database transaction adds the student only if a place is left.
-4. Registering twice gives the same answer as the first time and keeps one place.
+4. Registering twice keeps one place. Once the event is full, everyone is told so, with a note that an earlier place is safe.
 
 **An editor signs in.** The password is compared in constant time with `ADMIN_PASSWORD`. A match sets a signed cookie for 12 hours that scripts cannot read. Ten wrong tries pause that address for 15 minutes.
 
@@ -110,11 +110,11 @@ You need Git, [Node 24](https://nodejs.org/en/download) and pnpm. Docker is only
    ```
 2. **Add settings.** Copy `.env.example` to `.env.local` and set `ADMIN_PASSWORD`.
 3. **Start it.** `pnpm dev:server`, then open `http://localhost:3001/admin` and sign in.
-4. **Create an event.** In `/admin`, open Events, add one in this month or later, set Registration to Open and Places to 1, then save.
+4. **Create an event.** In `/admin`, open Events, add one in this month or later, set Registration to Open and Places to 2, then save.
 5. **Register.** Open `http://localhost:3001/events` and register with any `@iiitg.ac.in` address.
 6. **Check the rules.**
    - The same address again: still accepted, still one row at `/admin/registrations`.
-   - A second address: refused, because the event is full.
+   - A second address: accepted. A third: refused, because the event is full.
    - Set Registration to Closed and save: the form is gone.
 
 Commands for the finished build:
@@ -191,7 +191,7 @@ Each box has its own empty network, its own process list, read-only system files
 
 ### Start the runner
 
-It needs a 64-bit Intel or AMD machine with Docker, cgroup v2 (normal on Ubuntu 22.04 and later), about 3 GB of free memory and 10 GB of disk. The first build downloads roughly 1 GB.
+It needs a 64-bit Intel or AMD machine with Docker, cgroup v2 (normal on Ubuntu 22.04 and later), about 3 GB of free memory and 10 GB of disk. The finished image takes about 3 GB. The first build also downloads the compilers' own images, so allow time for it.
 
 ```sh
 cd runner
@@ -227,14 +227,14 @@ It runs every language and a set of hostile programs, and stops if the limits ar
 - Emails are not verified.
 - The sign-in pause, run limit and run queue are counted inside one server process. Several processes each keep their own count.
 - Pressing Run does not stop when someone leaves the page. The program ends by itself within its limits.
-- The runner is proven on Docker Desktop for Windows only. See the [plan](PLAN.md) for what is still unchecked.
+- The runner is proven on Docker Desktop for Windows only, and never behind HTTPS on another machine. The Linux and macOS steps here have not been run. See the [plan](PLAN.md) for what is still unchecked.
 
 ## Common problems
 
 | What you see | Fix |
 | --- | --- |
 | `'SITE_MODE' is not recognized` | Set pnpm's script shell, step 1. |
-| Port 3001 or 4174 is in use | Stop the other copy of the site. |
+| Port 3001, 4173, 4174 or 4175 is in use | Stop the other copy of the site or tests. |
 | “Set ADMIN_PASSWORD…” | It is missing or under 12 characters. Restart after changing it. |
 | Sign-in works, then asks again | You are on plain HTTP with a finished build. |
 | Tests cannot find a build | Run both builds first. |

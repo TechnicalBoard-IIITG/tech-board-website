@@ -21,8 +21,8 @@ Send a form body (`application/x-www-form-urlencoded`) with `event`, `name` and 
 
 | Status | Meaning |
 | --- | --- |
-| 200 | The student has a place. Registering again also returns 200 and keeps the one place. |
-| 409 | The event is full, closed, over or unknown. |
+| 200 | The student has a place. Registering again also returns 200 and keeps the one place, until the event is full. |
+| 409 | The event is full, closed, over or unknown. Once it is full, students who already have a place get this too, with a note that their place is safe. |
 | 422 | A field is missing or the email does not end in `@iiitg.ac.in`. `errors` names the field. |
 | 503 | The database could not be reached. Trying again is safe. |
 

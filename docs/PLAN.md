@@ -117,6 +117,9 @@
 - [x] Choose and build a self-hosted [compiler runner](BACKEND.md#the-compiler).
 - [x] Stack the resources by club, link each club to its group and back, and deliver each group's items down the wire.
 - [x] Write the [backend guide](BACKEND.md).
+- [x] Verify both builds and all 141 browser tests, which use a labelled stand-in for the runner.
+- [x] Check the real runner on Docker Desktop with `runner/check.ts`. All nine languages ran, reported compile errors and reported crashes. It held against endless loops, memory and process bombs, floods of output, network access, reading secrets and 40 runs at once. Then ran all nine from the page in a browser.
+- [x] Follow the backend guide on Windows from a clean copy, up to registering, a full event, a closed event and a backup.
 - [ ] Update Home.fig for the homepage, footer, Programming, GDG and Resources. Put off at the maintainer's request.
 - [ ] Choose a separate virtual machine for the runner, and check it on Linux.
 - [ ] Complete independent review.
