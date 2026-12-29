@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { Arrival, WireNode } from './Arrival'
 import type { Content } from '../content'
-import { pointIn } from './drag'
+import { holdStill, pointIn } from './drag'
 import { prefersStill } from './still'
 
 // 21 columns by 7 rows. One socket is left for the visitor.
@@ -150,7 +150,7 @@ export function Switchboard({ members, lines: events }: Content['exchange']) {
           <path className={live ? 'talking' : ''} d={cord} stroke={line.color} strokeWidth="13" strokeDasharray="10 8" strokeLinecap="butt" />
         </g>
         <circle cx={me.x} cy={me.y} r="13" fill={line.color} stroke="#1f1f1f" strokeWidth="4" />
-        <g className="plug-end" stroke="#1f1f1f" strokeWidth="4" transform={`translate(${end.x} ${end.y})`}
+        <g ref={holdStill} className="plug-end" stroke="#1f1f1f" strokeWidth="4" transform={`translate(${end.x} ${end.y})`}
           onPointerDown={event => {
             if (!event.isPrimary || event.button) return
             held.current = true

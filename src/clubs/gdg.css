@@ -21,13 +21,13 @@ body { background: #fff }
 .gdg .arrival { --x: 89.58%; --y: 13.4% }
 /* The four switches on the desk. Their targets are taller than the drawing. */
 .switches button { position: absolute; top: 84.5%; width: 9.03%; height: 8%; padding: 0; border: 0; background: none }
-.switches button::before { content: ""; position: absolute; inset: -14px -4px }
+.switches button::before { content: ""; position: absolute; inset: -15px -3px }
 .switches circle { translate: 33px; transition: translate .2s, r .15s }
 .switches [aria-checked="true"] circle { translate: 97px }
 .switches button:hover rect { fill: #e8eaed }
 .switches button:active circle { r: 22px }
 .members { transition: fill .3s }
-.plug-end { cursor: grab; touch-action: none }
+.plug-end { cursor: grab }
 .plug-end:active { cursor: grabbing }
 .socket-line { cursor: pointer }
 .socket-line:hover .rim { stroke-width: 9 }

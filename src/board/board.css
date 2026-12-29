@@ -106,7 +106,7 @@ body { background: #17131f }
 #hours > div + div { background: var(--wine); color: #fff }
 #hours h2 { font-size: clamp(48px, 7vw, 110px) }
 #hours p { max-width: 42ch; margin-top: 18px; font-size: 20px }
-.board .dates { margin: 0 0 clamp(24px, 6svh, 64px); color: var(--rose); font-size: clamp(44px, 9vw, 132px); line-height: 1 }
+.board .dates { margin: 0 0 clamp(24px, 6svh, 64px); color: var(--rose); font-size: clamp(44px, 9vw, 132px); line-height: 1.25 }
 .sponsors { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 8px }
 .sponsors a { min-height: 44px; display: flex; align-items: center }
 

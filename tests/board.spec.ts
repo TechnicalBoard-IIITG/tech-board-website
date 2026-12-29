@@ -5,7 +5,7 @@ const pages = [
   ['team', 'who’s on the wire'], ['resources', 'take what you need'],
 ] as const
 
-test('the homepage opens every board page and the wire joins them to the clubs', async ({ page }) => {
+test('the homepage opens every board page and the wire joins them in order', async ({ page }) => {
   for (const [id, title] of pages) {
     await page.goto('/')
     await page.locator('.intro').getByRole('link', { name: id }).click()
@@ -13,10 +13,36 @@ test('the homepage opens every board page and the wire joins them to the clubs',
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
   }
   await page.goto('/entropy')
-  for (const next of ['events', 'projects', 'team', 'resources', 'programming']) {
-    await page.getByRole('link', { name: /next on the wire/ }).click()
-    await expect(page).toHaveURL('/' + next)
+  for (const [i, [id]] of pages.entries()) {
+    await expect(page).toHaveURL('/' + id)
+    const wire = page.getByRole('navigation', { name: 'Board pages' })
+    expect(await wire.getByRole('link').evaluateAll(all => all.map(el => el.getAttribute('href')))).toEqual(pages.map(([id]) => '/' + id))
+    await expect(wire.locator('[aria-current="page"]')).toHaveAttribute('href', '/' + id)
+    // The lit wire runs from this pole to the next one.
+    await expect(wire.locator('.route')).toHaveCount(i < 4 ? 1 : 0)
+    if (i < 4) await page.getByRole('link', { name: /next on the wire/ }).click()
   }
+  await page.getByRole('link', { name: 'Back to Home', exact: true }).click()
+  await expect(page).toHaveURL('/')
+})
+
+test('the basement door opens on scroll and stands open without motion', async ({ page }) => {
+  const leaf = page.locator('.leaf')
+  const knob = page.locator('.knob')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/projects')
+  const open = await leaf.getAttribute('points')
+  const openKnob = await knob.getAttribute('cx')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/projects')
+  await expect(leaf).toHaveAttribute('points', '133,3 287,3 287,270 133,270')
+  await expect(knob).toHaveAttribute('cx', '268')
+  await page.locator('.door').evaluate(el => el.scrollIntoView({ block: 'center' }))
+  await expect(page.getByRole('link', { name: 'send in a project' })).toBeInViewport()
+  const points = async () => (await leaf.getAttribute('points'))!.split(/[ ,]+/).map(Number)
+  await expect.poll(points).toEqual(open!.split(/[ ,]+/).map(Number))
+  expect((await points()).slice(0, 2)).toEqual([133, 3])
+  await expect(knob).toHaveAttribute('cx', openKnob!)
 })
 
 test('the terminal opens board pages', async ({ page }) => {

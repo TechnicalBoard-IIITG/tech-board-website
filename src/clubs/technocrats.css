@@ -25,7 +25,7 @@ body { background: #f1f0ea }
 #kit { padding: clamp(28px, 4vw, 56px) clamp(12px, 4vw, 56px) }
 #kit .pair { gap: 28px 48px; align-items: center }
 .kit { flex: 999 1 min(620px, 100%); width: 100%; height: auto; max-height: calc(100svh - 112px); overflow: visible }
-.part { cursor: grab; touch-action: none }
+.part { cursor: grab }
 .part.dragged { cursor: grabbing }
 .part:hover { color: #ffb38f !important }
 .controls { flex: 1 1 300px }

@@ -128,6 +128,45 @@ for (const width of [390, 1440]) {
   })
 }
 
+test('entry links are capitalized and lead to their pages', async ({ page }) => {
+  const links = page.locator('main article .enter, #entropy .enter')
+  await expect(links).toHaveText(['Enter Programming', 'Enter Mavericks', 'Enter Technocrats', 'Enter GDG on Campus', 'Enter Entropy'])
+  expect(await links.evaluateAll(all => all.map(el => el.getAttribute('href')))).toEqual(['/programming', '/mavericks', '/technocrats', '/gdg', '/entropy'])
+})
+
+for (const width of [390, 1440, 1920]) {
+  test(`cable signals end behind the pole at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.reload()
+    // Light every cable for its whole length, then look at the pixels over the pole.
+    await page.addStyleTag({ content: '.connection + svg { opacity: 1 !important }' })
+    const ends = await page.locator('.connection + svg').evaluateAll(all => all.map(svg => {
+      const path = [...svg.querySelectorAll('path')].find(el => getComputedStyle(el).display !== 'none')!
+      const end = path.getPointAtLength(path.getTotalLength()).matrixTransform(path.getScreenCTM()!)
+      const pole = document.querySelector('[data-layer="pole"]')!
+      return { x: end.x, y: end.y, above: Boolean(svg.compareDocumentPosition(pole) & Node.DOCUMENT_POSITION_FOLLOWING) }
+    }))
+    expect(ends).toHaveLength(4)
+    const shaft = 4
+    for (const { x, y, above } of ends) {
+      expect(above).toBe(true)
+      const clip = { x: Math.round(x) - shaft / 2, y: Math.round(y) - 2, width: shaft, height: 4 }
+      const shot = (await page.screenshot({ clip })).toString('base64')
+      const reddest = await page.evaluate(async source => {
+        const image = new Image()
+        image.src = 'data:image/png;base64,' + source
+        await image.decode()
+        const context = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height }).getContext('2d')!
+        context.drawImage(image, 0, 0)
+        const { data } = context.getImageData(0, 0, image.width, image.height)
+        return Math.max(...Array.from({ length: data.length / 4 }, (_, i) => data[i * 4] - data[i * 4 + 2]))
+      }, shot)
+      expect(reddest).toBeLessThan(20)
+    }
+  })
+}
+
 test('desktop dots name their club on hover and keyboard focus', async ({ page }) => {
   const dots = page.locator('.connection')
   for (const [i, name] of ['Programming', 'Mavericks', 'Technocrats', 'GDG on Campus'].entries()) {

@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef, useState, type CSSProperties, type PointerEvent } from 'react'
-import { pointIn } from './drag'
+import { holdStill, pointIn } from './drag'
 
 // from: place on the frame. to: place on the robot. ghost: dashed target.
 const parts = [
@@ -92,7 +92,7 @@ export function ModelKit() {
         const on = fitted.includes(part.id)
         const [home, away] = on ? [part.to, part.from] : [part.from, part.to]
         const dragged = drag?.id === part.id
-        return <g key={part.id} className={`part ${part.shape}${dragged ? ' dragged' : ''}`} data-part={part.id}
+        return <g key={part.id} ref={holdStill} className={`part ${part.shape}${dragged ? ' dragged' : ''}`} data-part={part.id}
           onClick={() => { if (!held.current.moved) toggle(part.id) }}
           onPointerDown={grab} onPointerMove={event => pull(event, part.id, home)}
           onPointerUp={event => drop(event, part.id, home, away)} onPointerCancel={() => setDrag(undefined)}
