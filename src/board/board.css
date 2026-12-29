@@ -83,7 +83,6 @@ body { background: #17131f }
 
 /* Entropy */
 .entropy .wires { position: relative; margin: -1vw 0 }
-.entropy .arrival { --x: 23.03%; --y: 59.6% }
 .entropy h1 { position: relative; height: clamp(190px, 26vw, 500px); margin: 0 }
 .entropy h1 svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--ink); overflow: visible }
 .controls { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 72px; padding: 16px var(--edge) clamp(16px, 3svh, 40px) }
@@ -113,7 +112,6 @@ body { background: #17131f }
 /* Events */
 .events .hero { background: linear-gradient(var(--paper) 55%, #cfc8d6) }
 .events .wires.low { bottom: 90px }
-.events .arrival { --x: 24.83%; --y: 28.3% }
 .events .stage { padding-bottom: 0; align-items: flex-end }
 .events .pitch { align-self: flex-start; padding-top: clamp(0px, 9svh, 110px) }
 .television { flex: 2 1 min(560px, 100%); position: relative }
@@ -176,7 +174,6 @@ body { background: #17131f }
 .projects .pitch { flex: none; position: relative; z-index: 1; padding: clamp(16px, 4vw, 70px) var(--edge) 0 }
 .projects .pitch p { max-width: 40ch }
 .roof { position: absolute; bottom: 0; left: clamp(0px, 5vw, 80px); right: clamp(0px, 5vw, 80px); pointer-events: none }
-.projects .arrival { --x: 86.9%; --y: -10.5% }
 .building { margin: 0 clamp(0px, 5vw, 80px); padding: 0 clamp(20px, 4vw, 60px); background: var(--ink) }
 .floor { padding: clamp(40px, 5vw, 72px) 0; border-top: 2px solid #453c55 }
 .floor .columns { gap: 24px clamp(28px, 4vw, 60px) }
@@ -205,7 +202,6 @@ body { background: #17131f }
 .feet { opacity: 0 }
 
 /* Team */
-.team .arrival { --x: 27.28%; --y: 19.04% }
 .monitor { flex: 1.35 1 min(420px, 100%); max-width: max(420px, (100svh - 300px) * 1.55); margin-inline: auto }
 .case { padding: clamp(14px, 2vw, 30px); border-radius: 28px; background: var(--ink); color: #b9b1c6 }
 .glass { overflow: hidden; border-radius: 34px / 28px; background: var(--screen); box-shadow: 0 0 80px rgba(190, 208, 232, .6) }
@@ -240,7 +236,6 @@ body { background: #17131f }
 
 /* Resources */
 .resources .hero { background: linear-gradient(var(--paper), var(--mist) 62%) }
-.resources .arrival { --x: 14.5%; --y: 11.04% }
 .packs { display: grid; gap: 4px; margin-bottom: 22px; line-height: 1.35 }
 .packs li { display: flex; align-items: center; gap: 14px }
 .packs svg { flex: none; width: 28px; height: 38px }

@@ -5,13 +5,10 @@ import '@fontsource/workbench/latin-400.css'
 import logo from '../../public/techboard.svg'
 import { clubList, clubPath, homePath, boardPages, boardPath, type BoardPageId, type ClubId } from '../content'
 import { getContent } from '../content/store'
-import { Arrival, WireNode } from './Arrival'
 import { ClubMotion } from './clubMotion'
 import { armHeight, Poles, wireDip } from './Poles'
-import { SignalHandoff } from './SignalHandoff'
 import './club.css'
 
-export { Arrival, WireNode }
 export type PageId = ClubId | BoardPageId
 
 export function ClubNav({ sections }: { sections: [string, string][] }) {
@@ -71,6 +68,5 @@ export function ClubPage({ id, children }: { id: PageId, children: ReactNode }) 
     <div className={`club ${boardPages.includes(id as BoardPageId) ? 'board ' : ''}${id}`}>{children}</div>
     <Wire id={id} />
     <ClubMotion id={id} />
-    <SignalHandoff />
   </>
 }

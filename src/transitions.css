@@ -1,5 +1,5 @@
 /* Pages are separate documents joined by one wire. Following it pushes the old
-   page away while the crimson diamond crosses between the two. */
+   page away and brings in the next. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto }
 

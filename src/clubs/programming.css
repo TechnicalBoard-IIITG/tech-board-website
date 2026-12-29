@@ -15,7 +15,6 @@ body { background: #aeb3a6 }
 .programming .overhead { position: absolute; top: 0; left: 50%; width: 1440px; height: 124px; margin-left: -720px; overflow: visible }
 .programming .overhead g { fill: none; stroke: var(--ink); stroke-width: 2 }
 .programming .post { fill: var(--ink) }
-.programming .arrival { --x: calc(50% - 142px); --y: 84px }
 .case {
   position: relative;
   display: flex;
@@ -29,7 +28,6 @@ body { background: #aeb3a6 }
   padding: 20px clamp(18px, 4vw, 48px) 46px;
   background: #e4dfcd;
   border: 3px solid var(--ink);
-  border-bottom: 0;
   border-radius: 22px 22px 0 0;
 }
 .programming nav { gap: 0 26px }

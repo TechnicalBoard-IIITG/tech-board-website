@@ -71,41 +71,19 @@ test('club poles keep wires clear of the names at every width', async ({ page })
 })
 
 for (const [width, height] of [[1440, 900], [390, 844]]) {
-  test(`diamonds rest on wires and signals pass behind poles at ${width}px`, async ({ page }) => {
+  test(`every wire diamond is a link and signals pass behind poles at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height })
-    for (const path of Object.keys(pages).filter(path => path !== '/')) {
+    for (const path of Object.keys(pages)) {
       await page.goto(path)
-      const { gaps, over } = await page.evaluate(() => {
-        const shown = (el: Element) => el.getClientRects().length > 0
-        const nodes = [...document.querySelectorAll('.arrival, .on-wire')].filter(shown)
-        const wires = [...document.querySelectorAll<SVGPathElement>('main svg path, header svg path, .hero svg path, .printer svg path, .roof svg path, .wires svg path, .terrain svg path')]
-          .filter(el => shown(el) && getComputedStyle(el).fill === 'none' && !el.matches('.pulse'))
-        const gaps = nodes.map(node => {
-          const { left, top, width, height } = node.getBoundingClientRect()
-          let gap = Infinity
-          for (const wire of wires) {
-            const box = wire.getBoundingClientRect()
-            if (box.width < 40 || top > box.bottom + 20 || top < box.top - 40) continue
-            const matrix = wire.getScreenCTM()!
-            const length = wire.getTotalLength()
-            for (let i = 0; i <= 1500; i++) {
-              const point = wire.getPointAtLength(length * i / 1500).matrixTransform(matrix)
-              gap = Math.min(gap, Math.hypot(point.x - left - width / 2, point.y - top - height / 2))
-            }
-          }
-          return Math.round(gap * 10) / 10
-        })
+      const { loose, over } = await page.evaluate(() => ({
+        loose: [...document.querySelectorAll('.node')].filter(node => !node.closest('a[href]')).length,
         // A pole is a filled shape or mast later in the same drawing.
-        const over = [...document.querySelectorAll('.pulse')].filter(pulse => {
-          const drawing = pulse.closest('svg')!
-          const poles = drawing.querySelectorAll('.post, use')
+        over: [...document.querySelectorAll('.pulse')].filter(pulse => {
+          const poles = pulse.closest('svg')!.querySelectorAll('.post, use')
           return [...poles].some(pole => pulse.compareDocumentPosition(pole) & Node.DOCUMENT_POSITION_PRECEDING)
-        }).length
-        return { gaps, over }
-      })
-      // Team and Resources drop their wires on narrow screens.
-      if (width === 1440 || !['/team', '/resources'].includes(path)) expect(gaps.length, path).toBeGreaterThan(0)
-      for (const gap of gaps) expect(gap, path).toBeLessThan(1.5)
+        }).length,
+      }))
+      expect(loose, path).toBe(0)
       expect(over, path).toBe(0)
     }
   })

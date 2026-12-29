@@ -37,14 +37,6 @@ button { cursor: pointer }
   outline-offset: 3px;
   transform: rotate(45deg);
 }
-.arrival, .on-wire {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  margin: -6px 0 0 -6px;
-  pointer-events: none;
-}
-.arrival { view-transition-name: signal }
 /* A dash that runs along any wire drawn with pathLength="100". */
 .pulse {
   fill: none;
@@ -113,9 +105,7 @@ button { cursor: pointer }
   .pulse { animation: pulse 2.4s cubic-bezier(.4, 0, .6, 1) .6s infinite }
   .wire .pulse { animation-delay: 0s; animation-play-state: paused }
   .wire.live .pulse { animation-play-state: running }
-  .arrival { animation: land .5s .7s }
   @keyframes pulse { 0% { stroke-dashoffset: 10 } 45%, to { stroke-dashoffset: -101 } }
-  @keyframes land { 40% { transform: rotate(45deg) scale(1.8) } }
 }
 
 /* Sections are as tall as their content. --pad is the space above and below it. */

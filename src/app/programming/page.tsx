@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import '@fontsource/ibm-plex-mono/latin-700.css'
-import { Arrival, ClubNav, ClubPage, WireNode } from '../../clubs/ClubPage'
+import { ClubNav, ClubPage } from '../../clubs/ClubPage'
 import { Judge } from '../../clubs/Judge'
 import { host, names, orPending, upNext } from '../../content'
 import { getContent } from '../../content/store'
@@ -59,8 +59,6 @@ export default async function Programming() {
         <path className="pulse" d="M578 84Q610 78 640 70Q700 60 716 122" pathLength="100" />
         <path className="post" d="M634 60h12v34h-12zM-26 16h12v44h-12z" />
       </svg>
-      <Arrival />
-      <WireNode x="calc(50% - 433.1px)" y="96.3px" />
       <div className="case">
         <span className="status"><span className="lamp" aria-hidden="true" /><span className="ready">READY</span><span className="busy">PRINTING</span></span>
         <ClubNav sections={[['problem', 'Problem'], ['jobs', 'What we run'], ['queue', 'Queue'], ['join', 'Join']]} />

@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Arrival, WireNode } from '../clubs/Arrival'
 import { host, type Resource } from '../content'
 import { drawers, kinds } from '../content/fields'
 import { Prompt } from './Prompt'
@@ -61,9 +60,6 @@ export function Machine({ resources }: { resources: Resource[] }) {
           <path className="pulse" d="M-34 60Q266 130 586 96" pathLength="100" />
           <path className="post" d="M579 70h14l5 2000h-24zM526 92h120v8h-120zM540 113h92v6h-92z" />
         </svg>
-        <Arrival />
-        <WireNode x="29.86%" y="14.5%" />
-        <WireNode x="79.86%" y="10.98%" />
       </div>
       <div className="stage">
         <div className="pitch">
