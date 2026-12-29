@@ -18,13 +18,24 @@ body { background: #fff }
 .board { position: relative; width: min(100%, (100svh - 240px) * 1.8); margin: auto }
 .board svg { display: block; width: 100%; height: auto; overflow: visible }
 .board text { fill: var(--ink) }
-.gdg .arrival { --x: 11.28%; --y: 15.31% }
+.gdg .arrival { --x: 89.58%; --y: 13.4% }
+/* The four switches on the desk. Their targets are taller than the drawing. */
+.switches button { position: absolute; top: 84.5%; width: 9.03%; height: 8%; padding: 0; border: 0; background: none }
+.switches button::before { content: ""; position: absolute; inset: -14px -4px }
+.switches circle { translate: 33px; transition: translate .2s, r .15s }
+.switches [aria-checked="true"] circle { translate: 97px }
+.switches button:hover rect { fill: #e8eaed }
+.switches button:active circle { r: 22px }
+.members { transition: fill .3s }
+.plug-end { cursor: grab; touch-action: none }
+.plug-end:active { cursor: grabbing }
 .socket-line { cursor: pointer }
 .socket-line:hover .rim { stroke-width: 9 }
 .call { gap: 32px 72px; align-items: flex-start; margin: 12px clamp(12px, 4vw, 56px) 0; padding: 28px var(--edge); border-radius: clamp(28px, 4vw, 56px) }
 .call > :first-child { flex: 1 1 min(400px, 100%) }
 .call > :last-child { flex: 1.2 1 min(420px, 100%); min-height: 116px }
 .gdg .call h2 { margin-bottom: 14px; font-size: 30px; line-height: 1.15; letter-spacing: 0 }
+.gdg .call h2 + p { margin-bottom: 14px }
 .lines { display: flex; flex-wrap: wrap; gap: 10px }
 .lines button { min-height: 48px; padding: 0 20px; border: 2px solid var(--ink); border-radius: 24px; background: #fff; font-weight: 600 }
 .lines button:hover { background: var(--ink); color: #fff }
@@ -48,15 +59,23 @@ body { background: #fff }
 .gdg #join p { max-width: 46ch; margin-top: 18px; font-size: 22px; line-height: 1.4 }
 .gdg #join .notice { max-width: 84ch; margin-top: 40px; font-size: 17px }
 .gdg .line-in { display: flex; flex-wrap: wrap; align-items: center; margin-top: 36px; color: var(--ink); text-decoration: none }
-.plug { flex: 999 1 300px; min-width: 0; height: 130px; margin-left: -30px }
-.plug svg { display: block; width: 100%; height: 100% }
-.line-in:hover .plug { translate: 26px }
+.plug { position: relative; z-index: 1; flex: 999 1 300px; min-width: 0; height: 130px; margin-left: -30px }
+/* The cord runs on past the left edge, so sliding it leaves no gap. */
+.plug svg { display: block; width: 100%; height: 100%; overflow: visible }
+/* On the drawing, because the scroll animation owns the transforms of .plug. */
+.line-in:hover .plug svg { translate: 26px }
+.line-in.seated .plug svg { translate: var(--dx) var(--dy) }
 .socket { position: relative; flex: 1 1 330px; display: flex; align-items: center; justify-content: center; gap: 20px; min-height: 130px; padding: 16px 32px; border: 4px solid var(--ink); border-right: 0; border-radius: 65px 0 0 65px; background: #ffd427; font-size: 28px; font-weight: 600; line-height: 1.2 }
-.socket span { flex: none; width: 62px; height: 62px; border: 15px solid var(--ink); border-radius: 50%; background: #fff }
+/* The tip passes over the hole and under the ring. */
+.socket > span { position: relative; flex: none; width: 62px; height: 62px }
+.socket > span > span { position: absolute; inset: 0; border: 15px solid transparent; border-radius: 50% }
+.hole { background: #fff content-box }
+.ring { z-index: 2; border-color: var(--ink) !important }
 .gdg .line-in:focus-visible { outline-offset: -6px }
 
 @media (prefers-reduced-motion: no-preference) {
-  .plug { transition: translate .3s }
+  .plug svg { transition: translate .3s }
+  .seated .plug svg { transition: translate .5s cubic-bezier(.5, 0, .3, 1) }
   .cabinet rect, .call { transition: fill .4s, background .4s }
   .bulb { transition: fill .15s }
   .gdg h1 { animation: connect .8s cubic-bezier(.2, .8, .2, 1) .25s backwards }
@@ -78,6 +97,7 @@ body { background: #fff }
 
 @media (max-width: 56rem) { .board { width: 100% } }
 @media (max-width: 42rem) {
+  .gdg .on-wire { display: none }
   .cards > div { padding: 22px 24px 8px }
   .cards dl > div { padding-block: 10px }
 }
