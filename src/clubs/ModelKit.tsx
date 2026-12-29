@@ -1,17 +1,20 @@
 'use client'
 
-import { useState, type CSSProperties } from 'react'
+import { useRef, useState, type CSSProperties, type PointerEvent } from 'react'
+import { holdStill, pointIn } from './drag'
 
-// from: place on the frame. to: place on the robot. tag: label on the frame.
+// from: place on the frame. to: place on the robot. ghost: dashed target.
 const parts = [
-  { id: 'E', name: 'Legs', what: 'robotics', shape: 'legs', from: [425, 562], to: [800, 548], ghost: 'M708 470h184v142h-184z', tag: [532, 676] },
-  { id: 'D1', name: 'Left arm', what: 'robotics', shape: 'arm', from: [124, 396], to: [688, 330], ghost: 'M662 242h52v180h-52z', tag: [68, 482] },
-  { id: 'D2', name: 'Right arm', what: 'robotics', shape: 'arm', from: [208, 396], to: [912, 330], ghost: 'M886 242h52v180h-52z', tag: [262, 482] },
-  { id: 'B', name: 'Core', what: 'Internet of Things', shape: 'core', from: [425, 196], to: [800, 342], ghost: 'M708 262h184l-12 158h-160z', tag: [532, 74] },
-  { id: 'C', name: 'Chain belt', what: 'blockchain', shape: 'chain', from: [425, 376], to: [800, 446], ghost: 'M708 429h184v34h-184z', tag: [532, 344] },
-  { id: 'A', name: 'Head', what: 'whoever joins next', shape: 'head', from: [165, 178], to: [800, 210], ghost: 'M722 156h156v106h-156z', tag: [68, 74] },
-  { id: 'F', name: 'Gamosa', what: 'keeps it local', shape: 'scarf', from: [165, 598], to: [800, 288], ghost: '', tag: [68, 676] },
+  { id: 'E', name: 'Legs', what: 'robotics', shape: 'legs', from: [425, 562], to: [800, 548], ghost: 'M708 470h184v142h-184z' },
+  { id: 'D1', name: 'Left arm', what: 'robotics', shape: 'arm', from: [124, 396], to: [688, 330], ghost: 'M652 242h44v170h-44z' },
+  { id: 'D2', name: 'Right arm', what: 'robotics', shape: 'arm', from: [208, 396], to: [912, 330], ghost: 'M904 242h44v170h-44z' },
+  { id: 'B', name: 'Core', what: 'Internet of Things', shape: 'core', from: [425, 196], to: [800, 342], ghost: 'M728 274h144l-6 140h-132z' },
+  { id: 'C', name: 'Chain belt', what: 'blockchain', shape: 'chain', from: [425, 376], to: [800, 446], ghost: 'M708 430h184v30h-184z' },
+  { id: 'A', name: 'Head', what: 'whoever joins next', shape: 'head', from: [165, 178], to: [800, 210], ghost: 'M722 122h156v110h-156z' },
+  { id: 'F', name: 'Gamosa', what: 'keeps it local', shape: 'scarf', from: [165, 598], to: [800, 288], ghost: 'M734 242Q800 270 866 242L872 268Q800 302 728 268z' },
 ]
+// How far from its place a part may be dropped, in drawing units.
+const reach = 80
 const place = ([x, y]: number[]) => `translate(${x}px, ${y}px)`
 
 export function PartShapes() {
@@ -32,6 +35,11 @@ const stubs = 'M165 46v30M165 292v-60M425 46v40M425 316v-30M124 292v30M124 510v-
 
 export function ModelKit() {
   const [fitted, setFitted] = useState(['E', 'B'])
+  // Where a dragged part is, until it is dropped.
+  const [drag, setDrag] = useState<{ id: string, at: number[] }>()
+  // The entrance must not replay over a part the visitor has moved.
+  const [touched, setTouched] = useState(false)
+  const held = useRef({ x: 0, y: 0, moved: true })
   const count = fitted.length
   const full = count === parts.length
 
@@ -39,37 +47,69 @@ export function ModelKit() {
     setFitted(now => now.includes(id) ? now.filter(part => part !== id) : [...now, id])
   }
 
+  function grab(event: PointerEvent<SVGGElement>) {
+    if (!event.isPrimary || event.button) return
+    setTouched(true)
+    held.current = { x: event.clientX, y: event.clientY, moved: false }
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+
+  // The part's own place, moved as far as the pointer has moved.
+  function position(event: PointerEvent<SVGGElement>, [x, y]: number[]) {
+    const svg = event.currentTarget.ownerSVGElement!
+    const from = pointIn(svg, { clientX: held.current.x, clientY: held.current.y })
+    const to = pointIn(svg, event)
+    return [x + to.x - from.x, y + to.y - from.y]
+  }
+
+  function pull(event: PointerEvent<SVGGElement>, id: string, home: number[]) {
+    if (!event.currentTarget.hasPointerCapture(event.pointerId)) return
+    held.current.moved ||= Math.hypot(event.clientX - held.current.x, event.clientY - held.current.y) > 5
+    if (held.current.moved) setDrag({ id, at: position(event, home) })
+  }
+
+  function drop(event: PointerEvent<SVGGElement>, id: string, home: number[], away: number[]) {
+    if (!drag) return
+    const [x, y] = position(event, home)
+    if (Math.hypot(x - away[0], y - away[1]) < reach) toggle(id)
+    setDrag(undefined)
+  }
+
   return <div className="pair">
-    <svg className={full ? 'kit awake' : 'kit'} viewBox="0 0 1040 740" role="img"
+    <svg className={`kit${full ? ' awake' : ''}${touched ? ' touched' : ''}`} viewBox="0 0 1040 740" role="img"
       aria-label={`A model kit frame with seven robot parts. ${count} are on the robot.`}>
       <g fill="none" strokeLinejoin="round" strokeLinecap="round">
         <path d={frame} stroke="#16285a" strokeWidth="20" /><path d={stubs} stroke="#16285a" strokeWidth="13" />
         <path d={frame} stroke="#c3cbd8" strokeWidth="13" /><path d={stubs} stroke="#c3cbd8" strokeWidth="6" />
       </g>
-      <path d={parts.filter(part => !fitted.includes(part.id)).map(part => part.ghost).join('') || 'M0 0'}
-        fill="none" stroke="#16285a" strokeWidth="2.5" strokeDasharray="7 7" />
+      {/* The Gamosa hangs over the core, so its target only shows while it is dragged. */}
+      <g fill="none" stroke="#16285a" strokeWidth="2.5" strokeDasharray="7 7">
+        {parts.filter(({ id }) => !fitted.includes(id) && (drag && !fitted.includes(drag.id) ? id === drag.id : id !== 'F'))
+          .map(({ id, ghost }) => <path key={id} data-target={id} d={ghost} />)}
+      </g>
       <path d="M660 626h280l24 44h-328z" fill="#c3cbd8" stroke="#16285a" strokeWidth="4" strokeLinejoin="round" />
       {parts.map(part => {
         const on = fitted.includes(part.id)
-        return <g key={part.id} className={'part ' + part.shape} data-part={part.id} onClick={() => toggle(part.id)}
-          style={{ transform: place(on ? part.to : part.from), color: on ? '#fff' : '#c3cbd8', '--frame': place(part.from) } as CSSProperties}>
+        const [home, away] = on ? [part.to, part.from] : [part.from, part.to]
+        const dragged = drag?.id === part.id
+        return <g key={part.id} ref={holdStill} className={`part ${part.shape}${dragged ? ' dragged' : ''}`} data-part={part.id}
+          onClick={() => { if (!held.current.moved) toggle(part.id) }}
+          onPointerDown={grab} onPointerMove={event => pull(event, part.id, home)}
+          onPointerUp={event => drop(event, part.id, home, away)} onPointerCancel={() => setDrag(undefined)}
+          style={{ transform: place(dragged ? drag.at : home), color: on ? '#fff' : '#c3cbd8', '--frame': place(part.from) } as CSSProperties}>
           <g className="moving">
             <use href={'#p-' + part.shape} />
             {part.id === 'A' && full && <g className="eyes" fill="#ff6a2b"><circle cx="-26" cy="-2" r="12" /><circle cx="26" cy="-2" r="12" /></g>}
           </g>
         </g>
       })}
-      {parts.map(({ id, tag: [x, y] }) => <g key={id}>
-        <path d={`M${x - 20} ${y - 16}h40v32h-40z`} fill="#16285a" />
-        <text x={x} y={y + 9} textAnchor="middle" fill="#fff" fontSize="25" fontWeight="700">{id}</text>
-      </g>)}
     </svg>
     <div className="controls">
       <h2>Snap the parts off</h2>
-      <p>Press a part in the picture or in this list. Press it again to put it back.</p>
+      <p>Drag a part to its dashed outline, and drag it back to take it off. You can also press it in the picture or in this list.</p>
       <div className="parts">
         {parts.map(part => <button key={part.id} type="button" aria-pressed={fitted.includes(part.id)} onClick={() => toggle(part.id)}>
-          <span className="tag">{part.id}</span><span><strong>{part.name}:</strong> {part.what}</span>
+          <span><strong>{part.name}:</strong> {part.what}</span>
         </button>)}
       </div>
       <p role="status">{full ? 'It’s awake. Now come and build a real one.'

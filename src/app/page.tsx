@@ -26,6 +26,15 @@ const layers = Object.entries({
   sun, birds, 'hills-far': farHills, 'hills-near': nearHills, city,
 })
 
+// The street image has its pole at x = 1116. It is drawn 40 units further left,
+// in slices, so the wires on each side stretch to stay attached.
+const slices = [
+  { area: 'M0 300H1100V731H1175V300H1440V772H0Z' },
+  { area: 'M0 0H991V300H0Z', transform: 'scale(.9596 1)' },
+  { area: 'M1241 0H1440V300H1241Z', transform: 'matrix(1.202 0 0 1 -290.88 0)' },
+  { area: 'M990 0H1242V300H1175V731H1100V300H990Z', transform: 'translate(-40)' },
+]
+
 function Street() {
   return <svg data-layer="street" viewBox="0 0 1440 772" preserveAspectRatio="none" aria-hidden="true">
     <defs>
@@ -38,20 +47,31 @@ function Street() {
           M1172 474 H1200 L1309 612 V638 L1297 634 L1172 493 Z
         " />
       </clipPath>
+      <image id="street" href={street.src} width={street.width} height={street.height} clipPath="url(#street-silhouette)" />
+      {slices.map(({ area }, i) => <clipPath key={i} id={'street-' + i}><path d={area} /></clipPath>)}
     </defs>
-    <image href={street.src} width={street.width} height={street.height} clipPath="url(#street-silhouette)" />
-    <path d="M1096 151 L1110 164 M1135 151 L1121 164" strokeWidth="7" />
-    <path d="M1139 98 V463 M1161 98 V463" strokeWidth="2" />
+    {slices.map(({ transform }, i) => <use key={i} href="#street" transform={transform} clipPath={`url(#street-${i})`} />)}
+    <path d="M1099 98 V463 M1121 98 V463" strokeWidth="2" />
+  </svg>
+}
+
+// The shaft, crossarms and braces again, above the signals so each one passes behind.
+function Pole() {
+  return <svg data-layer="pole" viewBox="0 0 1440 772" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M1005 103L1070 164M1146 103L1081 164" strokeWidth="6" />
+    <path fill="var(--ink)" stroke="none" d="M1069 42h14l4 230h-21zM952 94h248v9H952zM974 168h204v8H974zM1046 240h60v7h-60z
+      M965 78h10v16h-10zM1015 78h10v16h-10zM1125 78h10v16h-10zM1177 78h10v16h-10zM985 152h10v16h-10zM1155 152h10v16h-10z" />
   </svg>
 }
 
 // Artwork coordinates shared by links and their current. Phones use the second
-// position on the same wire, inside the cropped view.
+// position on the same wire, inside the cropped view. Each route runs from the
+// node through its control point to the pole.
 const cables = [
-  { nodes: [[595, 271], [695, 272]], route: 'Q840 283 1116 270' },
-  { nodes: [[730, 197], [770, 196]], route: 'Q920 199 1116 188' },
-  { nodes: [[865, 340], [850, 340]], route: 'Q990 341 1116 333' },
-  { nodes: [[1000, 235], [930, 239]], route: 'Q1058 232 1116 226' },
+  { nodes: [[595, 272], [695, 275.5]], routes: ['Q811 282 1076 270', 'Q866 280 1076 270'] },
+  { nodes: [[730, 197], [770, 197.5]], routes: ['Q886 198 1076 188', 'Q923 197 1076 188'] },
+  { nodes: [[865, 340], [850, 340]], routes: ['Q970 340 1076 333', 'Q963 340 1076 333'] },
+  { nodes: [[960, 235], [930, 237]], routes: ['Q1018 232 1076 226', 'Q1018 232 1076 226'] },
 ]
 
 function cablePosition([[x, y], [phoneX, phoneY]]: number[][]) {
@@ -68,17 +88,17 @@ type Props = { content: Content }
 function Cables({ content }: Props) {
   return <div className="cables">
     <svg viewBox="0 0 1440 957" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 150 Q500 267 1000 235 Q1058 232 1116 226" />
+      <path d="M0 150 Q480 267 960 235 Q1018 232 1076 226" />
     </svg>
     {clubList(content).map((club, index) => {
-      const { nodes, route } = cables[index]
+      const { nodes, routes } = cables[index]
       return <Fragment key={club.id}>
         <a className="connection" href={'#' + club.id} aria-label={club.name} style={cablePosition(nodes)}>
           <span aria-hidden="true">{club.short}</span>
         </a>
         <svg viewBox="0 0 1440 957" preserveAspectRatio="none" aria-hidden="true">
           {nodes.map(([x, y], i) =>
-            <path key={i} className={i ? 'phone' : 'wide'} d={`M${x} ${y} ${route}`} pathLength="100" />
+            <path key={i} className={i ? 'phone' : 'wide'} d={`M${x} ${y} ${routes[i]}`} pathLength="100" />
           )}
         </svg>
       </Fragment>
@@ -97,6 +117,7 @@ function Header({ content }: Props) {
         <Street />
         <div className="textile" />
         <Cables content={content} />
+        <Pole />
       </div>
       <div className="welcome">
         <p>IIIT GUWAHATI</p>
@@ -117,7 +138,7 @@ function Clubs({ content }: Props) {
         <h3>{club.name}</h3>
         <p>{club.description}</p>
         <div className="links">
-          <a className="enter" href={clubPath(club.id)}><span className="node" aria-hidden="true" />enter {club.short}</a>
+          <a className="enter" href={clubPath(club.id)}><span className="node" aria-hidden="true" />Enter {club.short}</a>
           {club.links.map(({ label, url }) => <a key={url} href={url}>{label}</a>)}
         </div>
       </div>
@@ -140,7 +161,7 @@ function Entropy({ content: { entropy } }: Props) {
         </ul>
         <strong>next: {orPending(entropy.next)}</strong>
         <div className="links">
-          <a className="enter" href={boardPath('entropy')}><span className="node" aria-hidden="true" />enter Entropy</a>
+          <a className="enter" href={boardPath('entropy')}><span className="node" aria-hidden="true" />Enter Entropy</a>
           {entropy.links.map(({ label, url }) => <a key={url} href={url}>{label}</a>)}
         </div>
       </div>

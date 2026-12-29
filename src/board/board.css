@@ -23,8 +23,11 @@ body { background: #17131f }
 .board :is(.masthead, .hero, .light) a:not(.button) { color: var(--ink) }
 .board :is(.masthead, .hero, .light) a:not(.button):hover { color: var(--wine) }
 .board :is(.masthead, .hero, .light) :focus-visible { outline-color: var(--wine) }
-.board h1, .board h2 { font: 400 clamp(36px, 4.4vw, 62px)/1.05 var(--display) }
-.board h1 { margin-bottom: 20px; font-size: clamp(52px, 6.6vw, 96px); line-height: .95 }
+.board h1, .board h2 { font: 400 clamp(min(10vw, 36px), 4.4vw, 62px)/1.25 var(--display) }
+/* Room between the dots of neighbouring letters, which touch by default. */
+.board h1, .board h2, .month, .number, .sign span:first-child { letter-spacing: .1em }
+.board :is(.floor, .item) h2 { letter-spacing: 0 }
+.board h1 { margin-bottom: 20px; font-size: clamp(min(12vw, 52px), 6.6vw, 96px) }
 .board h3 { font-size: 18px; font-weight: 600; line-height: 1.3 }
 .board strong { font-weight: 600 }
 
@@ -103,7 +106,7 @@ body { background: #17131f }
 #hours > div + div { background: var(--wine); color: #fff }
 #hours h2 { font-size: clamp(48px, 7vw, 110px) }
 #hours p { max-width: 42ch; margin-top: 18px; font-size: 20px }
-.board .dates { margin: 0 0 clamp(24px, 6svh, 64px); color: var(--rose); font-size: clamp(44px, 9vw, 132px); line-height: 1 }
+.board .dates { margin: 0 0 clamp(24px, 6svh, 64px); color: var(--rose); font-size: clamp(44px, 9vw, 132px); line-height: 1.25 }
 .sponsors { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 8px }
 .sponsors a { min-height: 44px; display: flex; align-items: center }
 
@@ -168,7 +171,7 @@ body { background: #17131f }
 #register [role="status"] { min-height: 1.6em }
 
 /* Projects */
-.projects .hero { padding-bottom: 20vw; background: none }
+.projects .hero { padding-bottom: 10vw; background: none }
 .sky { background: linear-gradient(var(--paper) 0, var(--paper) 100svh, var(--mist)) }
 .projects .pitch { flex: none; position: relative; z-index: 1; padding: clamp(16px, 4vw, 70px) var(--edge) 0 }
 .projects .pitch p { max-width: 40ch }
@@ -198,6 +201,8 @@ body { background: #17131f }
 [data-lit="off"] .window :is(img, span) { opacity: 0 }
 [data-lit="off"] .blind { opacity: 1 }
 .door { flex: 1 1 min(340px, 100%); max-width: 520px; height: auto }
+/* Someone waits behind the door until it opens. */
+.feet { opacity: 0 }
 
 /* Team */
 .team .arrival { --x: 27.28%; --y: 19.04% }

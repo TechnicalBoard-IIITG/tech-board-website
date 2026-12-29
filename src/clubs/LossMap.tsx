@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
-import { Arrival } from './Arrival'
+import { Arrival, WireNode } from './Arrival'
 import { height, loss, roll, verdict, width, type contourMap } from './landscape'
 import { prefersStill } from './still'
 
@@ -90,6 +90,8 @@ export function LossMap({ contours }: { contours: ReturnType<typeof contourMap> 
           </g>
         </svg>
         <Arrival />
+        <WireNode x="26.74%" y="5.37%" className="wide" />
+        <WireNode x="84.38%" y="4.63%" className="phone" />
       </div>
       <div className="title">
         <h1>Mavericks</h1>

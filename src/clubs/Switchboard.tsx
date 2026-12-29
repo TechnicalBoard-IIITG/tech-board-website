@@ -1,8 +1,9 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
-import { Arrival } from './Arrival'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { Arrival, WireNode } from './Arrival'
 import type { Content } from '../content'
+import { holdStill, pointIn } from './drag'
 import { prefersStill } from './still'
 
 // 21 columns by 7 rows. One socket is left for the visitor.
@@ -35,25 +36,37 @@ const cables = [
   ['M1450 14Q1220 140 940 112', 940], ['M1450 40Q1260 156 1020 112', 1020], ['M1450 66Q1290 164 1100 112', 1100],
 ] as const
 
+// Desk switches, left to right. One of the 16 settings brings the Google colors
+// to the member sockets. Every other setting has a palette of its own.
+const switches = [['Blue', 110], ['Red', 270], ['Yellow', 1040], ['Green', 1200]] as const
+const winning = [true, true, false, true]
+function palette(on: boolean[]) {
+  const wrong = on.reduce((sum, state, i) => sum + (state === winning[i] ? 0 : 2 ** i), 0)
+  return wrong ? colors.map((_, i) => `hsl(${(wrong * 112 + i * 24) % 360} 60% 42%)`) : colors
+}
+
 export function Switchboard({ members, lines: events }: Content['exchange']) {
   const lines = sockets.map((socket, i) => ({ ...socket, ...events[i] }))
   const [selected, setSelected] = useState(0)
   const [live, setLive] = useState(true)
   const [end, setEnd] = useState({ x: lines[0].x, y })
+  const [on, setOn] = useState([true, false, true, false])
   const frame = useRef(0)
+  const held = useRef(false)
   const plugAt = useRef(end)
   const line = lines[selected]
 
-  function connect(index: number, delay = 0) {
+  function move(point: typeof end) {
+    plugAt.current = point
+    setEnd(point)
+  }
+
+  function connect(index: number, delay = 0, instant = prefersStill()) {
     cancelAnimationFrame(frame.current)
     const from = plugAt.current
     const to = { x: lines[index].x, y }
-    const move = (point: typeof to) => {
-      plugAt.current = point
-      setEnd(point)
-    }
     setSelected(index)
-    if (prefersStill()) {
+    if (instant) {
       move(to)
       setLive(true)
       return
@@ -72,6 +85,23 @@ export function Switchboard({ members, lines: events }: Content['exchange']) {
       else setLive(true)
     }
     frame.current = requestAnimationFrame(tick)
+  }
+
+  function pull(event: PointerEvent<SVGGElement>) {
+    if (!held.current) return
+    const { x, y } = pointIn(event.currentTarget.ownerSVGElement!, event)
+    cancelAnimationFrame(frame.current)
+    setLive(false)
+    move({ x, y })
+  }
+
+  function letGo(event: PointerEvent<SVGGElement>, dropped: boolean) {
+    if (!held.current) return
+    held.current = false
+    const { x, y: height } = pointIn(event.currentTarget.ownerSVGElement!, event)
+    const index = dropped ? lines.findIndex(line => Math.hypot(line.x - x, y - height) < 66) : -1
+    if (index < 0) connect(selected)
+    else connect(index, 0, true)
   }
 
   // The visitor's cord lifts off the desk once the overhead signals land.
@@ -94,8 +124,8 @@ export function Switchboard({ members, lines: events }: Content['exchange']) {
           {[8, 30, 54].map(y => <path key={y} d={`M-1500 ${y}Q-1100 ${y + 90} -760 ${y}Q-380 ${y + 90} -10 ${y}`} />)}
           {[14, 40, 66].map(y => <path key={y} d={`M2940 ${y}Q2560 ${y + 90} 2200 ${y}Q1820 ${y + 90} 1450 ${y}`} />)}
         </g>
-        <path d="M-16 -14h12V770h-12zM-40 4h60v7h-60zM1444 -14h12V770h-12zM1420 10h60v7h-60z" fill="#1f1f1f" />
         {cables.map(([d]) => <path key={d} className="pulse" d={d} pathLength="100" />)}
+        <path d="M-16 -14h12V770h-12zM-40 4h60v7h-60zM1444 -14h12V770h-12zM1420 10h60v7h-60z" fill="#1f1f1f" />
         <g stroke="#1f1f1f" strokeWidth="4">{cables.map(([, x], i) =>
           <rect key={x} className="jack" x={x - 14} y="98" width="28" height="60" rx="14" fill={colors[i % 4]} />)}</g>
         <g className="cabinet" stroke="#1f1f1f" strokeWidth="5">
@@ -104,7 +134,7 @@ export function Switchboard({ members, lines: events }: Content['exchange']) {
           <rect x="138" y="180" width="574" height="428" rx="32" fill="#fff" /><rect x="734" y="180" width="568" height="428" rx="32" fill="#fff" />
         </g>
         <text x="426" y="236" textAnchor="middle" fontSize="27" fontWeight="700">{members} members on the line</text>
-        {rims.map((d, i) => <path key={i} className="members" d={d} fill={colors[i]} />)}
+        {rims.map((d, i) => <path key={i} className="members" d={d} fill={palette(on)[i]} />)}
         <path d={holes} fill="#fff" />
         <circle cx={me.x} cy={me.y} r="18" fill="#fff" stroke="#1f1f1f" strokeWidth="8" />
         {lines.map(({ name, x, color, soft }, i) => <g key={name} className="socket-line" onClick={() => connect(i)}>
@@ -115,24 +145,38 @@ export function Switchboard({ members, lines: events }: Content['exchange']) {
           <rect x={x - 65} y={y - 114} width="130" height="38" rx="19" fill={soft} />
           <text x={x} y={y - 88} textAnchor="middle" fontSize="21" fontWeight="600">{name}</text>
         </g>)}
-        <g stroke="#1f1f1f" strokeWidth="5">{[[120, 190], [236, 258], [1112, 1182], [1228, 1250]].map(([x, knob], i) => <g key={x}>
-          <rect x={x} y="686" width="92" height="44" rx="22" fill="#fff" /><circle cx={knob} cy="708" r="22" fill={colors[i]} />
-        </g>)}</g>
         <g className="cord" fill="none" strokeLinecap="round">
           <path d={cord} stroke="#1f1f1f" strokeWidth="20" /><path d={cord} stroke="#fff" strokeWidth="13" />
           <path className={live ? 'talking' : ''} d={cord} stroke={line.color} strokeWidth="13" strokeDasharray="10 8" strokeLinecap="butt" />
         </g>
-        <g stroke="#1f1f1f" strokeWidth="4">
-          <circle cx={me.x} cy={me.y} r="13" fill={line.color} /><circle cx={end.x} cy={end.y} r="26" fill="#fff" /><circle cx={end.x} cy={end.y} r="10" fill="#1f1f1f" />
+        <circle cx={me.x} cy={me.y} r="13" fill={line.color} stroke="#1f1f1f" strokeWidth="4" />
+        <g ref={holdStill} className="plug-end" stroke="#1f1f1f" strokeWidth="4" transform={`translate(${end.x} ${end.y})`}
+          onPointerDown={event => {
+            if (!event.isPrimary || event.button) return
+            held.current = true
+            event.currentTarget.setPointerCapture(event.pointerId)
+          }}
+          onPointerMove={pull} onPointerUp={event => letGo(event, true)} onPointerCancel={event => letGo(event, false)}>
+          <circle r="62" fill="transparent" stroke="none" /><circle r="26" fill="#fff" /><circle r="10" fill="#1f1f1f" />
         </g>
         <path d={`M${me.x - 32} ${me.y - 64}h64v34h-22l-10 10l-10-10h-22z`} fill="#fff" stroke="#1f1f1f" strokeWidth="3" strokeLinejoin="round" />
         <text x={me.x} y={me.y - 40} textAnchor="middle" fontSize="22" fontWeight="700">You</text>
       </svg>
       <Arrival />
+      <WireNode x="95.14%" y="6.57%" />
+      <div className="switches" role="group" aria-label="Colors of the member sockets">
+        {switches.map(([name, x], i) => <button key={name} type="button" role="switch" aria-label={name} aria-checked={on[i]}
+          style={{ left: x / 14.4 + '%' }} onClick={() => setOn(on.with(i, !on[i]))}>
+          <svg viewBox="0 0 130 64" stroke="#1f1f1f" strokeWidth="5" aria-hidden="true">
+            <rect width="130" height="64" rx="32" fill="#fff" /><circle cy="32" r="32" fill={colors[i]} />
+          </svg>
+        </button>)}
+      </div>
     </div>
     <div className="call pair" style={{ background: line.soft }}>
       <div>
         <h2>Where shall we connect you?</h2>
+        <p>Drag the plug to a socket, or pick a line here.</p>
         <div className="lines" role="group" aria-label="Lines">
           {lines.map(({ name, mid }, i) => <button key={name} type="button" aria-pressed={i === selected}
             style={i === selected ? { background: mid, color: '#1f1f1f' } : undefined} onClick={() => connect(i)}>{name}</button>)}

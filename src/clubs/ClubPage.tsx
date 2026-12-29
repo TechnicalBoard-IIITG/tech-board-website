@@ -5,13 +5,13 @@ import '@fontsource/workbench/latin-400.css'
 import logo from '../../public/techboard.svg'
 import { clubList, clubPath, homePath, boardPages, boardPath, type BoardPageId, type ClubId } from '../content'
 import { getContent } from '../content/store'
-import { Arrival } from './Arrival'
+import { Arrival, WireNode } from './Arrival'
 import { ClubMotion } from './clubMotion'
 import { armHeight, Poles, wireDip } from './Poles'
 import { SignalHandoff } from './SignalHandoff'
 import './club.css'
 
-export { Arrival }
+export { Arrival, WireNode }
 export type PageId = ClubId | BoardPageId
 
 export function ClubNav({ sections }: { sections: [string, string][] }) {
@@ -21,45 +21,46 @@ export function ClubNav({ sections }: { sections: [string, string][] }) {
   </nav>
 }
 
-// One pole per club, at the centre of four equal columns.
-const spacing = 250
-const span = (from: number) => `M${125 + from * spacing} ${armHeight}q${spacing / 2} ${wireDip} ${spacing} 0`
-
 async function Wire({ id }: { id: PageId }) {
-  const clubs = clubList(await getContent())
-  const current = clubs.findIndex(club => club.id === id)
-  // Board pages lead to each other, then join the clubs at the first pole.
-  const boardIndex = boardPages.indexOf(id as BoardPageId)
-  const nextBoard = boardIndex < 0 ? undefined : boardPages[boardIndex + 1]
-  const next = clubs[(current + 1) % clubs.length]
-  // The last club leaves on the right and comes back in on the left.
-  const route = current === clubs.length - 1 ? [span(current), span(-1)] : [span(current)]
+  const club = !boardPages.includes(id as BoardPageId)
+  // Board pages and clubs are separate lines. Each ends with the way home.
+  const stops = club
+    ? clubList(await getContent()).map(({ id, short }) => ({ id: id as PageId, name: short, path: clubPath(id) }))
+    : boardPages.map(id => ({ id: id as PageId, name: id, path: boardPath(id) }))
+  const current = stops.findIndex(stop => stop.id === id)
+  const next = stops[current + 1]
+  // One pole per stop, at the centre of equal columns.
+  const spacing = 1000 / stops.length
+  const route = `M${(current + .5) * spacing} ${armHeight}q${spacing / 2} ${wireDip} ${spacing} 0`
 
   return <footer className="wire">
     <div className="weave" aria-hidden="true" />
-    <a className="next" href={nextBoard ? boardPath(nextBoard) : clubPath(next.id)}>
-      <span>{nextBoard && <span className="node" aria-hidden="true" />}next on the wire</span>
-      <strong>{nextBoard ?? next.short}</strong>
-    </a>
-    <nav aria-label="Clubs">
+    {next
+      ? <a className="next" href={next.path}>
+        <span>{!club && <span className="node" aria-hidden="true" />}next on the wire</span>
+        <strong>{next.name}</strong>
+      </a>
+      : <a className="next" href={homePath}><strong>Back to Home</strong></a>}
+    <nav aria-label={club ? 'Clubs' : 'Board pages'}>
       <svg viewBox="0 0 1000 130" preserveAspectRatio="none" aria-hidden="true">
-        <Poles id="club-mast" first={125} spacing={spacing} count={clubs.length} height={130}>
-          <g className="route">{route.map(d => <path key={d} d={d} vectorEffect="non-scaling-stroke" />)}</g>
-          {route.map((d, i) =>
-            <path key={d} className="pulse" d={d} pathLength="100" style={{ '--leg': i } as CSSProperties} />)}
+        <Poles id="wire-mast" first={spacing / 2} spacing={spacing} count={stops.length} height={130}>
+          {next && <>
+            <path className="route" d={route} vectorEffect="non-scaling-stroke" />
+            <path className="pulse" d={route} pathLength="100" />
+          </>}
         </Poles>
       </svg>
-      <ul>
-        {clubs.map(club => <li key={club.id}>
-          <a href={clubPath(club.id)} aria-current={club.id === id ? 'page' : undefined}>
-            <span className="node" aria-hidden="true" /><span>{club.short}</span>
+      <ul style={{ '--stops': stops.length } as CSSProperties}>
+        {stops.map(stop => <li key={stop.id}>
+          <a href={stop.path} aria-current={stop.id === id ? 'page' : undefined}>
+            <span className="node" aria-hidden="true" /><span>{stop.name}</span>
           </a>
         </li>)}
       </ul>
     </nav>
     <div className="ways">
-      <a href={current < 0 ? homePath : `${homePath}#${id}`}>cd .. (back to the Technical Board)</a>
-      {current >= 0 && <a href={`${boardPath('resources')}#${id}`}><span className="node" aria-hidden="true" />open resources</a>}
+      <a href={club ? `${homePath}#${id}` : homePath}>cd .. (back to the Technical Board)</a>
+      {club && <a href={`${boardPath('resources')}#${id}`}><span className="node" aria-hidden="true" />open resources</a>}
     </div>
   </footer>
 }
