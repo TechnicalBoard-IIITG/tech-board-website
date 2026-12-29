@@ -26,17 +26,17 @@ function onEnter(trigger: Element, line = 0.94) {
   }
 }
 
-// Sections fill one screen, so a block low in its section comes to rest low in
-// the window. Scroll-linked motion ends just before that, or at 60% if higher.
+// A block low in a section that nearly fits the window can come to rest low in it.
+// Scroll-linked motion ends just before that, or at 60% if higher.
 function restLine(trigger: Element) {
   const section = trigger.closest('main > *')!
   const height = window.innerHeight
-  if (section.clientHeight > height * 1.05) return 'top 60%'
+  if (section.clientHeight > height * 1.25) return 'top 60%'
   const offset = trigger.getBoundingClientRect().top - section.getBoundingClientRect().top
   return `top ${Math.max(60, (offset / height) * 100 + 5)}%`
 }
 
-// The four clubs share one screen, so their text keeps pace with a quick scroll.
+// The four clubs sit close together, so their text keeps pace with a quick scroll.
 const pace = (element: Element) => element.closest('#clubs') ? 0.55 : 1
 
 function revealHeader() {

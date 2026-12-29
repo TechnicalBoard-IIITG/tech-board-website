@@ -51,7 +51,6 @@ main > *::before, footer::before {
 .prompt { color: var(--accent) }
 .split, article { display: grid; grid-template-columns: 49.25% 50.75% }
 .split > *, article > * { min-width: 0 }
-.intro { padding-block: 4.375rem 0 }
 h1 { line-height: .95 }
 .intro p { max-width: 35ch; margin-top: 1.5rem; font-size: 1.125rem }
 
@@ -213,7 +212,6 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
 @media (max-width: 56rem) {
   main > *, footer, #clubs { padding-block: 4rem }
   .split, .intro, #entropy .split, footer .split { grid-template-columns: 1fr; gap: 2.5rem }
-  .intro { padding-bottom: 0 }
   h2 { font-size: min(9.5vw, 3.875rem) }
   .intro p { max-width: 48ch; font-size: 1.125rem }
   article { grid-template-columns: 1fr; gap: 1.5rem }
@@ -434,19 +432,11 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
 }
 address { white-space: pre-line }
 .intro .links { margin-top: 1.5rem }
-/* Every section after the title owns a screen, with its content centered. */
-main > *, footer { min-height: 100svh }
-main > section:not(#gymkhana), footer { display: grid; align-content: center }
-main > section:not(#gymkhana) > *, footer > * { min-width: 0 }
-.intro { align-content: center }
-#gymkhana { display: flex; flex-direction: column }
-.directory { flex: 1; align-content: center }
-/* On wide screens every section fits the window. Text scales with its height. */
+/* Text scales a little with short wide windows. */
 @media (min-width: 56.0625rem) {
   :root { font-size: clamp(.8125rem, 1.778svh, 1rem) }
-  /* Slightly wider than the window at most, so the artwork still fills the first screen. */
-  .campus { --art-height: max(66.46vw, 100svh + var(--top-crop)) }
-  .intro, #clubs, #entropy, #contact { padding-block: 3.5rem }
+  .campus { --art-height: max(66.46vw, 680px) }
+  .intro, #clubs, #entropy, #contact { padding-block: 5.5rem }
   #clubs h2 { margin-bottom: 1.25rem }
   article { padding-block: 1.125rem }
   article pre { font-size: .75rem; line-height: 1.25 }

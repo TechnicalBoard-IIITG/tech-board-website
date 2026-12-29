@@ -64,52 +64,46 @@ button { cursor: pointer }
 }
 .wire a { color: inherit }
 .wire a:focus-visible { outline: 2px dashed currentColor; outline-offset: 3px }
+.wire li a:focus-visible { outline-offset: -3px }
 .weave {
   width: 124.167%;
   height: clamp(3rem, 6.5vw, 5.5rem);
   background: url("../../public/campus/textile.webp") 0 0 / auto 100%;
 }
-.next { display: block; width: fit-content; padding: 3.5rem 5% 1.5rem; text-decoration: none }
+.next { display: block; width: fit-content; padding: 3.5rem 5% 3rem; text-decoration: none }
 .next span { display: block; color: #b9b1c6 }
 .next .node { display: inline-block; margin: 0 1rem 0 4px; background: #d9274e; outline-color: #d9274e }
 .next strong { display: block; font: 400 clamp(2.25rem, 8vw, 6.5rem)/1.05 "Workbench", monospace }
 .next:hover strong { color: #f0899a }
 .wire nav { position: relative }
-.wire svg { display: block; width: 100%; height: 120px; fill: none; stroke: #766989; stroke-width: 2 }
+/* The same poles as the Gymkhana directory. Each one leads down to its club. */
+.wire svg { display: block; width: 100%; height: 174px; fill: none; stroke: #766989; stroke-width: 1.5 }
 .wire .route { stroke: #d9274e; stroke-width: 3 }
 .wire .pulse { stroke: #f0899a }
-.wire ul { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); margin-top: -120px }
-.wire li { position: relative; display: flex; justify-content: center; height: 220px }
-/* The pole and its crossbar. */
-.wire li::before, .wire li::after { content: ""; position: absolute; left: 50%; background: #4d425e }
-.wire li::before { top: 18px; bottom: 0; width: 6px; margin-left: -3px }
-.wire li::after { top: 46px; width: min(72px, 60%); height: 5px; transform: translateX(-50%) }
+.wire ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) }
 .wire li a {
-  position: relative;
-  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 44px;
-  width: 100%;
-  height: fit-content;
-  padding-top: 34px;
+  gap: 14px;
+  padding-top: 8px;
   text-align: center;
   text-decoration: none;
 }
-.wire li a > span:last-child { padding: .25rem .375rem; background: #17131f }
+.wire li a > span:last-child { max-width: 100%; padding: .25rem .375rem; overflow-wrap: anywhere }
 .wire li a:hover > span:last-child { text-decoration: underline; text-underline-offset: .3em }
 .wire li [aria-current] { color: #f0899a }
 .wire .node { background: #d9274e; outline-color: #d9274e }
 .wire li a:not([aria-current]) .node { background: #17131f; outline: 2px solid #f0899a; outline-offset: 0 }
 .wire li a:not([aria-current]):hover .node { background: #f0899a }
-.ways { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 2rem; margin: 1.25rem 5% 2rem }
+.ways { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 2rem; margin: 2.5rem 5% 2rem }
 .ways a { display: flex; align-items: center; gap: 1rem; min-height: 44px }
 
 @media (max-width: 42rem) {
   .club nav .home { width: 100% }
   .wire li { font-size: clamp(.6875rem, 3.2vw, .875rem) }
-  .wire li a > span:last-child { padding-inline: 0 }
+  /* Linux rounds letters up to 7px, so an 11 letter name needs 77 of the 80px at 320px. */
+  .wire li a > span:last-child { max-width: calc(100% - 2px); padding-inline: 0 }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -121,9 +115,8 @@ button { cursor: pointer }
   @keyframes land { 40% { transform: rotate(45deg) scale(1.8) } }
 }
 
-/* Every section owns a screen. Decorative bands share the screen of the section they lead into. */
-.club { --band: 0px }
-.panel { min-height: calc(100svh - var(--band)); display: grid; align-content: center }
+/* Sections are as tall as their content. --pad is the space above and below it. */
+.club { --pad: clamp(56px, 7vw, 100px) }
+.panel { display: grid }
 .panel > * { min-width: 0 }
-.pair.panel { display: flex; align-content: center }
-.wire { min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between }
+.pair.panel { display: flex }

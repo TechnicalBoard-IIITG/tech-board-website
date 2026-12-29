@@ -11,6 +11,7 @@ import street from '../../public/campus/street.webp'
 import sun from '../../public/campus/sun.webp'
 import { boards, clubArt, clubList, clubPath, names, orPending, boardPages, boardPath, slug, type Content } from '../content'
 import { getContent } from '../content/store'
+import { Poles } from '../clubs/Poles'
 import { SignalHandoff } from '../clubs/SignalHandoff'
 import { Terminal } from '../Terminal'
 import { HomepageMotion } from '../homepageMotion'
@@ -151,27 +152,11 @@ function GymkhanaPoles() {
   // The first and last masts match the directory's 7.5% side padding.
   const firstMast = 75
   return <svg className="poles" viewBox="0 0 1000 568" preserveAspectRatio="none" aria-hidden="true">
-    <defs>
-      <g id="gymkhana-mast">
-        <path d="M0 0 V568" strokeWidth="5" vectorEffect="non-scaling-stroke" />
-        <path d="M-16 29 H16 M-12 68 H12" strokeWidth="3" vectorEffect="non-scaling-stroke" />
-      </g>
-    </defs>
     {[
       { className: 'desktop-masts', columns: 4 },
       { className: 'mobile-masts', columns: 2 },
-    ].map(({ className, columns }) => {
-      const spacing = (1000 - 2 * firstMast) / columns
-      const masts = Array.from({ length: columns + 1 }, (_, index) => firstMast + index * spacing)
-      return <g key={className} className={className}>
-        {/* Start and end at offscreen masts so the wires reach both edges. */}
-        {[[29, 54], [29, 76], [68, 72]].map(([height, dip]) =>
-          <path key={dip} d={`M${firstMast - spacing} ${height} ${`q${spacing / 2} ${dip} ${spacing} 0 `.repeat(columns + 2)}`}
-            vectorEffect="non-scaling-stroke" />
-        )}
-        {masts.map(x => <use key={x} href="#gymkhana-mast" x={x} />)}
-      </g>
-    })}
+    ].map(({ className, columns }) =>
+      <Poles key={className} id={className} className={className} first={firstMast} spacing={(1000 - 2 * firstMast) / columns} count={columns + 1} height={568} />)}
   </svg>
 }
 

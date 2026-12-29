@@ -24,10 +24,9 @@ body { background: #aeb3a6 }
   align-items: center;
   gap: 6px 24px;
   width: min(1360px, 100%);
-  min-height: 180px;
+  min-height: 132px;
   margin: auto;
   padding: 20px clamp(18px, 4vw, 48px) 46px;
-  align-content: flex-start;
   background: #e4dfcd;
   border: 3px solid var(--ink);
   border-bottom: 0;
@@ -122,17 +121,4 @@ body { background: #aeb3a6 }
   @keyframes blink { to { opacity: .25 } }
 }
 
-/* Short laptop screens still show the printer and the whole title page. */
-@media (min-width: 56.0625rem) and (max-height: 890px) {
-  .case { min-height: 132px }
-  .paper > header, .paper > section { padding-block: 28px }
-  .paper header .pair { margin-top: 28px }
-  .programming h1 svg { height: min(18.6vw, 26svh) }
-}
-
-/* The printer (120px of wire and its case) shares the first screen; the woven strip shares the last. */
-.paper > header { --band: 300px }
-.paper > #join { --band: 168px }
-.paper > section.panel { box-sizing: border-box }
-@media (min-width: 56.0625rem) and (max-height: 890px) { .paper > header { --band: 252px } }
 @media (min-width: 56.0625rem) { .paper > #join { padding-bottom: 56px } .feed { padding-bottom: 0 } .torn { margin-bottom: -14px } }
