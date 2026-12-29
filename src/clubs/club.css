@@ -93,8 +93,8 @@ button { cursor: pointer }
 .board ~ .wire li { text-transform: capitalize }
 .wire li [aria-current] { color: #f0899a }
 .wire .node { background: #d9274e; outline-color: #d9274e }
-/* The top tip meets the foot of the pole. --tip is how far the turned outline rises above the 12px box. */
-.wire li .node { --tip: 8.14px; margin: var(--tip) 0 calc(22px - var(--tip)) }
+/* The top tip overlaps the foot of the pole by 1px, because a bare corner is too faint to look joined. --tip is how far the turned outline rises above the 12px box. */
+.wire li .node { --tip: 8.14px; margin: calc(var(--tip) - 1px) 0 calc(23px - var(--tip)) }
 .wire li a:not([aria-current]) .node { --tip: 5.31px; background: #17131f; outline: 2px solid #f0899a; outline-offset: 0 }
 .wire li a:not([aria-current]):hover .node { background: #f0899a }
 .ways { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 2rem; margin: 2.5rem 5% 2rem }

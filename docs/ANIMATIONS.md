@@ -20,7 +20,7 @@ The character formations on [s1d labs](https://labs.s1d.me/) inspired the flowin
 The header stacks transparent layers cut from [campus.png](../public/campus.png): sun, birds, two hill ranges, city and street, over a repeating sky texture. Each layer continues behind the one in front, so movement never opens a gap. Their positions live in [site.css](../src/site.css) as percentages of the 1440 × 957 artwork.
 
 - On load the sun rises over two seconds while the hills and city settle and the birds fly in. These tweens use `yPercent`.
-- While the header scrolls away, `depths` sets how far each layer sinks. The sun travels furthest and sets behind the hills. The street, pole and wires stay still. These tweens use `y`, so both effects can overlap.
+- While the header scrolls away, `depths` sets how far each layer sinks. The sun travels furthest and sets behind the hills. The street, pole and wires stay still. The pole stands 40 artwork units left of where campus.png draws it, and the wires on both sides are stretched to meet it. These tweens use `y`, so both effects can overlap.
 - The birds climb to the right, the title fades and the woven border slides by exactly one pattern repeat.
 - The Gymkhana poles rise 14px until the directory top reaches 35% of the viewport. The short rise keeps the wires above the board headings.
 
@@ -41,11 +41,11 @@ Jumping to Clubs or a club holds the destination and following reveals at their 
 Each page tells one story: the crimson signal lands on the overhead wire, runs into the machine and starts it. Load entrances are CSS in each club's stylesheet under [src/clubs](../src/clubs). Scroll effects are GSAP in [clubMotion.ts](../src/clubs/clubMotion.ts). Both run only without reduced motion.
 
 - **Between pages:** links load real documents. [transitions.css](../src/transitions.css) opts into cross-document view transitions, so the old page slides up and the next follows it. Returning home reverses the direction. [SignalHandoff](../src/clubs/SignalHandoff.tsx) gives the clicked link's diamond the `signal` name on `pageswap`, and it flies to the wire on the next page. Browsers without support follow the link normally.
-- **Shared footer:** the woven band slides, the live stretch of cable draws towards the next club and a pulse repeats along it. GDG leaves on the right and returns to Programming on the left.
+- **Shared footer:** the woven band slides, the live stretch of cable draws towards the next stop and a pulse repeats along it. The clubs run from Programming to GDG and the board pages from Entropy to Resources. The last stop has no live stretch and links home instead.
 - **Programming:** paper feeds out of the printer and the banner prints by row. Strips unfold crease by crease, text prints by column and the judge types its example once.
-- **Technocrats:** the title sprays on and two parts snap off the frame. Steps assemble on scroll. A complete robot wakes, nods and waves.
+- **Technocrats:** the title sprays on and two parts snap off the frame. Steps assemble on scroll. A complete robot wakes, nods and waves. Parts follow the pointer while dragged, with only their own target showing, and spring to the robot or back to where they started.
 - **Mavericks:** contours spread from the global minimum, then a marble rolls. The route card marble follows the scroll.
-- **GDG:** overhead plugs drop in, sockets ring and the visitor's cord connects. Scrolling pushes the gamosa plug towards its socket.
+- **GDG:** overhead plugs drop in, sockets ring and the visitor's cord connects. The plug can be dragged and snaps to the socket under it, or swings back. The four desk switches slide and fade the member sockets to another palette. Scrolling pushes the gamosa plug towards its socket. Pressing “Join the chapter” seats its tip for 0.6 seconds before [LineIn](../src/clubs/LineIn.tsx) follows the link.
 
 The programming sheet moves during load, so ScrollTrigger refreshes when `feed` ends. Judge, marble and cord timers check reduced motion before starting.
 
@@ -55,7 +55,7 @@ Shared motion lives in `board()` in `clubMotion.ts` and at the end of `board.css
 
 - **Entropy:** 1,000 or so squares drift from their letter to a fixed random place. The seed is fixed so the server and browser draw the same word.
 - **Events:** the static redraws every 90 ms and pauses offscreen. Each empty month brings the figure closer.
-- **Projects:** lights fade per floor and reveal blinds, some with someone behind them.
+- **Projects:** lights fade per floor and reveal blinds, some with someone behind them. The basement door swings open about its left jamb when it scrolls into view and closes when it leaves the bottom of the window.
 - **Team:** the eye follows the pointer and blinks every five seconds. Cameras sway on the wire.
 - **Resources:** the chosen item falls into the hatch.
 
@@ -75,7 +75,9 @@ The homepage terminal, the judge log and the marble status keep a fixed or minim
 
 ## Poles
 
-`Poles.tsx` draws the masts and three wires for both the Gymkhana directory and the club strip at the foot of each page. Wires start at the crossarms and hang below them. In the strip each pole stops above its club's diamond, and the red stretch and its pulse follow the top wire behind the masts.
+`Poles.tsx` draws the masts and three wires for both the Gymkhana directory and the club strip at the foot of each page. Wires start at the crossarms and hang below them. In the strip each pole ends on the top tip of its page's diamond, and the red stretch and its pulse follow the top wire behind the masts.
+
+In every scene draw wires first, then `.pulse`, then the pole, so signals pass behind shafts, crossarms and braces. The homepage pole is its own `data-layer="pole"` above the cable signals. `WireNode` puts a still diamond on a wire. Take its position from the curve, and keep it clear of poles, headings and the edge of the screen.
 
 ## Reduced motion
 

@@ -60,7 +60,7 @@ export default async function Programming() {
         <path className="post" d="M634 60h12v34h-12zM-26 16h12v44h-12z" />
       </svg>
       <Arrival />
-      <WireNode x="calc(50% - 460px)" y="115.9px" />
+      <WireNode x="calc(50% - 433.1px)" y="96.3px" />
       <div className="case">
         <span className="status"><span className="lamp" aria-hidden="true" /><span className="ready">READY</span><span className="busy">PRINTING</span></span>
         <ClubNav sections={[['problem', 'Problem'], ['jobs', 'What we run'], ['queue', 'Queue'], ['join', 'Join']]} />

@@ -56,7 +56,9 @@ test('club poles keep wires clear of the names at every width', async ({ page })
       expect(poles).toHaveLength(stops)
       labels.forEach((label, i) => {
         // The top corner touches the foot of the pole, and the pole stops there.
-        expect(Math.abs(links[i].top - tips[i] - drawing.bottom)).toBeLessThan(.5)
+        const gap = links[i].top - tips[i] - drawing.bottom
+        expect(gap).toBeLessThanOrEqual(0)
+        expect(gap).toBeGreaterThan(-2)
         expect(label.top).toBeGreaterThan(links[i].bottom)
         expect(Math.abs((poles[i].left + poles[i].right) / 2 - (links[i].left + links[i].right) / 2)).toBeLessThan(1.5)
         // Only "GDG on Campus" has a space to wrap at.

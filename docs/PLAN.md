@@ -94,5 +94,18 @@
 - [ ] Update the homepage frame in Home.fig to the new heights.
 - [ ] Complete independent review and check on a physical phone.
 
+## 17. Site navigation, artwork and interactions
+From [issue #14](https://github.com/TechnicalBoard-IIITG/tech-board-website/issues/14).
+- [x] Pass every wire signal behind its pole, rest extra diamonds on the wires and hang each footer diamond from the foot of its pole. Move the homepage pole 40 units left with its wires.
+- [x] Give the five board pages their own footer line. It runs from Entropy to Resources and ends with a link home. The club line ends at GDG the same way.
+- [x] Space the dotted headings so letters, words and lines stay apart from 320px to 1920px. Capitalize the homepage entry links.
+- [x] Raise the Projects building and open its basement door on scroll.
+- [x] Drag the robot parts and the switchboard plug by mouse or touch, with the buttons still there. Remove the letter badges.
+- [x] Add four switches that recolor the member sockets. Blue, red and green on with yellow off gives the Google colors.
+- [x] Seat the plug in its socket before “Join the chapter” opens the chapter page.
+- [x] Verify both builds and all 129 browser tests. Viewed the pages at 390, 1440 and 1920px.
+- [ ] Update the matching frames in Home.fig.
+- [ ] Complete independent review and check dragging on a physical phone.
+
 ## Later
 Tahoor can extend the motion with the optional network diagram or ambient sound. Replace pending announcements and role contacts when supplied. Add future pages to the design and test plan in the same PR.
