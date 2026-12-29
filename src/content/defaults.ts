@@ -113,12 +113,12 @@ export const defaults: Content = {
     address: 'IIIT Guwahati, Bongora\nGuwahati 781015, Assam',
     roles: [{ role: 'Faculty coordinator', name: '', photo: '' }, { role: 'General secretary', name: '', photo: '' }],
   },
-  events: [
+  events: ([
     { title: 'From Boot to Shell', host: 'GDG on Campus', month: 'October', year: '2026', details: '' },
     { title: 'Google Cloud Quiz and Skill Showdown', host: 'GDG on Campus', month: 'May', year: '2026', details: '' },
     { title: 'TechSprint Hackathon: Final Pitching Showdown', host: 'GDG on Campus', month: 'January', year: '2026', details: '' },
     { title: 'Mastering GitHub Basics: hands-on workshop', host: 'GDG on Campus', month: 'January', year: '2026', details: '' },
-  ],
+  ]).map(event => ({ ...event, signup: 'Closed', seats: '', closes: '', id: '' })),
   projects: [],
   resources: ([
     ['Programming', 'Start here', 'USACO Guide', 'A free roadmap of tutorials and problems, from beginner to advanced.', 'https://usaco.guide/'],

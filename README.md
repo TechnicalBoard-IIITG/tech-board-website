@@ -25,7 +25,13 @@ Open the URL printed by Next.js. The site uses React, TypeScript and CSS, with W
 pnpm dev:server
 ```
 
+On Windows, first run `pnpm config set script-shell "C:\Program Files\Git\bin\bash.exe"`, because the server scripts use shell syntax.
+
 Open `http://localhost:3001/admin`. Saves appear on the next page load, and earlier versions can be restored. The GitHub Pages preview is static, so it has no admin and always shows the [built-in content](src/content/defaults.ts). See the [deployment guide](docs/DEPLOYMENT.md) to host the editable site.
+
+## Event registration
+
+In `/admin`, open Events and set an event's Registration to Open. You can also set the number of places and a closing time. The events page then shows a form asking for a name and an `@iiitg.ac.in` email. Signed-in editors see and remove registrations at `/admin/registrations`. The static preview has no registration. See the [API notes](docs/API.md) for the rules and limits.
 
 ## Verify changes
 

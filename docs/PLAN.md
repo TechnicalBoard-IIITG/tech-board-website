@@ -77,5 +77,14 @@
 - [ ] Add confirmed projects, photos, coordinators, event dates and Entropy sponsors.
 - [ ] Add a named frame per board page to Home.fig.
 
+## 15. Event registration
+- [x] Let editors open registration for an event, with optional places and closing time, in `/admin`. Older saves and the static export keep working.
+- [x] Register a student from the events page with a name and institute email. The database holds the limit and stops repeats. See the [API notes](API.md).
+- [x] List and remove registrations at `/admin/registrations`, for signed-in editors only.
+- [x] Rename `judge.ts`, which clashed with `Judge.tsx` and broke the build on Windows.
+- [ ] Check two servers on one database, and phone and desktop layouts.
+- [ ] Decide whether registration needs verified institute sign-in, and how long to keep student lists.
+- [ ] Add the registration section to the Events frame in Home.fig.
+
 ## Later
 Tahoor can extend the motion with the optional network diagram or ambient sound. Replace pending announcements and role contacts when supplied. Add future pages to the design and test plan in the same PR.

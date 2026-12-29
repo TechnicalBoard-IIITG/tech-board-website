@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { mkdir } from 'node:fs/promises'
 import { connection as request } from 'next/server'
 import { cache } from 'react'
@@ -21,15 +22,18 @@ let connection: Promise<Client> | undefined
 
 async function connect(url: string) {
   const { createClient } = await import('@libsql/client')
-  const folder = /^file:(.*)\/[^/]+$/.exec(url)?.[1]
+  const folder = /^file:(.*)[\\/][^\\/]+$/.exec(url)?.[1]
   if (folder) await mkdir(folder, { recursive: true })
-  const client = createClient({ url, authToken: process.env.DATABASE_AUTH_TOKEN })
+  const client = createClient({ url, authToken: process.env.DATABASE_AUTH_TOKEN, timeout: 5000 })
   await client.execute(`CREATE TABLE IF NOT EXISTS revisions (
     version INTEGER PRIMARY KEY, saved_at TEXT NOT NULL, content TEXT NOT NULL)`)
+  await client.execute(`CREATE TABLE IF NOT EXISTS registrations (
+    event TEXT NOT NULL, email TEXT NOT NULL, name TEXT NOT NULL, created_at TEXT NOT NULL,
+    PRIMARY KEY (event, email))`)
   return client
 }
 
-function database() {
+export function database() {
   const url = databaseUrl()
   if (!url) throw new Error('No database is configured.')
   connection ??= connect(url).catch(error => {
@@ -65,6 +69,16 @@ export const getContent = cache(async () => {
     return defaults
   }
 })
+
+// Gives new events an id, and copies of an event their own.
+export function nameEvents(content: Content): Content {
+  const seen = new Set<string>()
+  return { ...content, events: content.events.map(event => {
+    const id = event.id && !seen.has(event.id) ? event.id : randomUUID()
+    seen.add(id)
+    return { ...event, id }
+  }) }
+}
 
 // Every save adds a revision. The version check stops two people overwriting
 // each other: the insert only happens on top of the version that was edited.

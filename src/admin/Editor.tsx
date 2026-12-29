@@ -49,6 +49,8 @@ function Input({ field, path, value, errors, change }: { field: Field, path: str
     </fieldset>
   }
 
+  if (field.type === 'text' && field.hidden) return null
+
   const shared = {
     id: path, value, 'aria-invalid': Boolean(error), 'aria-describedby': error || hint ? path + '-note' : undefined,
     onChange: (event: { target: { value: string } }) => change(path, event.target.value),
@@ -57,7 +59,8 @@ function Input({ field, path, value, errors, change }: { field: Field, path: str
     <label htmlFor={path}>{field.label}</label>
     {field.type === 'choice' ? <select {...shared}>{field.options.map(option => <option key={option}>{option}</option>)}</select>
       : field.long ? <textarea rows={3} {...shared} />
-        : <input type="text" inputMode={field.format === 'year' ? 'numeric' : field.format} {...shared} />}
+        : field.format === 'time' ? <input type="datetime-local" {...shared} />
+          : <input type="text" inputMode={field.format === 'url' || field.format === 'email' ? field.format : field.format && 'numeric'} {...shared} />}
     {(error || hint) && <p id={path + '-note'} className={error ? 'problem' : 'hint'}>{error || hint}</p>}
   </div>
 }
@@ -156,6 +159,7 @@ export function Editor({ saved, revisions: past }: { saved: Saved, revisions: Re
         <option value="">{revisions.length ? 'Choose' : 'None yet'}</option>
         {revisions.map(({ version, savedAt }) => <option key={version} value={version}>{version}: {time(savedAt)}</option>)}
       </select></label>
+      <a href={base + '/admin/registrations'} target="_blank">Registrations</a>
       <a href={homePath} target="_blank">View site</a>
       <button type="button" disabled={busy} onClick={leave}>Sign out</button>
       <button className="primary" disabled={busy || !dirty}>Save</button>

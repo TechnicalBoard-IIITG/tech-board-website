@@ -2,7 +2,7 @@ import { months } from './index'
 
 // One description of the content drives both the admin form and validation.
 
-export type Text = { type: 'text', label: string, hint?: string, long?: boolean, optional?: boolean, max?: number, format?: 'url' | 'email' | 'year' }
+export type Text = { type: 'text', label: string, hint?: string, long?: boolean, optional?: boolean, max?: number, hidden?: boolean, format?: 'url' | 'email' | 'student' | 'year' | 'count' | 'time' }
 export type Choice = { type: 'choice', label: string, options: readonly string[] }
 export type List = { type: 'list', label: string, hint?: string, item: string, of: Field, min?: number, max: number }
 export type Group = { type: 'group', label: string, hint?: string, fields: Record<string, Field> }
@@ -54,6 +54,11 @@ export const contentFields = group('Website content', {
     month: { type: 'choice', label: 'Month', options: months },
     year: text('Year', { optional: true, format: 'year', hint: 'Leave empty while the date is not confirmed.' }),
     details: text('Day, time and room', { optional: true }),
+    signup: { type: 'choice', label: 'Registration', options: ['Closed', 'Open'] },
+    seats: text('Places', { optional: true, format: 'count', hint: 'Leave empty for no set limit.' }),
+    closes: text('Registration closes', { optional: true, format: 'time', hint: 'Indian time. Leave empty to close it by hand. It always closes when the event’s month is over.' }),
+    // Registrations point at this. The server fills it in on the first save.
+    id: text('Id', { optional: true, hidden: true }),
   }), 60, { hint: 'Shown on the events page and in the homepage terminal. Events move to the past once their month is over.' }),
   projects: list('Projects', 'project', group('Project', {
     name: text('Name', { max: 60 }),
@@ -95,6 +100,12 @@ export const contentFields = group('Website content', {
   }), 200),
 })
 
+export const registrationFields = group('Registration', {
+  event: text('Event'),
+  name: text('Name'),
+  email: text('Institute email', { format: 'student' }),
+})
+
 export type Errors = Record<string, string>
 
 export function empty(field: Field): unknown {
@@ -114,6 +125,9 @@ function checkText(field: Text, value: string) {
   if (!value) return field.optional ? '' : 'Fill this in.'
   if (value.length > max) return `Use ${max} characters or fewer.`
   if (field.format === 'year' && !/^20\d\d$/.test(value)) return 'Enter a year such as 2027.'
+  if (field.format === 'count' && !/^[1-9]\d{0,3}$/.test(value)) return 'Enter a number from 1 to 9999.'
+  if (field.format === 'time' && !(/^20\d\d-\d\d-\d\dT\d\d:\d\d$/.test(value) && Date.parse(value))) return 'Enter a date and time.'
+  if (field.format === 'student' && !/^[a-z0-9._-]+@iiitg\.ac\.in$/.test(value)) return 'Use your institute email, ending in @iiitg.ac.in.'
   if (field.format === 'email' && !/^[^\s@<>"?&]+@[^\s@<>"?&]+\.[^\s@<>"?&]+$/.test(value)) return 'Enter an email address.'
   if (field.format === 'url') {
     // Only web addresses, so a saved link can never run a script.
@@ -156,6 +170,10 @@ export function check(field: Field, value: unknown, path = '', errors: Errors = 
 
 // Older saves can miss fields added since. Take those from the defaults.
 export function fill(field: Field, value: unknown, fallback: unknown): unknown {
+  if (field.type === 'list' && field.of.type === 'group' && Array.isArray(value)) {
+    const blank = empty(field.of) as object
+    value = value.map(item => isRecord(item) ? { ...blank, ...item } : item)
+  }
   if (field.type !== 'group') return Object.keys(check(field, value).errors).length ? fallback : value
   const source = isRecord(value) ? value : {}
   const spare = fallback as Record<string, unknown>

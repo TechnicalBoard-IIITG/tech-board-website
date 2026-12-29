@@ -6,6 +6,7 @@ The site runs in one of two ways.
 | --- | --- | --- |
 | Pages | All | All |
 | `/admin` editing | No | Yes |
+| Event registration | No | Yes |
 | Content | [Built-in defaults](../src/content/defaults.ts) | Database |
 | Build | `pnpm build` | `pnpm build:server` |
 | Host | GitHub Pages, already running | Vercel and Turso, or a college server |
@@ -42,7 +43,7 @@ turso db show techboard --url
 turso db tokens create techboard
 ```
 
-Turso picks the region closest to you. Keep the URL and token for step 3. The site creates its own table on first use.
+Turso picks the region closest to you. Keep the URL and token for step 3. The site creates its own tables on first use.
 
 ### 2. Import the project
 
@@ -162,6 +163,7 @@ sudo systemctl restart techboard
 
 - [ ] Sign in at `/admin`, change one line, save, and see it on the site.
 - [ ] Restore the earlier version from “Earlier versions”.
+- [ ] Open registration for a test event, register from a phone, then delete the list at `/admin/registrations`.
 - [ ] Replace “To be announced” with confirmed names, dates and links. Fill in projects and photos.
 - [ ] Open every page on a phone and a laptop.
 - [ ] Send a test message to the contact address.
@@ -171,6 +173,8 @@ sudo systemctl restart techboard
 ## Looking after it
 
 **Back up Turso** before big edits: `turso db shell techboard .dump > techboard.sql`. `/admin` also lists the last 20 saves.
+
+**Protect student data.** The database and every backup hold the names and emails of registered students. Limit who can open them, delete each list at `/admin/registrations` once the event is over, and delete old backups.
 
 **Change the password** when the board changes: update `ADMIN_PASSWORD`, then redeploy or restart. Everyone is signed out.
 
