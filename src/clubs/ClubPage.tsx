@@ -7,6 +7,7 @@ import { clubList, clubPath, homePath, boardPages, boardPath, type BoardPageId, 
 import { getContent } from '../content/store'
 import { Arrival } from './Arrival'
 import { ClubMotion } from './clubMotion'
+import { armHeight, Poles, wireDip } from './Poles'
 import { SignalHandoff } from './SignalHandoff'
 import './club.css'
 
@@ -20,9 +21,9 @@ export function ClubNav({ sections }: { sections: [string, string][] }) {
   </nav>
 }
 
-// Poles stand at the centre of four equal columns in a 1440 unit wide drawing.
-const poles = [180, 540, 900, 1260]
-const span = (from: number, to: number) => `M${from} 40Q${(from + to) / 2} 104 ${to} 40`
+// One pole per club, at the centre of four equal columns.
+const spacing = 250
+const span = (from: number) => `M${125 + from * spacing} ${armHeight}q${spacing / 2} ${wireDip} ${spacing} 0`
 
 async function Wire({ id }: { id: PageId }) {
   const clubs = clubList(await getContent())
@@ -32,9 +33,7 @@ async function Wire({ id }: { id: PageId }) {
   const nextBoard = boardIndex < 0 ? undefined : boardPages[boardIndex + 1]
   const next = clubs[(current + 1) % clubs.length]
   // The last club leaves on the right and comes back in on the left.
-  const route = current < 0 ? [span(-180, 180)] : current < poles.length - 1
-    ? [span(poles[current], poles[current + 1])]
-    : [span(1260, 1620), span(-180, 180)]
+  const route = current === clubs.length - 1 ? [span(current), span(-1)] : [span(current)]
 
   return <footer className="wire">
     <div className="weave" aria-hidden="true" />
@@ -43,11 +42,12 @@ async function Wire({ id }: { id: PageId }) {
       <strong>{nextBoard ?? next.short}</strong>
     </a>
     <nav aria-label="Clubs">
-      <svg viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
-        <path d={[-180, ...poles].map(x => span(x, x + 360)).join('')} />
-        <g className="route">{route.map(d => <path key={d} d={d} />)}</g>
-        {route.map((d, i) =>
-          <path key={d} className="pulse" d={d} pathLength="100" style={{ '--leg': i } as CSSProperties} />)}
+      <svg viewBox="0 0 1000 130" preserveAspectRatio="none" aria-hidden="true">
+        <Poles id="club-mast" first={125} spacing={spacing} count={clubs.length} height={130}>
+          <g className="route">{route.map(d => <path key={d} d={d} vectorEffect="non-scaling-stroke" />)}</g>
+          {route.map((d, i) =>
+            <path key={d} className="pulse" d={d} pathLength="100" style={{ '--leg': i } as CSSProperties} />)}
+        </Poles>
       </svg>
       <ul>
         {clubs.map(club => <li key={club.id}>
