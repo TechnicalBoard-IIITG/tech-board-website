@@ -104,7 +104,8 @@ function gdg() {
   // Scrolling pushes the plug home. It meets the socket at the end.
   const line = document.querySelector('.line-in')!
   gsap.fromTo('.plug', { xPercent: -55 }, { xPercent: 0, ease: 'none', scrollTrigger: scrub(line, 'top 100%', 'top 60%') })
-  gsap.fromTo('.ring', { scale: 1 }, { keyframes: { scale: [1, 1.25, 1] }, duration: 0.4, scrollTrigger: enter(line, 60) })
+  // Each half on its own, or the near side could not stay above the plug.
+  gsap.fromTo('.ring svg', { scale: 1 }, { keyframes: { scale: [1, 1.25, 1] }, duration: 0.4, scrollTrigger: enter(line, 60) })
 }
 
 function shared() {
