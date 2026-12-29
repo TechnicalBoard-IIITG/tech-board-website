@@ -55,5 +55,5 @@ pnpm test
 - Change text in `/admin`, or edit the [built-in content](src/content/defaults.ts). To add an editable field, update its [type](src/content/index.ts), default and [form field](src/content/fields.ts). Edit [homepage sections](src/app/page.tsx) in code. Confirm dates and role holders with the board before replacing pending announcements.
 - Edit the club and board pages in [src/app](src/app). Their drawings, controls and styles are in [src/clubs](src/clubs) and [src/board](src/board).
 - Keep [terminal commands](src/Terminal.tsx) and their help text in sync. Cover new behavior in [browser tests](tests).
-- Open [Home.fig](docs/Home.fig) in OpenPencil with Workbench and IBM Plex Mono installed. The 1440 × 5477 desktop frame has six sections with editable text over artwork extracted from the supplied PDF. Add a named frame for each new page.
+- Open [Home.fig](docs/Home.fig) in OpenPencil with Workbench and IBM Plex Mono installed. The 1440 × 5141 desktop frame has six sections with editable text over artwork extracted from the supplied PDF. Add a named frame for each new page.
 - Follow the [plan](docs/PLAN.md) and [agent guide](docs/AGENTS.md). Open a PR for substantial changes. GitHub Actions checks PRs and main. The [deployment guide](docs/DEPLOYMENT.md) covers college-owned Vercel previews, releases and rollback.
