@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { judge, type Line } from './judge'
+import { judge, type Line } from './verdict'
 import { onceVisible, prefersStill } from './still'
 
 const example = '2*k-1'

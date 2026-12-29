@@ -29,7 +29,7 @@ export type Club = {
 }
 export type Line = { name: string, title: string, when: string, about: string }
 export type Resource = { drawer: string, kind: string, title: string, about: string, url: string }
-export type BoardEvent = { title: string, host: string, month: string, year: string, details: string }
+export type BoardEvent = { title: string, host: string, month: string, year: string, details: string, signup: string, seats: string, closes: string, id: string }
 export type Project = { club: string, name: string, about: string, makers: string, year: string, photo: string, url: string }
 export type Content = {
   intro: string
@@ -56,6 +56,10 @@ const position = ({ month, year }: BoardEvent) => Number(year) * 12 + months.ind
 // An event stays upcoming until its month is over, or while its year is unknown.
 export const isPast = (event: BoardEvent, now = new Date()) =>
   Boolean(event.year) && position(event) < now.getFullYear() * 12 + now.getMonth()
+// Closing times are written in Indian time, wherever the server runs.
+const indianTime = () => new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 16)
+export const isOpen = (event: BoardEvent) =>
+  Boolean(event.id) && event.signup === 'Open' && !isPast(event) && (!event.closes || indianTime() < event.closes)
 export const newestFirst = (events: BoardEvent[]) => events.toSorted((a, b) => position(b) - position(a))
 export const clubList = (content: Content) => clubIds.map(id => ({ id, ...content.clubs[id] }))
 export const boards = (content: Content) => ({

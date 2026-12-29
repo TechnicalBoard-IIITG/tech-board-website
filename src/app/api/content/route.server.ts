@@ -1,7 +1,7 @@
 import { sameOrigin, signedIn } from '../../../admin/session'
 import { check, contentFields } from '../../../content/fields'
 import type { Content } from '../../../content'
-import { canStore, listRevisions, readContent, saveContent } from '../../../content/store'
+import { canStore, listRevisions, nameEvents, readContent, saveContent } from '../../../content/store'
 
 export const dynamic = 'force-dynamic'
 const refuse = (error: string, status: number) => Response.json({ error }, { status })
@@ -26,7 +26,8 @@ export async function PUT(request: Request) {
   if (!body || !Number.isInteger(body.version)) return refuse('Send content and the version it was based on.', 400)
   const { value, errors } = check(contentFields, body.content)
   if (Object.keys(errors).length) return Response.json({ error: 'Some fields need fixing.', errors }, { status: 422 })
-  const saved = await saveContent(value as Content, body.version as number)
+  const content = nameEvents(value as Content)
+  const saved = await saveContent(content, body.version as number)
   if (!saved) return refuse('Someone else saved while you were editing. Copy your changes, reload and add them again.', 409)
-  return Response.json({ ...saved, content: value, revisions: await listRevisions() })
+  return Response.json({ ...saved, content, revisions: await listRevisions() })
 }

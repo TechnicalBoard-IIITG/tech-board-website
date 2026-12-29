@@ -155,6 +155,18 @@ body { background: #17131f }
 #log li > :first-child { flex: 0 0 10ch; color: #b9b1c6 }
 #log li > strong { flex: 1 1 280px; font-weight: 400 }
 #log li > :last-child { flex: 0 1 15ch; color: #b9b1c6 }
+#register form { display: grid; gap: 18px; max-width: 640px; margin-top: 20px }
+#register fieldset { min-width: 0; display: grid; gap: 10px; margin: 0; padding: 0; border: 0 }
+#register legend { padding: 0 0 8px }
+#register fieldset label { display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 10px 16px; border: 1px solid #6d637f; cursor: pointer }
+#register fieldset label:has(:checked) { border-color: var(--rose); background: #2b2438 }
+#register fieldset label:has(:disabled) { color: #b9b1c6; cursor: default }
+#register fieldset span { min-width: 0; overflow-wrap: anywhere }
+#register [type="radio"] { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--rose) }
+#register :is([name="name"], [name="email"]) { display: block; width: 100%; height: 48px; margin-top: 6px; padding: 0 16px; border: 0; border-radius: 0; background: var(--screen); color: var(--ink) }
+#register input::placeholder { color: #4d4860; opacity: 1 }
+#register form .button { width: fit-content }
+#register [role="status"] { min-height: 1.6em }
 
 /* Projects */
 .projects .hero { background: none }
