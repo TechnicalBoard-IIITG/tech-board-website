@@ -48,6 +48,9 @@ export async function signOut() {
   (await cookies()).delete(name)
 }
 
+// The nearest proxy adds the last address. Earlier ones can be made up.
+export const address = (request: Request) => request.headers.get('x-forwarded-for')?.split(',').at(-1)!.trim() ?? 'local'
+
 // Browsers send Origin on every write. Reject writes started by another site.
 export function sameOrigin(request: Request) {
   const origin = request.headers.get('origin')
