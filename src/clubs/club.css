@@ -102,7 +102,8 @@ button { cursor: pointer }
 @media (max-width: 42rem) {
   .club nav .home { width: 100% }
   .wire li { font-size: clamp(.6875rem, 3.2vw, .875rem) }
-  .wire li a > span:last-child { padding-inline: .125rem }
+  /* Linux rounds letters up to 7px, so an 11 letter name needs 77 of the 80px at 320px. */
+  .wire li a > span:last-child { max-width: calc(100% - 2px); padding-inline: 0 }
 }
 
 @media (prefers-reduced-motion: no-preference) {

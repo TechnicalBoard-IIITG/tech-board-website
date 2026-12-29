@@ -56,6 +56,8 @@ test('club poles keep wires clear of the names at every width', async ({ page })
         expect(links[i].top).toBeGreaterThanOrEqual(drawing.bottom - 1)
         expect(label.top).toBeGreaterThan(links[i].bottom)
         expect(Math.abs((poles[i].left + poles[i].right) / 2 - (links[i].left + links[i].right) / 2)).toBeLessThan(1.5)
+        // Only "GDG on Campus" has a space to wrap at.
+        if (i < 3) expect(label.bottom - label.top).toBeLessThan(36)
         if (i) expect(label.left).toBeGreaterThan(labels[i - 1].right)
       })
       expect(labels[3].right).toBeLessThanOrEqual(width)
