@@ -25,7 +25,7 @@ const recipes: Record<string, Recipe> = {
   python: { file: 'main.py', compile: 'python3 -m py_compile main.py', artifact: 'main.py', run: ['/usr/bin/python3', 'main.py'] },
   java: {
     file: 'Main.java', artifact: 'main.jar', run: ['/usr/bin/java', '-Xmx160m', '-XX:+UseSerialGC', '-XX:TieredStopAtLevel=1', '-cp', 'main.jar', 'Main'],
-    compile: 'javac -J-Xmx256m -J-XX:+UseSerialGC -proc:none -d classes Main.java && jar cf main.jar -C classes .',
+    compile: 'javac -J-Xmx256m -J-XX:+UseSerialGC -proc:none -d classes Main.java && cd classes && python3 -m zipfile -c ../main.jar *',
   },
   typescript: {
     file: 'main.ts', artifact: 'main.js', run: ['/usr/local/bin/node', 'main.js'],
@@ -57,7 +57,7 @@ async function call(path: string, body?: object, method = 'POST') {
 
 async function execute(command: object): Promise<Reply> {
   const [reply] = await (await call('/run', { cmd: [{
-    env: ['PATH=/usr/local/bin:/usr/bin:/bin', 'HOME=/tmp', 'LANG=C.UTF-8', 'DOTNET_EnableDiagnostics=0', 'DOTNET_CLI_TELEMETRY_OPTOUT=1'],
+    env: ['PATH=/usr/local/bin:/usr/bin:/bin', 'HOME=/tmp', 'LANG=C.UTF-8', 'DOTNET_EnableDiagnostics=0', 'DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1', 'DOTNET_CLI_TELEMETRY_OPTOUT=1'],
     procLimit: 64,
     ...command,
   }] })).json() as Reply[]
@@ -90,7 +90,7 @@ async function compileAndRun(id: string, source: string, input: string): Promise
     })
     return {
       status: failures[ran.status] ?? 'ok', code: ran.exitStatus, ms: Math.round(ran.time / 1e6),
-      stdout: ran.files?.stdout ?? '', stderr: ran.files?.stderr ?? '',
+      stdout: (ran.files?.stdout ?? '').slice(0, outputLimit), stderr: (ran.files?.stderr ?? '').slice(0, outputLimit),
     }
   } finally {
     // The runner also drops leftovers by itself after a few minutes.

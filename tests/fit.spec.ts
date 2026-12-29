@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test'
 // to stay inside short windows, so only a limit applies to them.
 const pages: Record<string, { fixed: string[], scaled: string[] }> = {
   '/': { fixed: ['.intro', '#clubs', '#entropy', '#gymkhana', '#contact'], scaled: ['.campus'] },
-  '/programming': { fixed: ['.printer', '.paper > header', '#problem', '#jobs', '#queue', '#join', '.wire'], scaled: [] },
+  '/programming': { fixed: ['.printer', '.paper > header', '#compiler', '#jobs', '#queue', '#join', '.wire'], scaled: [] },
   '/technocrats': { fixed: ['.technocrats > header', '#steps', '.cautions', '#box', '#join', '.wire'], scaled: ['#kit'] },
   '/mavericks': { fixed: ['.marble-controls', '#key', '#route', '#join', '.wire'], scaled: ['#map'] },
   '/gdg': { fixed: ['.gdg > header', '#directory', '#join', '.wire'], scaled: ['#exchange'] },

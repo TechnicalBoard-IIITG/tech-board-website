@@ -13,7 +13,7 @@ services:
       ES_AUTH_TOKEN: ${COMPILER_KEY:?Set COMPILER_KEY in runner/.env}
     command: [
       -http-addr=:5050, -parallelism=4, -no-fallback, -release,
-      -output-limit=32m, -copy-out-limit=32m, -file-timeout=5m, -open-file-limit=256,
+      -output-limit=32m, -copy-out-limit=32m, -file-timeout=5m, -container-cred-start=10000, -open-file-limit=256,
     ]
     # Boxing programs in needs these. It avoids --privileged, but SYS_ADMIN is still strong.
     cap_drop: [ALL]

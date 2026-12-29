@@ -123,10 +123,38 @@ test('the machine vends, surprises and searches its stock', async ({ page }) => 
   await expect(page.getByText('Nothing by that name.')).toBeVisible()
 })
 
-test('club pages drop something from their own shelf', async ({ page }) => {
-  await page.goto('/technocrats')
-  await page.getByRole('link', { name: 'open resources' }).click()
-  await expect(page.locator('.hatch [role="status"]')).toContainText('Tinkercad Circuits')
+test('each club and its resources link to each other', async ({ page }) => {
+  for (const [id, item] of [['programming', 'USACO Guide'], ['technocrats', 'Tinkercad Circuits'], ['mavericks', 'Kaggle Learn'], ['gdg', 'Learn Git Branching']]) {
+    await page.goto('/' + id)
+    await expect(page.getByRole('link', { name: 'Resources', exact: true }).first()).toHaveAttribute('href', '/resources#' + id)
+    await page.locator('.ways a').last().click()
+    await expect(page.locator('.hatch [role="status"]')).toContainText(item)
+    const group = page.locator('#' + id)
+    await expect(group.getByRole('heading')).toBeInViewport()
+    await expect(group.locator('.back')).toHaveAttribute('href', '/' + id)
+  }
+})
+
+test('a link to a group lifts the search that hides it', async ({ page }) => {
+  await page.goto('/resources')
+  await page.getByLabel('~ $ grep').fill('robots')
+  await expect(page.locator('#gdg li')).toHaveCount(0)
+  await page.locator('.shelf').getByRole('link', { name: 'GDG on Campus' }).click()
+  await expect(page.locator('#gdg li')).toHaveCount(5)
+  await expect(page.locator('#gdg').getByRole('heading')).toBeInViewport()
+})
+
+test('resources arrive down the wire once and can be used at once', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 700 })
+  await page.goto('/resources')
+  const group = page.locator('#technocrats')
+  const cover = () => group.locator('li').first().evaluate(row => Number(getComputedStyle(row).getPropertyValue('--cover')))
+  expect(await cover()).toBe(1)
+  const height = (await group.boundingBox())!.height
+  await group.scrollIntoViewIfNeeded()
+  await group.getByRole('link', { name: 'Tinkercad Circuits' }).click({ trial: true })
+  await expect.poll(cover).toBe(0)
+  expect((await group.boundingBox())!.height).toBe(height)
 })
 
 for (const width of [320, 390, 768, 1440]) {

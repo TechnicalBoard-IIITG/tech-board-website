@@ -5,7 +5,7 @@ import { registerHooks } from 'node:module'
 import type { Outcome } from '../src/compiler/languages.ts'
 
 // The app's imports have no file endings, which Node alone does not accept.
-registerHooks({ resolve: (name, context, next) => next(/^\.\.?\/.*\/?[a-z]+$/.test(name) ? name + '.ts' : name, context) })
+registerHooks({ resolve: (name, context, next) => next(name === './languages' ? name + '.ts' : name, context) })
 const { languages } = await import('../src/compiler/languages.ts')
 const { run, hasRunner, Busy } = await import('../src/compiler/run.ts')
 assert(hasRunner(), 'Set COMPILER_URL and COMPILER_KEY.')
@@ -41,17 +41,19 @@ for (const { id, starter } of languages) {
   })
   await check(`${id} reports a compile error`, id, 'this is ( not a program', '', ({ status, stderr }) => {
     assert.equal(status, 'compile')
-    assert(stderr.length)
+    assert.match(stderr, /error|expected/i)
+    assert.doesNotMatch(stderr, /Process terminated|hit a limit/)
   })
   await check(`${id} reports a crash`, id, crashes[id], '', status('runtime'))
 }
 await check('typescript checks types', 'typescript', 'const n: number = "one"', '', status('compile'))
 
 // The limits must hold before anything nastier is tried.
+const before = failed
 await check('stops an endless loop', 'c', 'int main(void) { for (volatile int i = 0;; i++); }', '', status('time'))
 await check('stops a sleeper', 'python', 'import time\ntime.sleep(60)', '', status('time'))
 await check('stops a memory hog', 'c', '#include <stdlib.h>\n#include <string.h>\nint main(void) { for (;;) memset(malloc(1 << 20), 1, 1 << 20); }', '', status('memory'))
-assert(!failed, 'The limits are not working. Stopped before the hostile programs.')
+assert(failed === before, 'The limits are not working. Stopped before the hostile programs.')
 
 await check('stops a flood of output', 'c', '#include <stdio.h>\nint main(void) { for (;;) puts("flood"); }', '', outcome => {
   status('output', 'time')(outcome)

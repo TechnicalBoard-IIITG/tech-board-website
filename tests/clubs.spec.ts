@@ -1,3 +1,4 @@
+import { languages } from '../src/compiler/languages'
 import { expect, test, type Page } from '@playwright/test'
 
 const clubs = [
@@ -179,36 +180,59 @@ test.describe('without JavaScript', () => {
   })
 })
 
-test('the judge accepts, rejects and explains formulas', async ({ page }) => {
+test('each language keeps its draft and colors the paper', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/programming')
-  const input = page.getByLabel('creases(k) =')
-  const log = page.getByRole('log')
-  for (const [formula, result] of [
-    ['2^k - 1', 'ACCEPTED'],
-    ['2^k', 'Expected 1, got 2.'],
-    ['k^2', 'WRONG ANSWER ON TEST 2'],
-    ['2^(k', 'the formula ends too early'],
-    ['<b>1</b>', 'unexpected "<"'],
-  ]) {
-    await input.fill(formula)
-    await input.press('Enter')
-    await expect(log).toContainText(result)
+  const language = page.getByLabel('Language')
+  const code = page.getByLabel('Code')
+  await code.fill('// mine')
+  const seen = new Set<string>()
+  for (const { id, starter } of languages) {
+    await language.selectOption(id)
+    await expect(code).toHaveValue(id === 'cpp' ? '// mine' : starter)
+    const { band, tone, paper } = await page.locator('.paper').evaluate(el => {
+      const style = getComputedStyle(el)
+      return { band: style.getPropertyValue('--band'), tone: style.getPropertyValue('--tone'), paper: style.backgroundImage }
+    })
+    expect(paper).toContain(band)
+    seen.add(band + tone)
   }
-  await expect(log.locator('b')).toHaveCount(0)
+  expect(seen.size).toBe(9)
+  await language.selectOption('cpp')
+  await expect(code).toHaveValue('// mine')
+  await page.getByRole('button', { name: 'Start again' }).click()
+  await expect(code).toHaveValue(languages[0].starter)
 })
 
-test('a submission interrupts the printing example', async ({ page }) => {
+test('every language color is easy to read', () => {
+  const light = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+    return .2126 * r + .7152 * g + .0722 * b
+  }
+  const contrast = (a: string, b: string) => {
+    const [low, high] = [light(a), light(b)].sort((x, y) => x - y)
+    return (high + .05) / (low + .05)
+  }
+  for (const { name, band, tone } of languages) {
+    // Tone on both papers and under white, then ink, red, green and grey on the band.
+    for (const [a, b] of [[tone, band], [tone, '#faf9f1'], [tone, '#ffffff'], ['#141b22', band], ['#a81e1a', band], ['#1c5a2c', band], ['#56605c', band]]) {
+      expect(contrast(a, b), `${name} ${a} on ${b}`).toBeGreaterThanOrEqual(4.5)
+    }
+  }
+})
+
+test('the editor indents, lets the keyboard leave and says why it cannot run', async ({ page }) => {
   await page.goto('/programming')
-  const log = page.getByRole('log')
-  await page.locator('.sheet').evaluate(sheet => Promise.all(sheet.getAnimations().map(({ finished }) => finished)))
-  await log.scrollIntoViewIfNeeded()
-  await expect(log).toHaveAttribute('aria-busy', 'true')
-  await expect(page.locator('.busy')).toBeVisible()
-  await page.getByLabel('creases(k) =').fill('2^k-1')
-  await page.keyboard.press('Enter')
-  await expect(log).toContainText('ACCEPTED')
-  await expect(log).toHaveAttribute('aria-busy', 'false')
+  const code = page.getByLabel('Code')
+  await expect(page.getByRole('button', { name: 'Run', exact: true })).toBeDisabled()
+  await expect(page.locator('#no-run')).toBeVisible()
+  await code.fill('')
+  await code.press('Tab')
+  await expect(code).toHaveValue('    ')
+  await expect(code).toBeFocused()
+  await code.press('Escape')
+  await code.press('Tab')
+  await expect(page.getByLabel('Input')).toBeFocused()
 })
 
 test('the robot can be built and taken apart', async ({ page }) => {
