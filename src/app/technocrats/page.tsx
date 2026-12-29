@@ -52,7 +52,7 @@ export default async function Technocrats() {
   return <ClubPage id="technocrats">
     <PartShapes />
     <header className="panel">
-      <ClubNav sections={[['kit', 'The kit'], ['steps', 'Steps'], ['box', 'In the box'], ['join', 'Join']]} />
+      <ClubNav sections={[['kit', 'The kit'], ['steps', 'Steps'], ['box', 'In the box'], ['join', 'Join']]} club="technocrats" />
       <div className="line">
         <svg viewBox="0 0 1440 90" aria-hidden="true">
           <g fill="none" stroke="#16285a" strokeWidth="2"><path d="M-20 34Q700 100 1360 32" /><path d="M-20 18Q700 82 1408 32" /><path d="M1360 32Q1420 52 1470 40" /><path d="M1408 32Q1440 42 1470 30" /></g>

@@ -10,11 +10,14 @@ import { armHeight, Poles, wireDip } from './Poles'
 import './club.css'
 
 export type PageId = ClubId | BoardPageId
+const resourcesOf = (id: PageId) => `${boardPath('resources')}#${id}`
 
-export function ClubNav({ sections }: { sections: [string, string][] }) {
+// `club` adds a way to that club's part of the resources page.
+export function ClubNav({ sections, club }: { sections: [string, string][], club?: ClubId }) {
   return <nav aria-label="Main">
     <a className="home" href={homePath}><img src={logo.src} alt="" width="28" height="28" />techboard@iiitg</a>
     {sections.map(([id, name]) => <a key={id} href={'#' + id}>{name}</a>)}
+    {club && <a href={resourcesOf(club)}>Resources</a>}
   </nav>
 }
 
@@ -55,7 +58,7 @@ async function Wire({ id }: { id: PageId }) {
     </nav>
     <div className="ways">
       <a href={club ? `${homePath}#${id}` : homePath}>cd .. (back to the Technical Board)</a>
-      {club && <a href={`${boardPath('resources')}#${id}`}><span className="node" aria-hidden="true" />open resources</a>}
+      {club && <a href={resourcesOf(id)}><span className="node" aria-hidden="true" />open {stops[middle].name} resources</a>}
     </div>
   </footer>
 }

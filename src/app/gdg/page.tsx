@@ -30,7 +30,7 @@ export default async function Gdg() {
   ]
   return <ClubPage id="gdg">
     <header className="panel">
-      <ClubNav sections={[['exchange', 'Exchange'], ['directory', 'Directory'], ['join', 'Join']]} />
+      <ClubNav sections={[['exchange', 'Exchange'], ['directory', 'Directory'], ['join', 'Join']]} club="gdg" />
       <h1>GDG on Campus</h1>
       <p>{club.intro}</p>
     </header>

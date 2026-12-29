@@ -34,24 +34,6 @@ function programming() {
     })
   }
 
-  // Strips start folded to one panel and open along each crease.
-  for (const strip of all('.strip')) {
-    const panels = [...strip.querySelectorAll('.panel')]
-    const folds = Number(strip.dataset.folds)
-    const opening = gsap.timeline({ scrollTrigger: enter(strip.parentElement!, 80), delay: folds * 0.35 })
-    opening.set(strip.querySelectorAll('.outline'), { opacity: 0 }, 0)
-      .set(panels, { stroke: '#141b22', strokeWidth: 2 }, 0)
-    for (let fold = 0; fold < folds; fold++) {
-      const hinge = 70 + 350 / 2 ** (folds - fold)
-      opening.fromTo(panels.slice(2 ** fold, 2 ** (fold + 1)),
-        { scaleX: -1, svgOrigin: `${hinge} 0`, visibility: 'hidden' },
-        { scaleX: 1, svgOrigin: `${hinge} 0`, visibility: 'visible', duration: 0.6, ease: 'power2.inOut' }, 0.3 + fold * 0.65)
-    }
-    opening.set(strip.querySelectorAll('.outline'), { opacity: 1 })
-      .set(panels, { clearProps: 'stroke,strokeWidth' }, '<')
-      .from(strip.querySelectorAll('.crease'), { scaleY: 0, stagger: 0.1, duration: 0.25 }, '<')
-  }
-
   const gamosa = document.querySelector('.gamosa')!
   gsap.fromTo('.gamosa pre', { clipPath: 'inset(0 0 100% 0)' }, {
     clipPath: 'inset(0 0 0% 0)', ease: 'steps(18)', scrollTrigger: scrub(gamosa, 'top 92%', 'top 55%'),
@@ -181,17 +163,70 @@ function projects() {
     .from('.feet', { opacity: 1, duration: 0.3 }, 0)
 }
 
-const motions = { entropy: board, events: board, projects, team: board, resources: board, programming, technocrats, mavericks, gdg }
+// Each group's data comes down the wire, turns into the group and lands on its rows.
+function resources() {
+  board()
+  const aisles = all('.aisle')
+  const rows = (aisle: Element) => [...aisle.querySelectorAll<HTMLElement>('li')]
+  const deliveries: gsap.core.Timeline[] = []
+
+  function deliver(aisle: Element) {
+    const { left, top } = aisle.getBoundingClientRect()
+    const wire = -parseFloat(getComputedStyle(aisle, '::before').left)
+    const delivery = gsap.timeline()
+    deliveries.push(delivery)
+    rows(aisle).forEach((row, i) => {
+      const code = row.querySelector('span')!
+      const at = code.getBoundingClientRect()
+      const bit = document.createElement('span')
+      bit.className = 'bit'
+      bit.ariaHidden = 'true'
+      bit.textContent = code.textContent
+      aisle.append(bit)
+      const start = i * .09
+      delivery.fromTo(bit, { x: -wire, xPercent: -50, y: -420 }, { y: -11, duration: .45, ease: 'none' }, start)
+        .to(bit, { x: at.left - left, xPercent: 0, duration: .22, ease: 'none' })
+        .to(bit, { y: at.top - top, duration: .18, ease: 'none' })
+        .to(row, { '--cover': 0, duration: .4, ease: 'steps(20)' })
+        .set(bit, { display: 'none' }, '<')
+    })
+    // The keyboard never waits.
+    aisle.addEventListener('focusin', () => delivery.progress(1), { once: true })
+  }
+
+  // Not a ScrollTrigger: a search moves the groups, and none may stay covered.
+  const watch = new IntersectionObserver(entries => {
+    for (const { isIntersecting, target } of entries) if (isIntersecting) {
+      watch.unobserve(target)
+      deliver(target)
+    }
+  }, { rootMargin: '0px 0px -8%' })
+  for (const aisle of aisles) {
+    gsap.set(rows(aisle), { '--cover': 1 })
+    watch.observe(aisle)
+  }
+  return () => {
+    watch.disconnect()
+    for (const delivery of deliveries) delivery.kill()
+    document.querySelectorAll('.bit').forEach(bit => bit.remove())
+    aisles.flatMap(rows).forEach(row => row.style.removeProperty('--cover'))
+  }
+}
+
+const motions: Record<PageId, () => void | (() => void)> = { entropy: board, events: board, projects, team: board, resources, programming, technocrats, mavericks, gdg }
 
 export function ClubMotion({ id }: { id: PageId }) {
   useLayoutEffect(() => {
     const media = gsap.matchMedia()
     media.add('(prefers-reduced-motion: no-preference)', () => {
-      motions[id]()
+      const stop = motions[id]()
       shared()
       let active = true
       document.fonts.ready.then(() => { if (active) ScrollTrigger.refresh() })
-      return () => { active = false }
+      return () => {
+        active = false
+        stop?.()
+      }
     })
     return () => media.revert()
   }, [id])
