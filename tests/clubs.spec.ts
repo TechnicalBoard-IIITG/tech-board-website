@@ -4,7 +4,7 @@ const clubs = [
   { id: 'programming', title: 'Programming Club', next: 'mavericks', external: 'https://www.iiitg.ac.in/programming-club.html' },
   { id: 'mavericks', title: 'Mavericks', next: 'technocrats', external: 'https://www.iiitg.ac.in/mavericks-the-machine-learning-society.html' },
   { id: 'technocrats', title: 'Technocrats', next: 'gdg', external: 'https://www.iiitg.ac.in/techno-crats.html' },
-  { id: 'gdg', title: 'GDG on Campus', next: '', external: 'https://gdg.community.dev/gdg-on-campus-indian-institute-of-information-technology-guwahati-india/' },
+  { id: 'gdg', title: 'GDG on Campus', next: 'entropy', external: 'https://gdg.community.dev/gdg-on-campus-indian-institute-of-information-technology-guwahati-india/' },
 ]
 
 const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name })
@@ -22,21 +22,53 @@ test('every club opens from the homepage and the terminal', async ({ page }) => 
   await expect(page).toHaveURL('/gdg')
 })
 
-test('the wire runs through all four clubs and ends with the way home', async ({ page }) => {
-  await page.goto('/programming')
-  for (const { id, title, next } of clubs) {
-    await expect(heading(page, title)).toBeVisible()
-    const wire = page.getByRole('navigation', { name: 'Clubs' })
-    await expect(wire.getByRole('link')).toHaveCount(4)
-    await expect(wire.locator('[aria-current="page"]')).toHaveAttribute('href', '/' + id)
-    if (!next) break
-    await page.getByRole('link', { name: /next on the wire/ }).click()
-    await expect(page).toHaveURL('/' + next)
-  }
-  await expect(page.getByText('next on the wire')).toHaveCount(0)
-  await expect(page.locator('.wire .route, .wire .pulse')).toHaveCount(0)
-  await page.getByRole('link', { name: 'Back to Home', exact: true }).click()
-  await expect(page).toHaveURL('/')
+const loop = ['programming', 'mavericks', 'technocrats', 'gdg', 'entropy', 'events', 'projects', 'team', 'resources']
+
+for (const width of [1440, 320]) {
+  test(`the pole strip is a window on a loop of all nine pages at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const reach = width === 320 ? 1 : 2
+    await page.goto('/programming')
+    for (const [i, id] of loop.entries()) {
+      await expect(page).toHaveURL('/' + id)
+      const wire = page.getByRole('navigation', { name: 'Along the wire' })
+      const window = Array.from({ length: reach * 2 + 1 }, (_, k) => '/' + loop[(i - reach + k + loop.length) % loop.length])
+      // Hidden poles are out of the accessibility tree and the tab order.
+      expect(await wire.getByRole('link').evaluateAll(all => all.map(el => el.getAttribute('href')))).toEqual(window)
+      await expect(wire.locator('[aria-current="page"]')).toHaveAttribute('href', '/' + id)
+      for (const link of await wire.getByRole('link').all()) {
+        const { x, width: wide } = (await link.locator('span').last().boundingBox())!
+        expect(x).toBeGreaterThan(-1)
+        expect(x + wide).toBeLessThan(width + 1)
+      }
+      const [strip, ...wires] = await wire.evaluate(nav => [nav, ...nav.querySelectorAll('svg > g > path:not(.route, .pulse)')].map(el => {
+        const { left, right } = el.getBoundingClientRect()
+        return { left, right }
+      }))
+      expect(wires).toHaveLength(3)
+      for (const { left, right } of wires) {
+        expect(left).toBeLessThan(strip.left)
+        expect(right).toBeGreaterThan(strip.right)
+      }
+      await page.getByRole('link', { name: /next on the wire/ }).click()
+    }
+    await expect(page).toHaveURL('/programming')
+  })
+}
+
+test('the pole strip rolls on from the last page', async ({ page }) => {
+  const shift = () => page.locator('.line').evaluate(el => Math.round(new DOMMatrix(getComputedStyle(el).transform).e / el.clientWidth * 9 * 100) / 100)
+  await page.goto('/gdg')
+  expect(await shift()).toBe(0)
+  await page.goto('/entropy')
+  expect(await shift()).toBe(1)
+  await page.locator('.wire nav').evaluate(el => el.scrollIntoView({ block: 'center' }))
+  await expect.poll(shift).toBe(0)
+  await expect(page.locator('.line')).not.toHaveClass(/rolling/)
+})
+
+test('a club page leads back to its place on the homepage', async ({ page }) => {
   await page.goto('/gdg')
   await page.getByRole('link', { name: /back to the Technical Board/ }).click()
   await expect(page).toHaveURL('/#gdg')
@@ -122,7 +154,7 @@ for (const { id, title, external } of clubs) {
         await page.goto('/' + id)
         await page.evaluate(() => document.fonts.ready)
         const overflowing = await page.locator('html, h1, h2, h3, p, a, button, input, li, dd').evaluateAll(elements =>
-          elements.filter(el => !el.matches('.skip') && (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline' && !el.matches('.line-in, .switches button') ||
+          elements.filter(el => !el.matches('.skip') && getComputedStyle(el).visibility === 'visible' && (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline' && !el.matches('.line-in, .switches button') ||
             el.getBoundingClientRect().right > innerWidth + 1 || el.getBoundingClientRect().left < -1))
             .map(el => `${el.tagName} ${el.textContent!.slice(0, 30)}`))
         expect(overflowing).toEqual([])

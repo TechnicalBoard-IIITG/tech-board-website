@@ -5,25 +5,13 @@ const pages = [
   ['team', 'who’s on the wire'], ['resources', 'take what you need'],
 ] as const
 
-test('the homepage opens every board page and the wire joins them in order', async ({ page }) => {
+test('the homepage opens every board page', async ({ page }) => {
   for (const [id, title] of pages) {
     await page.goto('/')
     await page.locator('.intro').getByRole('link', { name: id }).click()
     await expect(page).toHaveURL('/' + id)
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
   }
-  await page.goto('/entropy')
-  for (const [i, [id]] of pages.entries()) {
-    await expect(page).toHaveURL('/' + id)
-    const wire = page.getByRole('navigation', { name: 'Board pages' })
-    expect(await wire.getByRole('link').evaluateAll(all => all.map(el => el.getAttribute('href')))).toEqual(pages.map(([id]) => '/' + id))
-    await expect(wire.locator('[aria-current="page"]')).toHaveAttribute('href', '/' + id)
-    // The lit wire runs from this pole to the next one.
-    await expect(wire.locator('.route')).toHaveCount(i < 4 ? 1 : 0)
-    if (i < 4) await page.getByRole('link', { name: /next on the wire/ }).click()
-  }
-  await page.getByRole('link', { name: 'Back to Home', exact: true }).click()
-  await expect(page).toHaveURL('/')
 })
 
 test('the basement door opens on scroll and stands open without motion', async ({ page }) => {

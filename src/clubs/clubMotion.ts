@@ -108,6 +108,27 @@ function gdg() {
   gsap.fromTo('.ring svg', { scale: 1 }, { keyframes: { scale: [1, 1.25, 1] }, duration: 0.4, scrollTrigger: enter(line, 60) })
 }
 
+// The strip first shows the poles around the last page, then rolls to this one.
+function roll(nav: Element) {
+  const line = nav.querySelector('.line')!
+  const stops = [...line.querySelectorAll<HTMLAnchorElement>('li a')]
+  const middle = stops.findIndex(stop => stop.ariaCurrent)
+  let last = -1
+  try {
+    last = stops.findIndex(stop => stop.pathname === sessionStorage.lastStop)
+    sessionStorage.lastStop = stops[middle].pathname
+  } catch { /* Storage is blocked, so the strip stays still. */ }
+  if (last < 0 || last === middle) return
+  // At most two poles, or the window would run past the ends of the line.
+  const poles = gsap.utils.clamp(-2, 2, middle - last)
+  gsap.from(line, {
+    xPercent: poles * 100 / stops.length, duration: 1.1, ease: 'power3.inOut',
+    onStart: () => line.classList.add('rolling'),
+    onComplete: () => line.classList.remove('rolling'),
+    scrollTrigger: { trigger: nav, start: 'clamp(top 85%)', once: true },
+  })
+}
+
 function shared() {
   // The woven band is the thread through all five pages, so it always runs in.
   if (document.querySelector('.woven')) {
@@ -126,7 +147,8 @@ function shared() {
   gsap.from('.next strong', { x: -70, duration: 0.8, ease: 'power3.out', scrollTrigger: enter(wire, 80) })
   // The live stretch of cable draws towards the next stop, then carries signals.
   const nav = wire.querySelector('nav')!
-  if (nav.querySelector('.route')) gsap.fromTo('.wire .route', { clipPath: 'inset(-20px 100% -20px 0)' }, {
+  roll(nav)
+  gsap.fromTo('.wire .route', { clipPath: 'inset(-20px 100% -20px 0)' }, {
     clipPath: 'inset(-20px 0% -20px 0)', duration: 0.9, ease: 'power2.inOut', scrollTrigger: enter(nav, 95),
   })
   const carry = (live: boolean) => () => { wire.classList.toggle('live', live) }
