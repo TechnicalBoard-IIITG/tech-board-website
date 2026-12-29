@@ -63,7 +63,19 @@ The woven band on Events, Projects, Team and Resources is generated from the cur
 
 ## Section sizing
 
-Each section fills one screen and centers its content. Homepage text scales with the window height above 56rem. On club pages `.panel` sets the height, and `--band` reserves room for a woven strip or caution bar sharing that screen. Update `--band` when those heights change.
+Each section is as tall as its content. Do not give sections a viewport height. On club and board pages `--pad` sets the space above and below, from 56px on phones to 100px on wide screens. The homepage uses 5.5rem on desktop, 4rem on tablets and 3rem on phones, and its text scales with the window height above 56rem.
+
+These heights still follow the window, so a whole drawing stays in view while you use it:
+
+- The homepage campus and the Mavericks map, which are never taller than their artwork.
+- The robot kit, the GDG switchboard, the television, the team monitor and the resource machine.
+- The Entropy sliders and the woven strip under its title.
+
+The homepage terminal, the judge log and the marble status keep a fixed or minimum height so new text does not move the page.
+
+## Poles
+
+`Poles.tsx` draws the masts and three wires for both the Gymkhana directory and the club strip at the foot of each page. Wires start at the crossarms and hang below them. In the strip each pole stops above its club's diamond, and the red stretch and its pulse follow the top wire behind the masts.
 
 ## Reduced motion
 

@@ -18,7 +18,7 @@ body { background: #f1f0ea }
 .technocrats .line { position: relative; height: 0; margin-inline: calc(var(--edge) * -1); pointer-events: none }
 .line svg { display: block; width: 100%; height: auto; overflow: visible }
 .technocrats .arrival { --x: 18.47%; --y: calc(100vw * 55 / 1440) }
-.technocrats h1 { position: relative; margin-top: clamp(44px, 7vw, 100px); font: 400 clamp(38px, 12.6vw, 186px)/.9 var(--stencil); text-transform: uppercase }
+.technocrats h1 { position: relative; margin-top: clamp(44px, 7vw, 140px); font: 400 clamp(38px, 12.6vw, 186px)/.9 var(--stencil); text-transform: uppercase }
 .technocrats header p { position: relative; max-width: 46ch; margin-top: 20px; font-size: 22px; line-height: 1.4 }
 .technocrats h2 { font: 400 clamp(40px, 5vw, 68px)/1 var(--stencil); margin-bottom: 24px }
 
@@ -81,15 +81,10 @@ body { background: #f1f0ea }
   @keyframes wake { from { opacity: 0 } }
 }
 
-@media (min-width: 56.0625rem) {
-  #kit { padding-block: 28px }
-}
 @media (min-width: 56.0625rem) and (max-height: 890px) {
-  .kit { max-height: calc(100svh - 56px) }
   .parts { gap: 4px; margin-top: 12px }
   .parts button { min-height: 42px; padding-block: 2px }
   .controls [role="status"] { min-height: 27px; margin: 12px 0 }
-  #steps svg { height: min(380px, 42svh) }
 }
 @media (max-width: 42rem) {
   .parts { grid-template-columns: 1fr 1fr }
@@ -97,8 +92,4 @@ body { background: #f1f0ea }
   .tag { flex-basis: 32px }
 }
 
-.technocrats > header { align-content: space-between }
-.technocrats > header p { margin-bottom: clamp(24px, 14svh, 140px) }
-.technocrats #join { --band: 132px }
-#steps { --band: 112px; align-content: stretch }
-@media (max-width: 42rem) { #steps { min-height: 0 } }
+.technocrats > header p { margin-bottom: clamp(24px, 4vw, 56px) }

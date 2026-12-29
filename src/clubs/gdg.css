@@ -32,7 +32,7 @@ body { background: #fff }
 .answer b { display: block; margin: 4px 0 8px; font-weight: 600 }
 .answer p { max-width: 50ch }
 
-#directory { padding: clamp(56px, 7vw, 100px) var(--edge) }
+#directory { padding: var(--pad) var(--edge) }
 #directory h2 { margin-bottom: 32px; font-size: clamp(44px, 5.6vw, 80px); line-height: 1 }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px }
 .cards > div { padding: 30px 30px 14px; border-radius: 32px; background: #e2effd }
@@ -82,7 +82,5 @@ body { background: #fff }
   .cards dl > div { padding-block: 10px }
 }
 
-.gdg > header { grid-template-rows: auto 1fr auto; align-content: stretch }
-.gdg > header h1 { align-self: center; font-size: clamp(46px, 12.4vw, 230px) }
-.gdg > header p { margin-bottom: clamp(24px, 9svh, 90px) }
-#exchange { padding-bottom: 12px }
+.gdg > header h1 { font-size: clamp(46px, 12.4vw, 230px) }
+.gdg > header p { margin-bottom: clamp(24px, 4vw, 56px) }

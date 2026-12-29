@@ -30,7 +30,7 @@ body { background: #e4eee6 }
 .mavericks h1 { font: 600 clamp(36px, max(9vw, min(11.5vw, 44px)), 132px)/1 var(--serif); letter-spacing: .06em; text-transform: uppercase; -webkit-text-stroke: 10px #e4eee6 }
 .title p { margin-top: 6px; font: italic 600 clamp(16px, 2.3vw, 32px)/1.25 var(--serif); -webkit-text-stroke: 7px #e4eee6 }
 
-.marble-controls { gap: 28px 64px; align-items: center; padding: clamp(24px, 3vw, 40px) var(--edge); background: var(--ink); color: #fff }
+.marble-controls { gap: 28px 64px; align-items: center; padding: var(--pad) var(--edge); background: var(--ink); color: #fff }
 .marble-controls > :first-child { flex: 1 1 min(400px, 100%) }
 .marble-controls > :last-child { flex: 1.2 1 min(440px, 100%) }
 .marble-controls p { max-width: 44ch; margin-bottom: 16px; font-size: 21px; line-height: 1.4 }
@@ -43,7 +43,7 @@ body { background: #e4eee6 }
 .actions .hollow, .actions button:hover { background: none; color: #fff }
 .actions .hollow:hover { background: #fff; color: var(--ink) }
 
-.mavericks :is(#key, #route, #join) { padding: clamp(56px, 7vw, 100px) var(--edge) }
+.mavericks :is(#key, #route, #join) { padding: var(--pad) var(--edge) }
 #key { gap: 48px 80px }
 #key > :first-child { flex: 1 1 min(340px, 100%) }
 #key > div > p { max-width: 46ch; font-size: 20px }
@@ -106,10 +106,4 @@ body { background: #e4eee6 }
   .mavericks #key { gap: 28px; padding-block: 40px }
   .legend { padding: 18px }
   .legend dl, .legend dl > div { gap: 14px }
-}
-
-.mavericks #route { --band: 132px }
-/* Navigation and map share the first screen. */
-@media (min-width: 56.0625rem) {
-  .map { --height: calc(100svh - 62px) }
 }

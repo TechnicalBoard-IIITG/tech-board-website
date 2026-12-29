@@ -114,9 +114,8 @@ button { cursor: pointer }
   @keyframes land { 40% { transform: rotate(45deg) scale(1.8) } }
 }
 
-/* Every section owns a screen. Decorative bands share the screen of the section they lead into. */
-.club { --band: 0px }
-.panel { min-height: calc(100svh - var(--band)); display: grid; align-content: center }
+/* Sections are as tall as their content. --pad is the space above and below it. */
+.club { --pad: clamp(56px, 7vw, 100px) }
+.panel { display: grid }
 .panel > * { min-width: 0 }
-.pair.panel { display: flex; align-content: center }
-.wire { min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between }
+.pair.panel { display: flex }

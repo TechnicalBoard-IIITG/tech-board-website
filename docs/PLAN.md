@@ -87,5 +87,12 @@
 - [ ] Decide whether registration needs verified institute sign-in, and how long to keep student lists.
 - [ ] Add the registration section to the Events frame in Home.fig.
 
+## 16. Section heights and club poles
+- [x] Size every section by its content. This replaces the one-screen sections from step 12. Drawings that must stay in view keep a limit, listed in the [animation guide](ANIMATIONS.md#section-sizing).
+- [x] Draw the club strip with the same poles as the Gymkhana directory, with wires clear of the crossarms, diamonds and names.
+- [x] Compare every route before and after at 390, 820, 1366, 1440 and 1920px, including a 1600px tall window. All 113 browser tests passed.
+- [ ] Update the homepage frame in Home.fig to the new heights.
+- [ ] Complete independent review and check on a physical phone.
+
 ## Later
 Tahoor can extend the motion with the optional network diagram or ambient sound. Replace pending announcements and role contacts when supplied. Add future pages to the design and test plan in the same PR.
