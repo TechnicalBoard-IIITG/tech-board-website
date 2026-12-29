@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+const boardIds = ['entropy', 'events', 'projects', 'team', 'resources']
+
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
@@ -65,10 +67,10 @@ for (const width of [390, 1440]) {
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.reload()
       const eyebrow = page.getByText('IIIT GUWAHATI', { exact: true })
-      const wire = page.locator('.cables > svg').first().locator('path').first()
+      const wire = page.locator('[data-layer="street"] > g path').first()
       await expect(eyebrow).toBeInViewport()
       await expect(wire).toBeInViewport()
-      expect((await eyebrow.boundingBox())!.y).toBeLessThan(width === 390 ? 210 : 330)
+      expect((await eyebrow.boundingBox())!.y).toBeLessThan(width === 390 ? 235 : 340)
       expect((await wire.boundingBox())!.y).toBeLessThan(width === 390 ? 75 : 105)
     })
 
@@ -91,32 +93,33 @@ for (const width of [390, 1440]) {
       expect(Math.max(...leftEdges) - Math.min(...leftEdges)).toBeLessThanOrEqual(2)
     })
 
-    test('unlabelled cable dots sit on their wires and carry current without hover', async ({ page }) => {
+    test('cable dots are named links on their wires, which carry current without hover', async ({ page }) => {
       const dots = page.locator('.connection')
-      await expect(dots).toHaveCount(4)
-      for (const dot of await dots.all()) {
-        await expect(dot).toBeInViewport({ ratio: 1 })
-        await expect(dot).toHaveAccessibleName(/\S/)
-        expect(await dot.innerText()).toBe('')
-      }
-      const flow = () => page.locator('.connection + svg').evaluateAll(cables => cables.map(cable => {
-        const path = [...cable.querySelectorAll('path')].find(el => getComputedStyle(el).display !== 'none')!
-        const start = path.getPointAtLength(0).matrixTransform(path.getScreenCTM()!)
-        const dot = cable.previousElementSibling!.getBoundingClientRect()
-        return {
-          visible: getComputedStyle(cable).opacity === '1',
-          offset: getComputedStyle(path).strokeDashoffset,
-          gap: Math.hypot(start.x - dot.x - dot.width / 2, start.y - dot.y - dot.height / 2),
-        }
-      }))
-      const before = await flow()
+      await expect(dots).toHaveText(['Programming', 'Mavericks', 'Technocrats', 'GDG on Campus', ...boardIds])
+      expect(await dots.evaluateAll(all => all.map(el => el.getAttribute('href')))).toEqual(
+        ['#programming', '#mavericks', '#technocrats', '#gdg', ...boardIds.map(id => '/' + id)])
+      for (const dot of await dots.all()) await expect(dot).toBeInViewport({ ratio: 1 })
+      const gaps = await dots.evaluateAll(all => {
+        const wires = [...document.querySelectorAll<SVGPathElement>('[data-layer="street"] > g path')]
+        const points = wires.flatMap(wire => Array.from({ length: 3001 }, (_, i) =>
+          wire.getPointAtLength(wire.getTotalLength() * i / 3000).matrixTransform(wire.getScreenCTM()!)))
+        return all.map(dot => {
+          const { x, y, width, height } = dot.getBoundingClientRect()
+          return Math.min(...points.map(point => Math.hypot(point.x - x - width / 2, point.y - y - height / 2)))
+        })
+      })
+      for (const gap of gaps) expect(gap).toBeLessThan(1)
+      const flow = () => page.locator('.current').evaluateAll(cables => cables.map(cable => ({
+        visible: getComputedStyle(cable).opacity === '1',
+        offset: getComputedStyle(cable.querySelector('path')!).strokeDashoffset,
+      })))
+      await expect(page.locator('.current')).toHaveCount(2)
       // Long enough to rule out a one-off entrance.
       await page.waitForTimeout(4000)
       const later = await flow()
       await page.waitForTimeout(150)
       const after = await flow()
       for (const [i, cable] of after.entries()) {
-        expect(before[i].gap).toBeLessThan(2)
         expect(cable.visible).toBe(true)
         expect(cable.offset).not.toBe(later[i].offset)
       }
@@ -147,7 +150,7 @@ for (const width of [390, 1440, 1920]) {
       const pole = document.querySelector('[data-layer="pole"]')!
       return { x: end.x, y: end.y, above: Boolean(svg.compareDocumentPosition(pole) & Node.DOCUMENT_POSITION_FOLLOWING) }
     }))
-    expect(ends).toHaveLength(4)
+    expect(ends).toHaveLength(9)
     const shaft = 4
     for (const { x, y, above } of ends) {
       expect(above).toBe(true)
@@ -167,19 +170,51 @@ for (const width of [390, 1440, 1920]) {
   })
 }
 
-test('desktop dots name their club on hover and keyboard focus', async ({ page }) => {
-  const dots = page.locator('.connection')
-  for (const [i, name] of ['Programming', 'Mavericks', 'Technocrats', 'GDG on Campus'].entries()) {
-    const label = dots.nth(i).getByText(name, { exact: true })
-    await expect(label).toBeHidden()
-    await dots.nth(i).hover()
-    await expect(label).toBeInViewport({ ratio: 1 })
-    await page.mouse.move(0, 600)
-    await expect(label).toBeHidden()
+test('hover and keyboard focus light the wire from a dot to the pole', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const dot = page.locator('.connection[href="/projects"]')
+  const wire = page.locator('.connection[href="/projects"] + svg')
+  await expect(wire).toHaveCSS('opacity', '0')
+  await dot.hover()
+  await expect(wire).toHaveCSS('opacity', '1')
+  await page.mouse.move(0, 600)
+  await expect(wire).toHaveCSS('opacity', '0')
+  // Skip link, four clubs, Entropy, Events, Projects.
+  for (let i = 0; i < 8; i++) await page.keyboard.press('Tab')
+  await expect(dot).toBeFocused()
+  await expect(wire).toHaveCSS('opacity', '1')
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL('/projects')
+})
+
+test('nothing in the campus sky collides at any width', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const width of [320, 360, 390, 430, 600, 672, 680, 768, 900, 1024, 1280, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.evaluate(() => document.fonts.ready)
+    const { hits, offscreen } = await page.evaluate(() => {
+      const box = (name: string, el: Element) => {
+        const range = document.createRange()
+        range.selectNodeContents(el)
+        return { name, box: (el instanceof SVGElement || !el.textContent ? el : range).getBoundingClientRect() }
+      }
+      const all = (selector: string) => [...document.querySelectorAll(selector)].map((el, i) => box(`${selector} ${i}`, el))
+      const labels = all('.connection span')
+      const things = [
+        ...labels, ...all('.welcome > *'), ...all('[data-layer="birds"] path'), ...all('[data-layer="sun"]'),
+        // The shaft and the transformer with its leads. The crossarms are much wider.
+        ...all('#pole > path:nth-child(2)'),
+      ].filter(({ box }) => box.left < innerWidth)
+      const shaft = document.querySelector('[data-layer="street"]')!.getBoundingClientRect()
+      things.push({ name: 'shaft', box: new DOMRect(shaft.x + shaft.width * 987 / 1440, shaft.y + shaft.height * .14, shaft.width * 26 / 1440, shaft.height * .7) })
+      const hits = things.flatMap((a, i) => things.slice(i + 1).filter(b =>
+        Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left) > 0 &&
+        Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top) > 0).map(b => a.name + ' and ' + b.name))
+      return { hits, offscreen: labels.filter(({ box }) => box.left < 0 || box.right > innerWidth).map(({ name }) => name) }
+    })
+    expect(hits, `${width}px`).toEqual([])
+    expect(offscreen, `${width}px`).toEqual([])
   }
-  await page.keyboard.press('Tab')
-  await page.keyboard.press('Tab')
-  await expect(dots.first().getByText('Programming')).toBeVisible()
 })
 
 test('campus entrance centers content immediately with reduced motion', async ({ page }) => {
@@ -618,7 +653,7 @@ for (const width of [320, 390, 768, 1440]) {
     await page.getByRole('textbox').press('Enter')
     await page.getByRole('button', { name: 'tree' }).click()
     await expect(page.getByRole('log')).toContainText('welfare/')
-    const overflowing = await page.locator('html, h1, h2, h3, a, [role="log"]').evaluateAll(elements =>
+    const overflowing = await page.locator('html, h1, h2, h3, a:not(.connection), [role="log"]').evaluateAll(elements =>
       elements.filter(element => element.scrollWidth > element.clientWidth + 1 ||
         element.getBoundingClientRect().right > innerWidth + 1 ||
         element.getBoundingClientRect().left < -1).map(element => element.id || element.tagName)
@@ -635,20 +670,20 @@ for (const width of [320, 390, 768]) {
       await page.evaluate(() => document.fonts.ready)
       const nodes = page.locator('.connection')
       const boxes = []
-      for (const name of ['Programming Club', 'Mavericks, the Machine Learning Society', 'Technocrats', 'GDG on Campus']) {
+      for (const name of ['Programming Club', 'Mavericks, the Machine Learning Society', 'Technocrats', 'GDG on Campus', ...boardIds]) {
         const node = page.getByRole('banner').getByRole('link', { name, exact: true })
         const box = (await node.boundingBox())!
         expect(box.x).toBeGreaterThanOrEqual(0)
         boxes.push({ x: box.x + box.width / 2, y: box.y + box.height / 2 })
       }
-      await expect(nodes).toHaveCount(4)
+      await expect(nodes).toHaveCount(9)
       for (const [i, a] of boxes.entries()) {
         for (const b of boxes.slice(i + 1)) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(44)
       }
     })
 
     test('hero and club links have comfortable touch targets', async ({ page }) => {
-      const links = page.locator('.welcome a, .connection, .links a, .directory a')
+      const links = page.locator('.welcome a, .connection, .links a, .pages a, .directory a')
       for (const link of await links.filter({ visible: true }).all()) {
         expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(43.5)
       }
