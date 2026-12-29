@@ -35,7 +35,7 @@
 - [x] Crop the phone artwork without distortion, remove the visible cable names on touch screens and enlarge touch targets. Checked 320px, 390px, 768px and 1440px.
 - [x] Flow the club ASCII from one drawing into the next.
 - [x] Restyle the terminal as a dark window with the woven border and built-in shortcuts. All 34 Chromium tests passed.
-- [ ] Update the terminal in Home.fig.
+- [x] Update the terminal in Home.fig.
 - [ ] Complete independent review and check on a physical phone.
 
 ## 9. Campus entrance and cable labels
@@ -60,7 +60,7 @@
 - [x] Join the homepage and four pages with one wire, a signal that crosses between documents and a shared footer. Cover links, controls, motion, reduced motion and 320px to 1440px layouts in [browser tests](../tests/clubs.spec.ts).
 - [x] Show the same unlabelled cable dots on phones and desktop, with current that always flows. Desktop shows the club name on hover or focus.
 - [x] Give every section its own screen. Desktop sections match the window from 1280 by 720 to 1920 by 1080, checked in [browser tests](../tests/fit.spec.ts). Phones start each section on a new screen and let long ones scroll.
-- [ ] Add a named frame per club page to Home.fig.
+- [x] Add a named frame per club page to Home.fig.
 - [ ] Add the official GDG logo when the chapter supplies the file.
 - [ ] Complete independent review and check on a physical phone.
 
@@ -75,7 +75,7 @@
 - [x] Build Entropy, Events, Projects and Team from the supplied boards and redesign Resources as the vending machine. Checked in [browser tests](../tests/board.spec.ts).
 - [x] Fill Team from the coordinators and roles, Events from the event log and Projects from the admin. Leave unconfirmed events and projects out.
 - [ ] Add confirmed projects, photos, coordinators, event dates and Entropy sponsors.
-- [ ] Add a named frame per board page to Home.fig.
+- [x] Add a named frame per board page to Home.fig.
 
 ## 15. Event registration
 - [x] Let editors open registration for an event, with optional places and closing time, in `/admin`. Older saves and the static export keep working.
@@ -85,17 +85,17 @@
 - [x] Verify both builds and the browser tests. 114 of 115 passed in the full run. The homepage reveal test missed its two-second animation window once, then passed six repeats. Two servers sharing one database took 300 simultaneous requests and filled exactly 20 of 20 places. Checked the form by keyboard, on desktop and at 390px and 320px.
 - [ ] Check registration against a hosted Turso database and complete independent review.
 - [ ] Decide whether registration needs verified institute sign-in, and how long to keep student lists.
-- [ ] Add the registration section to the Events frame in Home.fig.
+- [x] Add the registration section to Home.fig, in its own frame with sample text because no built-in event is open.
 
 ## 16. Section heights and club poles
 - [x] Size every section by its content. This replaces the one-screen sections from step 12. Drawings that must stay in view keep a limit, listed in the [animation guide](ANIMATIONS.md#section-sizing).
 - [x] Draw the club strip with the same poles as the Gymkhana directory, with wires clear of the crossarms, diamonds and names.
 - [x] Compare every route before and after at 390, 820, 1366, 1440 and 1920px, including a 1600px tall window. All 113 browser tests passed.
-- [ ] Update the homepage frame in Home.fig to the new heights.
+- [x] Update the homepage frame in Home.fig to the new heights and pole strip.
 - [ ] Complete independent review and check on a physical phone.
 
 ## 17. Site navigation, artwork and interactions
-From [issue #14](https://github.com/TechnicalBoard-IIITG/tech-board-website/issues/14).
+- [x] Complete the 12 checks in [issue #14](https://github.com/TechnicalBoard-IIITG/tech-board-website/issues/14) for wire artwork, footer navigation, headings and the Projects, Technocrats and GDG interactions.
 - [x] Pass every wire signal behind its pole, rest extra diamonds on the wires and hang each footer diamond from the foot of its pole. Move the homepage pole 40 units left with its wires.
 - [x] Give the five board pages their own footer line. It runs from Entropy to Resources and ends with a link home. The club line ends at GDG the same way.
 - [x] Space the dotted headings so letters, words and lines stay apart from 320px to 1920px. Capitalize the homepage entry links.
@@ -104,8 +104,9 @@ From [issue #14](https://github.com/TechnicalBoard-IIITG/tech-board-website/issu
 - [x] Add four switches that recolor the member sockets. Blue, red and green on with yellow off gives the Google colors.
 - [x] Seat the plug in its socket before “Join the chapter” opens the chapter page.
 - [x] Verify both builds and all 129 browser tests. Viewed the pages at 390, 1440 and 1920px.
-- [ ] Update the matching frames in Home.fig.
-- [ ] Complete independent review and check dragging on a physical phone.
+- [x] Update the matching frames in Home.fig, with editable copy over the page artwork. Reopened the file and compared all 12 frames with the built pages.
+- [ ] Complete independent review.
+- [ ] Check dragging on a physical phone.
 
 ## Later
 Tahoor can extend the motion with the optional network diagram or ambient sound. Replace pending announcements and role contacts when supplied. Add future pages to the design and test plan in the same PR.
