@@ -49,15 +49,15 @@ export default async function Writeups() {
     <section id="sheets" className="panel light" aria-label="Published write-ups">
       <div><Prompt>ls -t write-ups/</Prompt><h2 className="rise">{words.listTitle}</h2></div>
       <ul className="sheets" role="list">
-        {writeups.map(({ id, title, author, topic, summary, url, publishedAt }, i) => <li key={id}>
-          <article className="sheet" style={{ '--sway': i % 3 } as CSSProperties}>
+        {writeups.map(({ id, title, author, topic, summary, url, publishedAt }) => <li key={id}>
+          <article className="sheet">
             <p className="topic">{topic}</p>
             <h3><a {...url ? { href: url, rel: 'nofollow ugc noopener' } : { href: `${boardPath('writeups')}/${id}` }}>{title}</a></h3>
             <p>{summary}</p>
             <p>{author}, {day(publishedAt)}{url && <><br />read it on {host(url)}</>}</p>
           </article>
         </li>)}
-        {!writeups.length && <li><div className="sheet" style={{ '--sway': 0 } as CSSProperties}>
+        {!writeups.length && <li><div className="sheet">
           <h3>{words.emptyTitle}</h3>
           <p>{words.empty}</p>
         </div></li>}
