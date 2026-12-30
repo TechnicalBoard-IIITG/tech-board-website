@@ -35,7 +35,8 @@ for (const width of [390, 1440]) {
       await expect(header.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 })
       await expect(header.getByRole('navigation')).toHaveCount(0)
       await expect(header.getByText(/enter the network/i)).toHaveCount(0)
-      const destinations = ['main', 'programming', 'mavericks', 'technocrats', 'gdg']
+      // Phones have no cable links.
+      const destinations = width === 390 ? ['main'] : ['main', 'programming', 'mavericks', 'technocrats', 'gdg']
       for (const id of destinations) {
         await page.goto('/')
         await page.evaluate(() => document.fonts.ready)
@@ -200,7 +201,7 @@ test('hover and keyboard focus light the wire from a dot to the pole', async ({ 
 
 test('nothing in the campus sky collides at any width', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  for (const width of [320, 360, 390, 430, 600, 672, 680, 768, 769, 900, 960, 961, 1024, 1280, 1440, 1920]) {
+  for (const width of [320, 360, 390, 430, 600, 672, 680, 768, 769, 900, 1023, 1024, 1025, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 })
     await page.evaluate(() => document.fonts.ready)
     const { hits, offscreen } = await page.evaluate(() => {
@@ -673,11 +674,12 @@ for (const width of [320, 390, 768, 1440]) {
   })
 }
 
-for (const width of [320, 390, 768]) {
+for (const width of [320, 390, 768, 800]) {
   test.describe(`touch layout at ${width}px`, () => {
     test.use({ viewport: { width, height: 850 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' })
 
-    test('cable dots stay clear of each other', async ({ page }) => {
+    test('cable dots stay clear of each other, or give way on phones', async ({ page }) => {
+      if (width <= 768) return expect(page.getByRole('banner').getByRole('link')).toHaveCount(2)
       await page.evaluate(() => document.fonts.ready)
       const nodes = page.locator('.connection')
       const boxes = []

@@ -20,7 +20,7 @@ const all = (selector: string) => gsap.utils.toArray<HTMLElement>(selector)
 function programming() {
   // The sheet is still sliding out when positions are first measured.
   document.querySelector('.sheet')!.addEventListener('animationend', event => {
-    if ((event as AnimationEvent).animationName === 'feed') ScrollTrigger.refresh()
+    if ((event as AnimationEvent).animationName === 'feed') refresh()
   })
 
   // Everything after the first page is printed a character column at a time.
@@ -280,10 +280,19 @@ function resources() {
 const motions: Record<PageId, () => void | (() => void)> = { entropy: board, events: board, projects, team: board, resources, programming, technocrats, mavericks, gdg }
 
 // Links within the page scroll there. The browser still does the jump, the focus and the address.
-function glide({ target }: MouseEvent) {
-  if (!(target as Element).closest('a[href^="#"]')) return
+let headed = { to: '', at: -Infinity }
+function glide({ target, timeStamp }: MouseEvent) {
+  const link = (target as Element).closest<HTMLAnchorElement>('a[href^="#"]')
+  if (!link) return
+  headed = { to: link.hash.slice(1), at: timeStamp }
   document.documentElement.classList.add('glide')
   setTimeout(() => document.documentElement.classList.remove('glide'), 100)
+}
+
+// Measuring again stops a scroll that has just begun, so set off again.
+function refresh() {
+  ScrollTrigger.refresh()
+  if (performance.now() - headed.at < 3000) document.getElementById(headed.to)?.scrollIntoView({ behavior: 'smooth' })
 }
 
 export function ClubMotion({ id }: { id: PageId }) {
@@ -297,7 +306,7 @@ export function ClubMotion({ id }: { id: PageId }) {
       const stop = motions[id]()
       shared()
       let active = true
-      document.fonts.ready.then(() => { if (active) ScrollTrigger.refresh() })
+      document.fonts.ready.then(() => { if (active) refresh() })
       return () => {
         active = false
         stop?.()

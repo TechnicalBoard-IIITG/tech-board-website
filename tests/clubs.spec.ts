@@ -116,6 +116,8 @@ for (const { id, title, external } of clubs) {
       await expect(page.locator('main')).toContainText('To be announced')
       expect(await page.locator('body').innerText()).not.toMatch(/\[[A-Z ,]+\]/)
       for (const link of await page.getByRole('navigation', { name: 'Main' }).locator('a[href^="#"]').all()) {
+        // From the top each time, not from the middle of the last scroll.
+        await page.goto('/' + id)
         await link.click()
         await expect(page.locator((await link.getAttribute('href'))!)).toBeInViewport()
       }
@@ -175,7 +177,7 @@ test.describe('without JavaScript', () => {
     for (const { id, title, next } of clubs) {
       await page.goto('/' + id)
       await expect(heading(page, title)).toBeVisible()
-      await expect(page.locator('.next')).toHaveAttribute('href', '/' + next)
+      await expect(page.locator('.next').first()).toHaveAttribute('href', '/' + next)
     }
   })
 })

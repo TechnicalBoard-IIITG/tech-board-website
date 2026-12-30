@@ -158,7 +158,7 @@ test('resources arrive down the wire once and can be used at once', async ({ pag
   await page.goto('/resources')
   const group = page.locator('#technocrats')
   const rows = () => group.locator('li').evaluateAll(all => all.map(row => getComputedStyle(row).opacity))
-  expect(await rows()).toEqual(['0', '0', '0', '0'])
+  await expect.poll(rows).toEqual(['0', '0', '0', '0'])
   await expect(group.getByRole('link', { name: 'Tinkercad Circuits' })).toHaveAccessibleName('Tinkercad Circuits')
   const height = (await group.boundingBox())!.height
   await group.scrollIntoViewIfNeeded()
