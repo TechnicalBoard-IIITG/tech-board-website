@@ -19,7 +19,7 @@ Open the URL printed by Next.js. The site uses React, TypeScript and CSS, with W
 
 ## Edit content
 
-`/admin` changes names, coordinators, event queues, links, resource cards and other text without touching code. Copy `.env.example` to `.env.local`, set `ADMIN_PASSWORD`, then run:
+`/admin` changes names, coordinators, event queues, links, resource cards, headings and other text without touching code. Copy `.env.example` to `.env.local`, set `ADMIN_PASSWORD`, then run:
 
 ```sh
 pnpm dev:server
@@ -32,6 +32,10 @@ Open `http://localhost:3001/admin`. Saves appear on the next page load, and earl
 ## Event registration
 
 In `/admin`, open Events and set an event's Registration to Open. You can also set the number of places and a closing time. The events page then shows a form asking for a name and an `@iiitg.ac.in` email. Signed-in editors see and remove registrations at `/admin/registrations`. The static preview has no registration. See the [API notes](docs/API.md) for the rules and limits.
+
+## Write-ups and messages
+
+Students send a link or an article from `/writeups`. It appears once an editor publishes it at `/admin/writeups`. The letter on `/team` is the site's contact form, and its messages arrive at `/admin/messages`. The site shows no email address and sends no email. The static preview shows both forms with sending turned off.
 
 ## Run code
 

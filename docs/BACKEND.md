@@ -6,9 +6,11 @@ How the server side works, how to run it on your own machine, and how to test it
 
 - Lets board members edit the site's text, events and links at `/admin`, with a history of every save.
 - Registers students for events and lets signed-in editors see and remove them.
+- Takes write-ups from students and publishes the ones an editor approves, at `/writeups`.
+- Keeps the messages people send to the board or a club, for editors to read at `/admin/messages`.
 - Runs programs written in the editor on `/programming`, inside a separate locked-down container.
 
-It does not send email, verify that an email belongs to the student, have separate editor accounts, or store any code people run.
+It does not send email, so editors answer messages from their own. It also does not verify that an email belongs to its sender, have separate editor accounts, or store any code people run.
 
 ## How it connects
 
@@ -29,6 +31,8 @@ One codebase makes two builds. Files ending in `.server.ts` or `.server.tsx` exi
 | Result | Plain files in `out/`, for GitHub Pages | A Node server in `.next-server/` |
 | Text | Built in, from `src/content/defaults.ts` | Latest save in the database |
 | `/admin`, registration, Run | No | Yes. Run also needs a runner. |
+| Contact and write-up forms | Shown, with sending off and the reason beside the button | Yes |
+| One page for each article | No | Yes |
 
 ## What happens when
 
@@ -46,16 +50,32 @@ One codebase makes two builds. Files ending in `.server.ts` or `.server.tsx` exi
 
 **An editor opens `/admin/registrations`.** The page lists students by event and can remove one or a whole list. A list stays reachable after its event is removed from the site.
 
+**A student sends a write-up.**
+1. The form on `/writeups` posts to `/api/writeups` with either a link or an article.
+2. The route checks the origin, size, fields, the hidden trap field and how much this address has sent.
+3. The write-up is saved as `waiting`. Nobody outside `/admin` can see it.
+4. An editor reads it at `/admin/writeups`, can correct any field, then publishes or rejects it. Published ones can be edited, unpublished or deleted.
+
+**Someone writes to the board.** The letter on `/team` posts to `/api/messages` after the same checks. Links such as “Write to us” on a club page open it with the club and subject already chosen. Editors mark each message handled or delete it.
+
 **Someone presses Run.** See [the compiler](#the-compiler).
+
+## What is in the editor and what is in code
+
+Editable: names, coordinators, events, links, resources, projects, contacts, and every page's headings, paragraphs and search description. Each page has its own entry in `/admin`.
+
+In code: buttons, form labels, messages such as “Sending…”, terminal commands and prompts, drawings and the words inside them, and the lines the toys say (marble, robot, television, eye and faders). They belong to how something works, and changing one without the other would break it.
 
 ## Database
 
-The server creates both tables the first time it connects.
+The server creates any missing table when it connects. Tables are only ever added, so an older database keeps its text and registrations, and text saved before a field existed gets that field's built-in words.
 
 | Table | Columns | Rule |
 | --- | --- | --- |
 | `revisions` | `version`, `saved_at`, `content` (all the text as JSON) | `version` is unique, so two people cannot save over each other |
 | `registrations` | `event`, `email`, `name`, `created_at` | One row for each event and email |
+| `messages` | `id`, `recipient`, `about`, `name`, `email`, `message`, `created_at`, `handled` | At most 5000 kept |
+| `writeups` | `id`, `status`, `title`, `author`, `email`, `topic`, `summary`, `url`, `body`, `created_at`, `published_at` | `status` is `waiting`, `published`, `rejected` or `unpublished`. At most 500 that are not published. |
 
 An event takes registrations when it is set to Open, its closing time has not passed (Indian time) and its month is not over. Events with no limit stop at 5000.
 
@@ -79,22 +99,29 @@ Put these in `.env.local` for local work. Never commit it.
 - Browsers send their origin with every write, and the routes refuse other sites.
 - The sign-in limit trusts the last address in `X-Forwarded-For`, so the server must sit behind a proxy that sets it.
 - The database and its backups hold student names and emails. Limit who can open them, delete a list when its event is over, and delete old backups too.
+- The contact and write-up forms each say what is kept and why. Emails appear only in `/admin`. The query behind the public pages never reads them.
+- An article is plain text with a few marks. `src/board/Article.tsx` turns it into React elements, so HTML shows as text, and only http and https links become links.
+- Both forms take 30 submissions from one address in 10 minutes, because a whole campus can share one. Bots that fill the hidden field are told it worked, and nothing is saved.
 - Everyone who edits shares one password, so the site cannot say who made a change.
 
 ## Where things are
 
 | Path | What |
 | --- | --- |
-| `src/app/api/*/route.server.ts` | The routes: `session`, `content`, `registrations`, `run` |
+| `src/app/api/*/route.server.ts` | The routes: `session`, `content`, `registrations`, `messages`, `writeups`, `run` |
 | `src/app/admin/` and `src/admin/` | The admin pages, form, and sign-in in `session.ts` |
 | `src/content/store.ts` | Database connection, saves and versions |
 | `src/content/registrations.ts` | Adding, listing and removing students |
+| `src/content/messages.ts`, `writeups.ts` | The inbox and the write-ups |
+| `src/content/pages.ts` | Built-in headings and paragraphs of each page |
+| `src/admin/requests.ts` | The checks both public forms share, and those for editors |
+| `src/board/SendForm.tsx` | What both public forms share in the browser |
 | `src/content/fields.ts` | Every editable field and its checks |
 | `src/compiler/languages.ts` | Languages, colors and starter programs |
 | `src/compiler/run.ts` | How each language compiles, limits, the queue |
 | `src/clubs/Compiler.tsx` | The editor |
 | `runner/` | The runner's Docker files |
-| `tests/admin.spec.ts`, `registration.spec.ts`, `compiler.spec.ts` | Tests |
+| `tests/admin.spec.ts`, `registration.spec.ts`, `inbox.spec.ts`, `compiler.spec.ts` | Tests |
 
 ## Build and run it locally
 
@@ -225,7 +252,7 @@ It runs every language and a set of hostile programs, and stops if the limits ar
 ## Known limits
 
 - Emails are not verified.
-- The sign-in pause, run limit and run queue are counted inside one server process. Several processes each keep their own count.
+- The sign-in pause, form limit, run limit and run queue are counted inside one server process. Several processes each keep their own count.
 - Pressing Run does not stop when someone leaves the page. The program ends by itself within its limits.
 - The runner is proven on Docker Desktop for Windows only, and never behind HTTPS on another machine. The Linux and macOS steps here have not been run. See the [plan](PLAN.md) for what is still unchecked.
 

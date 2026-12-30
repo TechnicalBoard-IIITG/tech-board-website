@@ -39,7 +39,7 @@ Jumping to Clubs or a club holds the destination and following reveals at their 
 Each page tells one story: a signal runs along the overhead wire into the machine and starts it. Load entrances are CSS in each club's stylesheet under [src/clubs](../src/clubs). Scroll effects are GSAP in [clubMotion.ts](../src/clubs/clubMotion.ts). Both run only without reduced motion.
 
 - **Between pages:** links load real documents. [transitions.css](../src/transitions.css) opts into cross-document view transitions, so the old page slides up and the next follows it. Returning home reverses the direction. Browsers without support follow the link normally.
-- **Shared footer:** the woven band slides, the live stretch of cable draws towards the next stop and a pulse repeats along it. All nine pages form one loop, from Programming to Resources and round again. Five poles show, or three on a phone, with this page in the middle. `roll()` slides the strip from the page you came from, for at most two poles.
+- **Shared footer:** the woven band slides, the live stretch of cable draws towards the next stop and a pulse repeats along it. All ten pages form one loop, from Programming to Write-ups and round again. Five poles show, or three on a phone, with this page in the middle. `roll()` slides the strip from the page you came from, for at most two poles.
 - **Programming:** paper feeds out of the printer and the banner prints by row. Text prints by column and program output prints by row. Choosing a language fades the paper to its color in 0.35 seconds, through the registered `--band` and `--tone` properties. The printer lamp turns amber while a program runs.
 - **Technocrats:** the title sprays on and two parts snap off the frame. Steps assemble on scroll. A complete robot wakes, nods and waves. Parts follow the pointer while dragged, with only their own target showing, and spring to the robot or back to where they started.
 - **Mavericks:** contours spread from the global minimum, then a marble rolls. The route card marble follows the scroll.
@@ -56,6 +56,7 @@ Shared motion lives in `board()` in `clubMotion.ts` and at the end of `board.css
 - **Events:** the static redraws every 90 ms and pauses offscreen. Each empty month brings the figure closer.
 - **Projects:** lights fade per floor and reveal blinds, some with someone behind them. The basement door swings open about its left jamb when it scrolls into view and closes when it leaves the bottom of the window.
 - **Team:** the eye follows the pointer and blinks every five seconds. Cameras sway on the wire.
+- **Write-ups:** the three sheets in the header sway from their pegs. The cards below stay still, so their links are easy to press.
 - **Resources:** the chosen item falls into the hatch. Each group arrives as 0s and 1s, once, in about two seconds. They run along the group's wire, drop down their column and turn into the characters of the text. They are drawn on a canvas over the real text, which is only transparent until then, so links work and screen readers can read it throughout. Keyboard focus finishes a group at once, and a search or a new window size finishes them all.
 
 The woven band on Events, Projects and Resources is generated from the current choice by `weave.tsx`. With reduced motion everything still works but changes at once.
