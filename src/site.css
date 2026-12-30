@@ -203,6 +203,7 @@ footer .split { grid-template-columns: 54.5% 1fr }
 footer p { max-width: 46ch; margin-block: 1.25rem .875rem }
 footer a[href^="mailto"] { font-size: min(5.6vw, 1.625rem) }
 .institute-link { display: block; width: fit-content; margin-top: .75rem }
+#contact .links { margin-top: .75rem }
 address { font-style: normal; margin-top: 1rem }
 dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem }
 

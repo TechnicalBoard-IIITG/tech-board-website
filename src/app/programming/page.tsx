@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import '@fontsource/ibm-plex-mono/latin-700.css'
+import { Elsewhere } from '../../clubs/Elsewhere'
 import { ClubNav, ClubPage } from '../../clubs/ClubPage'
 import { Compiler } from '../../clubs/Compiler'
 import { clubTitle, host, names, orPending, upNext, writeTo } from '../../content'
@@ -99,6 +100,7 @@ SKILL ..... ANY`}</pre>
                 <a className="button" href={writeTo('Joining a club', clubTitle(club))}>Write to us</a></div>
               <div><p>COORDINATORS</p><p><strong>{names(club.coordinators)}</strong></p>
                 <a href={club.links[0].url}>Club page on {host(club.links[0].url)}</a>
+                <Elsewhere links={club.links.slice(1)} />
                 <p>*** END OF JOB ***</p></div>
             </div>
           </section>

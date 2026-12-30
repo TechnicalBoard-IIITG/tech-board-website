@@ -31,16 +31,17 @@ const topWires = [
 const wires = [
   ...topWires.map(([a, b, c, d, e]) => `M${a}Q${b} ${c}Q${d} ${e}`),
   // The bracket.
-  'M0 258Q500 404 890 391', 'M0 292Q470 442 890 398', 'M910 400Q1180 440 1440 372', 'M910 394Q1180 424 1440 360',
+  'M0 258Q500 404 890 391', 'M0 292Q470 442 890 398', 'M910 394Q1180 424 1440 360',
 ]
-// The two middle wires on each side carry links, `count` of them from x = `first` on. Each wire is its
-// far end, control and end at the pole. The upper ones end on the second crossarm, the lower ones on the shaft.
-const gap = 128
-const linkWires = [
-  { wire: [[0, 172], [430, 262], [816, 250]], first: 464, count: 3 },
-  { wire: [[0, 208], [470, 352], [896, 322]], first: 656, count: 1 },
-  { wire: [[1440, 222], [1220, 268], [984, 250]], first: 1096, count: 3 },
-  { wire: [[1440, 300], [1180, 350], [904, 322]], first: 1032, count: 3 },
+// Wires that carry links: the far end, control and end at the pole, and the x of each link, scattered
+// on purpose. The first wire on each side ends on the second crossarm, the next on the shaft and the
+// last on the bracket.
+const linkWires: { wire: number[][], stops: Record<string, number> }[] = [
+  { wire: [[0, 172], [430, 262], [816, 250]], stops: { programming: 440, technocrats: 706 } },
+  { wire: [[0, 208], [470, 352], [896, 322]], stops: { mavericks: 566, gdg: 790 } },
+  { wire: [[1440, 222], [1220, 268], [984, 250]], stops: { entropy: 1096, writeups: 1338 } },
+  { wire: [[1440, 300], [1180, 350], [904, 322]], stops: { events: 1012, projects: 1204, resources: 1380 } },
+  { wire: [[1440, 372], [1180, 440], [904, 396]], stops: { team: 1056 } },
 ]
 const curve = ([a, b, c]: number[][]) => `M${a}Q${b} ${c}`
 
@@ -105,18 +106,16 @@ type Props = { content: Content }
 
 function Cables({ content }: Props) {
   // Clubs hang left of the pole and board pages right of it. site.css hides them on phones.
-  const links = [
-    ...clubList(content).map(({ id, name, short }) => ({ href: clubPath(id), name, short })),
-    // Write-ups takes the last place on the upper wire, after Entropy and Events.
-    ...(['entropy', 'events', 'writeups', 'projects', 'team', 'resources'] as const)
-      .map(id => ({ href: boardPath(id), name: undefined, short: pageName(id) })),
-  ]
+  const links: Record<string, { href: string, name?: string, short: string }> = Object.fromEntries([
+    ...clubList(content).map(({ id, name, short }) => [id, { href: clubPath(id), name, short }]),
+    ...boardPages.map(id => [id, { href: boardPath(id), short: pageName(id) }]),
+  ])
   return <div className="cables">
-    {linkWires.map(({ wire, first, count }) => {
-      const stops = links.splice(0, count).map((link, i) => ({ ...link, ...along(wire, first + i * gap) }))
+    {linkWires.map(({ wire, stops: places }, i) => {
+      const stops = Object.entries(places).map(([id, x]) => ({ ...links[id], ...along(wire, x) }))
       const end = wire[2][0]
-      const farthest = stops[first < end ? 0 : count - 1]
-      return <Fragment key={first}>
+      const farthest = stops[wire[0][0] < end ? 0 : stops.length - 1]
+      return <Fragment key={i}>
         <svg className="current" viewBox="0 0 1440 957" preserveAspectRatio="none" aria-hidden="true">
           {/* The same dashes and speed on every wire. */}
           <path d={farthest.route} pathLength={Math.abs(farthest.point[0] - end) / 4} />
@@ -230,7 +229,7 @@ function Gymkhana({ content }: Props) {
 }
 
 function Contact({ content }: Props) {
-  const { contact: { note, address, roles }, pages: { home } } = content
+  const { contact: { note, address, links, roles }, pages: { home } } = content
   const people = [
     ...roles.map(({ role, name }) => [role, orPending(name)]),
     ...clubList(content).map(club => [clubTitle(club), names(club.coordinators)]),
@@ -243,6 +242,7 @@ function Contact({ content }: Props) {
         <p>{note}</p>
         <a href={writeTo('A question')}>write to the board</a>
         <a className="institute-link" href="https://www.iiitg.ac.in/">iiitg.ac.in</a>
+        {links.length > 0 && <div className="links">{links.map(({ label, url }, i) => <a key={i} href={url}>{label}</a>)}</div>}
       </div>
       <dl>
         {people.map(([role, name]) => <div key={role}><dt>{role}</dt><dd>{name}</dd></div>)}

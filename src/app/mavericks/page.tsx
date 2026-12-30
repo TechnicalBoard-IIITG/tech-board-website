@@ -5,6 +5,7 @@ import '@fontsource/cabin/latin-600.css'
 import '@fontsource/cabin/latin-700.css'
 import '@fontsource/spectral/latin-600.css'
 import '@fontsource/spectral/latin-600-italic.css'
+import { Elsewhere } from '../../clubs/Elsewhere'
 import { ClubNav, ClubPage } from '../../clubs/ClubPage'
 import { LossMap } from '../../clubs/LossMap'
 import { contourMap } from '../../clubs/landscape'
@@ -81,6 +82,7 @@ export default async function Mavericks() {
         <div>
           <p><strong>Coordinators</strong><br />{names(club.coordinators)}</p>
           <a href={club.links[0].url}>Club page on {host(club.links[0].url)}</a>
+          <Elsewhere links={club.links.slice(1)} />
           <p>Technical Board, IIIT Guwahati</p>
         </div>
       </section>

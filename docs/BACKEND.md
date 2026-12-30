@@ -63,7 +63,7 @@ One codebase makes two builds. Files ending in `.server.ts` or `.server.tsx` exi
 
 ## What is in the editor and what is in code
 
-Editable: names, coordinators, events, links, resources, projects, contacts, and every page's headings, paragraphs and search description. Each page has its own entry in `/admin`.
+Editable: names, coordinators, events, links, resources, projects, contacts, and every page's headings, paragraphs and search description. Each page has its own entry in `/admin`. Links to Instagram and other sites sit in three places there: each club, Entropy, and “Board links” under Homepage and contact. Each holds up to eight, http and https only, and an empty list shows nothing.
 
 In code: buttons, form labels, messages such as “Sending…”, terminal commands and prompts, drawings and the words inside them, and the lines the toys say (marble, robot, television, eye and faders). They belong to how something works, and changing one without the other would break it.
 

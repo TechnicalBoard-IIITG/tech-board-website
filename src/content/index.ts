@@ -40,7 +40,7 @@ export type Content = {
   exchange: { members: string, lines: Line[] }
   entropy: { about: string, detail: string, day: string, night: string, activities: Entry[], next: string, links: Link[], sponsors: Link[] }
   directory: { cultural: string[], sports: string[], welfare: string[] }
-  contact: { note: string, address: string, roles: (Person & { role: string })[] }
+  contact: { note: string, address: string, links: Link[], roles: (Person & { role: string })[] }
   events: BoardEvent[]
   projects: Project[]
   resources: Resource[]

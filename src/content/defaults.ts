@@ -110,6 +110,7 @@ export const defaults: Content = {
   contact: {
     note: 'Want to join a club, propose a workshop or sponsor Entropy? Write to the Technical Board.',
     address: 'IIIT Guwahati, Bongora\nGuwahati 781015, Assam',
+    links: [],
     roles: [{ role: 'Faculty coordinator', name: '', photo: '' }, { role: 'General secretary', name: '', photo: '' }],
   },
   events: ([

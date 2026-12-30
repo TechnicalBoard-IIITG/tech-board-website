@@ -183,3 +183,19 @@ GitHub Pages only previews the frontend, and hosting is decided later. There the
 - [x] Editors see the email Google verified. The name on the write-up can still be edited.
 - [x] A draft stays in the tab through sign-in, a refusal or a reload.
 - [ ] Create the Google client and try a real institute account and a personal one. Steps are in [BACKEND.md](BACKEND.md#set-up-google-sign-in).
+
+## 23. Events and Resources at every screen scale
+
+**Status: built and tested.**
+
+- [x] Test both pages at 19 window sizes, including laptops at 125% to 200% scaling: no wire, pole or roof over words, no wire ending in mid-air, no broken address, no lone menu link.
+- [x] Place the pole and wires by the layout instead of scaling them with the window. Words and machine stay side by side from 60rem.
+- [x] Menu on phones in two rows of three, on every board page.
+- [x] Scatter the homepage links unevenly over five wires.
+
+## 24. Links to Instagram and other sites
+
+**Status: built and tested.**
+
+- [x] Board links in `/admin`, shown on the homepage and Team. Empty until the board adds its confirmed accounts.
+- [x] Up to eight links for each club and Entropy. Programming, Mavericks and GDG now show all of theirs, as Technocrats did.

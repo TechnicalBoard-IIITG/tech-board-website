@@ -4,6 +4,7 @@ import '@fontsource/figtree/latin-400.css'
 import '@fontsource/figtree/latin-500.css'
 import '@fontsource/figtree/latin-600.css'
 import '@fontsource/figtree/latin-700.css'
+import { Elsewhere } from '../../clubs/Elsewhere'
 import { ClubNav, ClubPage } from '../../clubs/ClubPage'
 import { LineIn } from '../../clubs/LineIn'
 import { Switchboard } from '../../clubs/Switchboard'
@@ -74,6 +75,7 @@ export default async function Gdg() {
             <span>Join the chapter</span>
           </span>
         </LineIn>
+        <Elsewhere links={club.links.slice(1)} />
         <p className="notice">{words.notice}</p>
       </section>
     </main>

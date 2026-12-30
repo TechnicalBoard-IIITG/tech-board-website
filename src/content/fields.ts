@@ -31,7 +31,7 @@ const club = (label: string) => group(label, {
   intro: paragraph('Club page introduction'),
   offerings: list('What the club runs', 'activity', group('Activity', { name: text('Name'), about: paragraph('About', { max: 160 }) }), 4, { min: 1 }),
   join: paragraph('How to join'),
-  links: list('Links', 'link', link, 4, { min: 1, hint: 'The first link is the club’s official page.' }),
+  links: list('Links', 'link', link, 8, { min: 1, hint: 'The first link is the club’s official page. Add Instagram, LinkedIn, GitHub or anything else after it. They show on the club’s page and the homepage.' }),
 })
 
 const heading = (label: string, rest: Partial<Text> = {}) => text(label, { max: 60, ...rest })
@@ -136,13 +136,14 @@ export const contentFields = group('Website content', {
     day: paragraph('By day'),
     night: paragraph('By night'),
     activities: list('Activities', 'activity', group('Activity', { name: text('Name', { max: 32 }), about: text('About', { max: 60 }) }), 7, { min: 7, hint: 'Each activity holds one letter of the word entropy, so there are always seven.' }),
-    links: list('Links', 'link', link, 4),
+    links: list('Links', 'link', link, 8, { hint: 'Instagram, X, LinkedIn or anything else. Shown on the Entropy page and the homepage.' }),
     sponsors: list('Sponsors', 'sponsor', group('Sponsor', { label: text('Name'), url: text('Address', { format: 'url', max: 300 }) }), 20),
   }),
   contact: group('Homepage and contact', {
     roles: list('Board roles', 'role', group('Role', { role: text('Role'), name: text('Name', { optional: true, hint: blank }), photo }), 6, { hint: 'Also shown on the team page. Club coordinators are added automatically.' }),
     note: paragraph('Contact message'),
     address: paragraph('Postal address'),
+    links: list('Board links', 'link', link, 8, { hint: 'The Technical Board’s own Instagram, LinkedIn, GitHub or anything else. Shown on the homepage and the team page.' }),
   }),
   intro: paragraph('Homepage introduction'),
   directory: group('Gymkhana directory', {
