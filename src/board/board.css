@@ -297,9 +297,9 @@ body { background: #17131f }
 .aisle li::after { content: ""; position: absolute; inset: 0; background: var(--ink); transform: scaleX(var(--cover, 0)); transform-origin: 100% 0; pointer-events: none }
 .bit { position: absolute; top: 0; left: 0; z-index: 1; padding: 0 5px; background: var(--rose); color: var(--ink); font-size: 14px; font-weight: 600; line-height: 22px; pointer-events: none }
 .back { display: inline-flex; align-items: center; min-height: 44px; margin-top: 12px }
-.art { position: relative; flex: 1 1 300px; min-width: 0; min-height: 260px; margin-top: clamp(0px, 1vw, 12px) }
+.art { position: relative; flex: 1 1 320px; min-width: 0; max-width: 620px; margin-top: clamp(0px, 1vw, 12px) }
 .art::before { content: ""; position: absolute; bottom: 100%; left: 18%; right: 18%; height: clamp(28px, 4.4vw, 60px); border: solid #6d637f; border-width: 0 2px }
-.art svg { position: absolute; inset: 0; display: block }
+.art svg { display: block; width: 100%; height: auto }
 .none { padding: 22px 0; border-top: 1px solid #453c55 }
 
 @media (min-width: 56.0625rem) {
@@ -340,7 +340,7 @@ body { background: #17131f }
   .board { --top: 112px }
   .masthead nav { gap: 0 12px; font-size: 14px }
   .floor .windows { gap: 20px 10px }
-  .art { min-height: 120px; flex-basis: 100% }
+  .art { flex-basis: 100% }
   .art::before { display: none }
   .windows figcaption, .windows figcaption span { font-size: 13px }
 }

@@ -130,6 +130,6 @@ Tahoor can extend the motion with the optional network diagram or ambient sound.
 - [x] Smooth scroll for links within every page. Instant with reduced motion, and focus and the address still come from the browser.
 - [x] Link home at the end of pages looks like "next on the wire".
 - [x] GDG plug starts 70 units outside the socket, lines up as it nears the hole and goes in behind the socket's front edge. Let go early and it slides back out.
-- [ ] Useful Resources pictures. Next: replace the drawings in `src/board/ClubArt.tsx`.
+- [x] Useful Resources pictures, one per group: growth of common algorithms, an LED circuit, overfitting, where Git keeps work and how to read a contest problem.
 - [ ] Resources text built from falling 0s and 1s. Next: `resources()` in `src/clubs/clubMotion.ts`.
 - [ ] Update the tests, run them all, then refresh `docs/home-preview.png`.
