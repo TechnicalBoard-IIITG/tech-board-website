@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import type { Metadata, Viewport } from 'next'
+import { Elsewhere } from '../../clubs/Elsewhere'
 import { BoardPage, Prompt } from '../../board/BoardPage'
 import { Eye } from '../../board/Eye'
 import { Letter } from '../../board/Letter'
@@ -19,7 +20,7 @@ const nobody: Person = { name: '', photo: '' }
 
 export default async function Team() {
   const content = await getContent()
-  const { contact: { roles, address }, pages: { team: words } } = content
+  const { contact: { roles, address, links }, pages: { team: words } } = content
   const clubs = clubList(content).map(club => ({ role: clubTitle(club), people: club.coordinators }))
   // Every club keeps two places, so gaps show until names are confirmed.
   const people = [...roles, ...clubs.flatMap(({ role, people }) =>
@@ -61,6 +62,7 @@ export default async function Team() {
       <Prompt>write techboard</Prompt>
       <h2>{words.joinTitle}</h2>
       <Letter people={recipients(content)} address={address} about={words.join} open={canStore()} />
+      <Elsewhere links={links} />
     </section>
   </BoardPage>
 }

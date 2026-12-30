@@ -28,7 +28,7 @@ Birds glide on the right of the pole and others sit on its wires. Keep both clea
 
 ## Campus cables
 
-The two middle wires on each side of the pole carry the links, evenly spaced. Clubs are on the left, three above and one below. Board pages are on the right, three above and three below. `linkWires` in [page.tsx](../src/app/page.tsx) sets the wires and the count on each. At 48rem and below there is no room for both sides, so all ten are hidden and the list under “on the wire” leads there instead. `along()` places each link on its curve. Each link opens its page. Names are always visible, and each link has a 44px target. Only links get a diamond. Never put one on a wire as decoration.
+The links are scattered unevenly over the wires on purpose. Clubs are on two wires on the left. Board pages are on three wires on the right. `linkWires` in [page.tsx](../src/app/page.tsx) sets the wires and where each link sits. At 48rem and below there is no room for both sides, so all ten are hidden and the list under “on the wire” leads there instead. `along()` places each link on its curve. Each link opens its page. Names are always visible, and each link has a 44px target. Only links get a diamond. Never put one on a wire as decoration.
 
 The `signal` keyframes move crimson dashes from each diamond to the pole without stopping. The dash pattern repeats every 1.8 seconds, so the loop has no seam. Hover or keyboard focus enlarges the diamond and lights its whole cable. Overhead wires on the club pages repeat their pulse too. Reduced motion stops the current. The down arrow and the club links in the terminal and the Gymkhana list scroll with `pageJump.ts`, described below. The intro or club copy lands in the center of the viewport. Use the top edge for content taller than the viewport and for the Clubs section heading. The destination article plays `receive` for 0.55 seconds along the guide and `arrival` for 0.65 seconds on its heading. With reduced motion, the same destination appears immediately and the static highlight remains.
 
@@ -76,6 +76,8 @@ The homepage terminal, the program output and the marble status keep a fixed or 
 ## Poles
 
 `Poles.tsx` draws the masts and three wires for both the Gymkhana directory and the club strip at the foot of each page. Wires start at the crossarms and hang below them. In the strip each pole ends on the top tip of its page's diamond, and the red stretch and its pulse follow the top wire behind the masts.
+
+`Overhead.tsx` draws the pole on Events and Resources. It stands in the gap between the words and the machine at a fixed size, so window size and display scaling never move it onto the text. Below 60rem the page stacks and the pole is hidden.
 
 In every scene draw wires first, then `.pulse`, then the pole, so signals pass behind shafts, crossarms and braces. The homepage pole is its own `data-layer="pole"` above the cable signals.
 

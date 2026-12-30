@@ -10,13 +10,13 @@ These routes exist only in the server build (`pnpm dev:server` or `pnpm build:se
 | `DELETE /api/session` | Anyone | Signs out. |
 | `GET /api/content` | Anyone | Returns the published content and its version. `?version=n` needs a session. |
 | `PUT /api/content` | Editor | Saves `{ content, version }`. Returns 409 when someone else saved first and 422 with `errors` by field. |
-| `POST /api/registrations` | Anyone | Registers for an event. |
+| `POST /api/registrations` | Student | Registers for an event. |
 | `DELETE /api/registrations` | Editor | Removes `{ event, email }`, or a whole list with `{ event, all: true }`. |
 | `POST /api/messages` | Anyone | Sends a message to the board. |
 | `PUT /api/messages` | Editor | Marks one handled or new, with `{ id, handled }`. |
 | `DELETE /api/messages` | Editor | Deletes `{ id }`. |
-| `GET /api/google` | Anyone | Starts Google sign-in for a student. |
-| `GET /api/google/callback` | Google | Finishes it, then goes to the form on `/writeups`. `?signin=` there says what went wrong. |
+| `GET /api/google` | Anyone | Starts Google sign-in for a student. `?from=` is the page to come back to: `home`, a board page, or `register` for the form on `/events`. |
+| `GET /api/google/callback` | Google | Finishes it, then goes to that page, or the form on `/writeups`. `?signin=` there says what went wrong. |
 | `DELETE /api/google` | Student | Signs the student out. |
 | `POST /api/writeups` | Student | Sends a write-up for an editor to read. One every 72 hours. |
 | `PUT /api/writeups` | Editor | Saves `{ id, status, writeup }`. `status` is `waiting`, `published`, `rejected` or `unpublished`. |
@@ -26,14 +26,15 @@ These routes exist only in the server build (`pnpm dev:server` or `pnpm build:se
 
 ## Registering
 
-Send a form body (`application/x-www-form-urlencoded`) with `event`, `name` and `email`. `event` is the event's `id` in the published content.
+Send a form body (`application/x-www-form-urlencoded`) with `event` and `name`. The email comes from the Google account, so one in the form is ignored. `event` is the event's `id` in the published content.
 
 | Status | Meaning |
 | --- | --- |
 | 200 | The student has a place. Registering again also returns 200 and keeps the one place, until the event is full. |
 | 409 | The event is full, closed, over or unknown. Once it is full, students who already have a place get this too, with a note that their place is safe. |
-| 422 | A field is missing or the email does not end in `@iiitg.ac.in`. `errors` names the field. |
-| 503 | The database could not be reached. Trying again is safe. |
+| 401 | The student is not logged in. |
+| 422 | A field is missing. `errors` names it. |
+| 503 | The database could not be reached, so trying again is safe. Also when Google sign-in is not set up. |
 
 An event accepts registrations when it is set to Open, its closing time has not passed and its month is not over. Closing times are in Indian time.
 
@@ -78,5 +79,5 @@ A 200 returns `{ status, stdout, stderr, code, ms }`. `status` is `ok`, `compile
 
 ## Known limits
 
-- Emails are not verified, so a student could enter someone else's address. An editor can remove the entry. Verified sign-in needs an institute Google or email account for the site.
+- The email on a message to the board is typed in and not verified.
 - Registration has no limit per address, because everyone on campus Wi-Fi can share one.

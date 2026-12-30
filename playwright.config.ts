@@ -12,12 +12,12 @@ process.env.BOARD_TEST_DATABASE ??= `file:${join(tmpdir(), `board-test-${process
 export default defineConfig({
   testDir: 'tests',
   projects: [
-    { name: 'site', testIgnore: ['admin.spec.ts', 'registration.spec.ts', 'inbox.spec.ts', 'writeups.spec.ts', 'compiler.spec.ts'], use: { baseURL: site } },
+    { name: 'site', testIgnore: ['admin.spec.ts', 'registration.spec.ts', 'inbox.spec.ts', 'writeups.spec.ts', 'login.spec.ts', 'compiler.spec.ts'], use: { baseURL: site } },
     { name: 'admin', testMatch: 'admin.spec.ts', use: { baseURL: server } },
     // Shares the admin database, so it waits its turn.
     { name: 'registration', testMatch: 'registration.spec.ts', dependencies: ['admin'], use: { baseURL: server } },
     { name: 'inbox', testMatch: 'inbox.spec.ts', dependencies: ['registration'], use: { baseURL: server } },
-    { name: 'writeups', testMatch: 'writeups.spec.ts', dependencies: ['inbox'], use: { baseURL: server } },
+    { name: 'writeups', testMatch: ['writeups.spec.ts', 'login.spec.ts'], dependencies: ['inbox'], use: { baseURL: server } },
     { name: 'compiler', testMatch: 'compiler.spec.ts', use: { baseURL: server } },
   ],
   webServer: [

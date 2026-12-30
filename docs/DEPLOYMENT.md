@@ -6,13 +6,26 @@ The site runs in one of two ways. The [backend guide](BACKEND.md) explains the p
 | --- | --- | --- |
 | Pages | All | All |
 | `/admin` editing | No | Yes |
-| Event registration | No | Yes |
+| Messages to the board | No | Yes |
+| Student login, event registration, write-ups | No | With [Google sign-in](#turn-on-student-login) |
 | Run in the code editor | No | With a [runner](BACKEND.md#start-the-runner) |
 | Content | [Built-in defaults](../src/content/defaults.ts) | Database |
 | Build | `pnpm build` | `pnpm build:server` |
 | Host | GitHub Pages, already running | Vercel and Turso, or a college server |
 
-**Use Vercel and Turso unless the college wants everything on its own machine.** There is no server to maintain. Follow [Option A](#option-a-vercel-and-turso) or [Option B](#option-b-college-server), then the [launch checklist](#launch-checklist).
+**Use Vercel and Turso unless the college wants everything on its own machine.** There is no server to maintain.
+
+## The order to do things in
+
+1. **Agree who owns it.** Use board or college accounts for Vercel, Turso and Google, not a student's own. Ask who runs the college DNS, because the domain usually takes longest.
+2. **Merge to `main`** once the `verify` check is green and someone else has reviewed the change.
+3. **Put it online** with [Option A](#option-a-vercel-and-turso) or [Option B](#option-b-college-server). The site works at this point, without student login.
+4. **Connect the domain.** Do this before Google, which needs the final address.
+5. **[Turn on student login](#turn-on-student-login).**
+6. **Add the real content** in `/admin`.
+7. **Go through the [launch checklist](#launch-checklist)**, then share the address.
+
+The [compiler runner](#compiler-runner) can wait. Until then the editor on `/programming` says Run is switched off.
 
 ## Static preview
 
@@ -26,7 +39,7 @@ GitHub Actions tests every merge to `main`, then publishes the [public preview](
 | `ADMIN_PASSWORD` | Always | 12 characters or more. Generate one with `openssl rand -base64 18`. |
 | `DATABASE_URL` | On Vercel | `libsql://…` for Turso. A server defaults to the file `data/site.db`. |
 | `DATABASE_AUTH_TOKEN` | With Turso | The database token. |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SITE_URL` | For write-ups | [Google sign-in](BACKEND.md#set-up-google-sign-in) for students. Without all three, sending write-ups stays off. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SITE_URL` | For student login | See [Turn on student login](#turn-on-student-login). Without all three, the login button is hidden, and event registration and sending write-ups stay off. |
 | `COMPILER_URL`, `COMPILER_KEY` | For Run | The address and key of the [compiler runner](BACKEND.md#start-the-runner). Without both, Run stays off. |
 
 Everyone who edits shares the one password. Keep it in the board's password manager and never in Git, chat or a pull request.
@@ -46,7 +59,7 @@ turso db show techboard --url
 turso db tokens create techboard
 ```
 
-Turso picks the region closest to you. Keep the URL and token for step 3. The site creates its own tables on first use.
+Turso picks the region closest to you. Keep the URL and token for step 3. Do not paste the token in chat or an issue. The site creates its own tables on first use.
 
 ### 2. Import the project
 
@@ -162,6 +175,26 @@ sudo -iu techboard sh -c 'cd site && git pull --ff-only && pnpm install --frozen
 sudo systemctl restart techboard
 ```
 
+## Turn on student login
+
+The same for both options. It gives students the login button and lets them register for events and send write-ups. Only `@iiitg.ac.in` accounts get in.
+
+1. Make sure the site already opens over HTTPS at its final address.
+2. Create a Google client with the steps in the [backend guide](BACKEND.md#set-up-google-sign-in). The redirect address must match exactly, with no slash at the end:
+   ```text
+   https://techboard.iiitg.ac.in/api/google/callback
+   ```
+3. Add the three settings. On Vercel, add them for Production only and store the secret as a secret. On a college server, add them to `/etc/techboard.env`.
+   ```sh
+   GOOGLE_CLIENT_ID=your-client-id
+   GOOGLE_CLIENT_SECRET=your-client-secret
+   SITE_URL=https://techboard.iiitg.ac.in
+   ```
+4. Redeploy on Vercel, or run `sudo systemctl restart techboard`.
+5. Open the homepage. The student login button is at the top. Log in with an institute account, then try a personal one, which must be refused.
+
+If the address changes later, update `SITE_URL` and the redirect address in Google together. A login lasts 2 hours. Do this before opening registration for a real event, because nobody can register without it.
+
 ## Compiler runner
 
 Optional for both options. Vercel cannot host it, because it needs Docker. Use a separate virtual machine that holds nothing else, follow the [backend guide](BACKEND.md#start-the-runner), and read [what a program can reach](BACKEND.md#what-a-program-can-reach) first.
@@ -170,10 +203,14 @@ Optional for both options. Vercel cannot host it, because it needs Docker. Use a
 
 - [ ] Sign in at `/admin`, change one line, save, and see it on the site.
 - [ ] Restore the earlier version from “Earlier versions”.
-- [ ] Open registration for a test event, register from a phone, then delete the list at `/admin/registrations`.
+- [ ] Open registration for a test event, log in and register from a phone, then delete the list at `/admin/registrations`.
 - [ ] Replace “To be announced” with confirmed names, dates and links. Fill in projects and photos.
 - [ ] Open every page on a phone and a laptop.
-- [ ] Send a test message to the contact address.
+- [ ] Send a test message from `/team` and find it at `/admin/messages`.
+- [ ] Log in as a student from the homepage and from `/events`, and come back to the same page each time. Sign out.
+- [ ] Send a test write-up, publish it at `/admin/writeups`, then delete it.
+- [ ] Add the board's Instagram and other links in `/admin`, under Homepage and contact, and open each one.
+- [ ] Take a first [backup](#looking-after-it) and check that the file is not empty.
 - [ ] Store the password where next year's board can find it.
 - [ ] Point the GitHub repository's website link at the new address.
 
@@ -196,6 +233,9 @@ Optional for both options. Vercel cannot host it, because it needs Docker. Use a
 | “Set DATABASE_URL…” | Vercel has no database address. |
 | Sign-in succeeds, then asks again | The page is on plain HTTP. Use HTTPS. |
 | “Sign in from this site” or “Save from this site” | The proxy is changing the `Host` header. Pass the original. |
+| There is no student login button | One of the three Google settings is missing, or `SITE_URL` is not HTTPS. Redeploy or restart after adding them. |
+| Google says `redirect_uri_mismatch` | The redirect address in Google differs from `SITE_URL` plus `/api/google/callback`. |
+| “That isn’t an IIITG account” | Someone used a personal account, or one on a subdomain. |
 | “Too many tries” | Ten wrong passwords. Wait 15 minutes, or restart the server. |
 | “Someone else saved…” | Copy your changes, reload the page and enter them again. |
 | Pages show old built-in text | The database cannot be reached. Check the logs for “Could not read saved content”, then the URL and token. |

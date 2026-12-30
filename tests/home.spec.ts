@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test'
 
 // In the order they hang on the homepage wires.
-const boardIds = ['entropy', 'events', 'writeups', 'projects', 'team', 'resources']
+const clubIds = ['programming', 'technocrats', 'mavericks', 'gdg']
+const boardIds = ['entropy', 'writeups', 'events', 'projects', 'resources', 'team']
 const boardNames = boardIds.map(id => id === 'writeups' ? 'write-ups' : id)
 
 test.beforeEach(async ({ page }) => {
@@ -109,14 +110,19 @@ for (const width of [390, 1440]) {
       const pole = shaft.x + shaft.width * 900 / 1440
       const middles = await dots.evaluateAll(all => all.map(el => el.getBoundingClientRect().x + 22))
       expect(middles.map(x => x < pole)).toEqual([...Array(4).fill(true), ...Array(6).fill(false)])
-      // Three clubs and three board pages on the upper wires, the others on the wires below.
+      // Scattered over two wires on the left and three on the right.
       const heights = await dots.evaluateAll(all => all.map(el => el.getBoundingClientRect().y))
-      const lower = [3, 7, 8, 9]
-      const upper = heights.filter((_, i) => !lower.includes(i))
-      expect(Math.min(...lower.map(i => heights[i])) - Math.max(...upper)).toBeGreaterThan(40)
-      await expect(dots).toHaveText(['Programming', 'Mavericks', 'Technocrats', 'GDG on Campus', ...boardNames])
+      const [upperLeft, lowerLeft, upperRight, middleRight, lowerRight] = [[0, 2], [2, 4], [4, 6], [6, 9], [9, 10]].map(([from, to]) => heights.slice(from, to))
+      for (const [above, below] of [[upperLeft, lowerLeft], [upperRight, middleRight], [middleRight, lowerRight]])
+        expect(Math.min(...below) - Math.max(...above)).toBeGreaterThan(40)
+      // No two gaps along a side match.
+      for (const side of [middles.slice(0, 4), middles.slice(4)]) {
+        const spaces = side.sort((a, b) => a - b).slice(1).map((x, i) => Math.round(x - side[i]))
+        expect(new Set(spaces).size).toBe(spaces.length)
+      }
+      await expect(dots).toHaveText(['Programming', 'Technocrats', 'Mavericks', 'GDG on Campus', ...boardNames])
       expect(await dots.evaluateAll(all => all.map(el => el.getAttribute('href')))).toEqual(
-        ['programming', 'mavericks', 'technocrats', 'gdg', ...boardIds].map(id => '/' + id))
+        [...clubIds, ...boardIds].map(id => '/' + id))
       for (const dot of await dots.all()) await expect(dot).toBeInViewport({ ratio: 1 })
       const gaps = await dots.evaluateAll(all => {
         const wires = [...document.querySelectorAll<SVGPathElement>('[data-layer="street"] > g path')]
@@ -132,7 +138,7 @@ for (const width of [390, 1440]) {
         visible: getComputedStyle(cable).opacity === '1',
         offset: getComputedStyle(cable.querySelector('path')!).strokeDashoffset,
       })))
-      await expect(page.locator('.current')).toHaveCount(4)
+      await expect(page.locator('.current')).toHaveCount(5)
       // Long enough to rule out a one-off entrance.
       await page.waitForTimeout(4000)
       const later = await flow()
@@ -198,7 +204,7 @@ test('hover and keyboard focus light the wire from a dot to the pole', async ({ 
   await expect(wire).toHaveCSS('opacity', '1')
   await page.mouse.move(0, 600)
   await expect(wire).toHaveCSS('opacity', '0')
-  // Skip link, four clubs, Entropy, Events, Write-ups, Projects.
+  // Skip link, four clubs, Entropy, Write-ups, Events, Projects.
   for (let i = 0; i < 9; i++) await page.keyboard.press('Tab')
   await expect(dot).toBeFocused()
   await expect(wire).toHaveCSS('opacity', '1')
@@ -265,7 +271,7 @@ test('keyboard navigation reaches the main content and all ten pages', async ({ 
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL('/#main')
   await expect(page.getByRole('main')).toBeInViewport()
-  for (const [index, id] of ['programming', 'mavericks', 'technocrats', 'gdg', ...boardIds].entries()) {
+  for (const [index, id] of [...clubIds, ...boardIds].entries()) {
     await page.goto('/')
     for (let tab = 0; tab < index + 2; tab++) await page.keyboard.press('Tab')
     await expect(page.locator(`.connection[href="/${id}"]`)).toBeFocused()

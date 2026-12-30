@@ -113,13 +113,15 @@ body { background: #17131f }
 .events .hero { background: linear-gradient(var(--paper) 55%, #cfc8d6) }
 .events .wires.low { bottom: 90px }
 .events .stage { padding-bottom: 0; align-items: flex-end }
-.events .pitch { align-self: flex-start; padding-top: clamp(0px, 9svh, 110px) }
+.events .pitch { align-self: flex-start }
+/* Shown only beside the machine, in the wide layout below. */
+.overhead { display: none; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 1.6; pointer-events: none }
 .television { flex: 2 1 min(560px, 100%); position: relative }
 .television > svg { display: block; width: 100%; fill: var(--ink) }
 .aerial { height: clamp(50px, 11svh, 130px) }
 .legs { height: clamp(28px, 6svh, 100px) }
 .set { display: flex; flex-wrap: wrap; gap: 14px clamp(14px, 2vw, 26px); padding: clamp(14px, 1.8vw, 26px); border-radius: 26px; background: var(--ink) }
-.tube { position: relative; flex: 1000 1 280px; min-width: 0; min-height: clamp(280px, 100svh - 370px, 520px); overflow: hidden; border-radius: 30px / 26px; background: #8d8798; box-shadow: 0 0 80px rgba(190, 208, 232, .55) }
+.tube { position: relative; flex: 1000 1 280px; min-width: 0; min-height: clamp(280px, 100svh - 370px, 640px); overflow: hidden; border-radius: 30px / 26px; background: #8d8798; box-shadow: 0 0 80px rgba(190, 208, 232, .55) }
 .tube canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated }
 .tube [role="status"] { position: relative; min-height: inherit; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; padding: clamp(18px, 2.4vw, 36px) }
 .tags { display: flex; justify-content: space-between; gap: 12px }
@@ -164,8 +166,7 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0 }
 #register fieldset label:has(:disabled) { color: #b9b1c6; cursor: default }
 #register fieldset span { min-width: 0; overflow-wrap: anywhere }
 #register [type="radio"] { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--rose) }
-#register :is([name="name"], [name="email"]) { display: block; width: 100%; height: 48px; margin-top: 6px; padding: 0 16px; border: 0; border-radius: 0; background: var(--screen); color: var(--ink) }
-#register input::placeholder { color: #4d4860; opacity: 1 }
+#register [name="name"] { display: block; width: 100%; height: 48px; margin-top: 6px; padding: 0 16px; border: 0; border-radius: 0; background: var(--screen); color: var(--ink) }
 #register form .button { width: fit-content }
 #register [role="status"] { min-height: 1.6em }
 
@@ -250,6 +251,8 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0 }
 .board #join .plain { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: .2em }
 .trap { position: absolute; left: -200vw }
 
+#join > .elsewhere { margin-top: 28px }
+
 /* Write-ups */
 .writeups .stage { padding-bottom: clamp(24px, 4vw, 56px); align-items: flex-start }
 /* The title starts below the wire. */
@@ -300,21 +303,21 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0 }
 .resources .stage { padding-bottom: 0; align-items: flex-end }
 .resources .pitch { flex-basis: 300px; align-self: center }
 .board.resources h1 { font-size: clamp(48px, 5vw, 84px) }
-.machine { --can: clamp(34px, (100svh - 580px) / 5.6, 74px); flex: 2 1 min(620px, 100%); max-width: 900px; padding: clamp(12px, 1.6vw, 22px) clamp(12px, 1.6vw, 22px) 18px; border-radius: 18px 18px 0 0; background: var(--ink); color: #ece8f0 }
+.machine { --can: clamp(34px, (100svh - 580px) / 5.6, 100px); position: relative; flex: 2 1 min(620px, 100%); padding: clamp(12px, 1.6vw, 22px) clamp(12px, 1.6vw, 22px) 18px; border-radius: 18px 18px 0 0; background: var(--ink); color: #ece8f0 }
 .board .machine :focus-visible { outline-color: var(--rose) }
 .sign { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 4px 10px }
 .sign span:first-child { font: clamp(26px, 2.6vw, 38px)/1 var(--display) }
-.sign span + span { color: var(--rose) }
+.sign span + span { color: var(--rose); white-space: nowrap }
 .inside { display: flex; flex-wrap: wrap; gap: 18px }
-.machine .glass { flex: 1.6 1 min(340px, 100%); min-width: 0; padding-bottom: 10px; border-radius: 6px; background: linear-gradient(var(--ink), var(--ink)) 0 100% / 100% 10px no-repeat, var(--screen); color: var(--ink); box-shadow: 0 0 110px rgba(211, 220, 232, .75) }
+.machine .glass { flex: 1.6 1 min(340px, 100%); min-width: 0; padding-bottom: 14px; border-radius: 6px; background: var(--screen); color: var(--ink); box-shadow: 0 0 110px rgba(211, 220, 232, .75) }
 .shelf { padding: 5px clamp(8px, 1.2vw, 18px) 0 }
 .shelf > p { font-size: 14px; font-weight: 600; line-height: 1.4 }
-.shelf > div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: linear-gradient(var(--ink), var(--ink)) 0 100% / 100% 22px no-repeat }
+.shelf > div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: linear-gradient(var(--ink), var(--ink)) 0 100% / 100% 23px no-repeat }
 .shelf button { min-width: 0; padding: 0; border: 0; background: none }
 .shelf svg { display: block; width: 100%; height: var(--can); overflow: visible; transition: translate .2s }
 .shelf button:hover svg { translate: 0 -4px }
 .board .shelf button:focus-visible { outline-color: var(--wine); outline-offset: -2px }
-.shelf span { display: block; background: var(--ink); color: #ece8f0; font-size: 14px; line-height: 22px }
+.shelf span { display: block; color: #ece8f0; font-size: 14px; line-height: 22px }
 .pack { fill: var(--ink); stroke: var(--ink); stroke-width: 1.5 }
 .shelf button:hover .pack { fill: var(--wine) }
 .wrap { fill: #d3dce8 }
@@ -362,11 +365,38 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0 }
 .none { padding: 22px 0; border-top: 1px solid #453c55 }
 
 @media (min-width: 56.0625rem) {
-  /* The monitor and the machine hang below the wires, which scale with the width. */
+  /* The monitor hangs below the wires, which scale with the width. */
   .team .stage { padding-top: calc(14vw - var(--top)) }
-  .resources .stage { padding-top: calc(13vw - var(--top)) }
   .cameras { grid-template-columns: repeat(5, minmax(0, 1fr)) }
   #stock { padding-left: clamp(44px, 8vw, 120px) }
+}
+/* Events and Resources: words, pole, machine. Laptops at 125% to 200% scaling get this too. */
+@media (min-width: 60rem) {
+  :is(.events, .resources) .stage { --gap: clamp(40px, 4.5vw, 64px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, min(62%, 1100px)); gap: 0 var(--gap) }
+  .overhead { display: block; position: absolute; grid-column: 2; top: 0; left: calc(var(--gap) / -2) }
+  /* Below the wires and above the rooftops, which are 7vw tall. */
+  .events .pitch { padding: clamp(72px, 12svh, 130px) 0 calc(7vw + 24px) }
+  .resources .stage { padding-top: clamp(88px, 13svh, 150px) }
+  .resources .pitch { padding-bottom: 36px }
+  .inside { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) }
+}
+@media (min-width: 60rem) and (max-height: 880px) {
+  .packs { grid-template-columns: repeat(3, auto); justify-content: space-between; max-width: 400px; font-size: 14px }
+  .packs li { display: block }
+  .packs svg { display: block; margin-bottom: 4px }
+}
+/* Room for a long address in the hatch. */
+@media (min-width: 60rem) and (max-width: 74rem) {
+  .inside { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) }
+  .hatch [role="status"] { padding: 8px }
+  .item { padding: 12px 10px }
+}
+/* Stacked: the rooftops stay low enough to pass under the machine. */
+@media (max-width: 59.99rem) {
+  :is(.events, .resources) .stage { gap: 24px; padding-top: 20px }
+  .events .wires svg { height: clamp(28px, 6svh, 100px) }
+  .tube { min-height: clamp(280px, 100svh - 370px, 520px) }
+  .machine { --can: 50px }
 }
 /* Short windows: a smaller band. */
 @media (min-width: 56.0625rem) and (max-height: 880px) {
@@ -383,11 +413,11 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0 }
   .board { --top: 116px }
   .masthead nav { gap: 0 18px }
   .masthead nav a { min-height: 44px }
-  .team .wires, .resources .wires { display: none }
+  .masthead nav .home { width: 100% }
+  .team .wires { display: none }
   .stage { gap: 24px; padding-top: 20px }
-  .events .pitch, .projects .pitch { padding-top: 16px }
-  .team .stage, .resources .stage, .events .stage { align-content: space-between }
-  .machine { --can: 50px }
+  .projects .pitch { padding-top: 16px }
+  .team .stage { align-content: space-between }
   .drying { max-height: 44svh }
   .portrait { height: 140px }
   .window { height: clamp(130px, 40vw, 300px) }
@@ -405,7 +435,13 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0 }
 }
 
 /* The menu needs another row. */
-@media (max-width: 30rem) { .board { --top: 156px } }
+@media (max-width: 30rem) {
+  .board { --top: 156px }
+  .masthead nav { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between }
+  .masthead nav .home { grid-column: 1 / -1 }
+  .sign span:first-child { font-size: clamp(20px, 6.4vw, 26px) }
+  .sign span + span { font-size: 14px }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .cursor, .lamp { animation: blink 1.2s steps(1) infinite }

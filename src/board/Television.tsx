@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { prefersStill } from '../clubs/still'
 import { months, type BoardEvent } from '../content'
+import { Overhead } from './Overhead'
 import { Prompt } from './Prompt'
 import { Weave } from './weave'
 
@@ -76,13 +77,12 @@ export function Television({ title, about, events, first, register, children }: 
   return <>
     <section className="hero" aria-label="Television">
       <div className="wires low">
-        <svg viewBox="0 0 1440 240" aria-hidden="true">
-          <g><path d="M-20 20Q60 40 122 34Q400 96 760 60" /><path d="M-20 44Q60 60 122 52Q400 120 760 84" /></g>
-          <path className="pulse" d="M122 34Q400 96 760 60" pathLength="100" />
-          <path className="post" d="M118 10h9l4 230h-17zM74 32h96v6h-96zM86 50h72v5h-72zM0 240V176L82 140 170 176V196H250V160H372V198L470 160 570 200V210H1440V240z" />
+        <svg viewBox="0 140 1440 100" preserveAspectRatio="none" aria-hidden="true">
+          <path className="post" d="M0 240V176L82 140 170 176V196H250V160H372V198L470 160 570 200V210H1440V240z" />
         </svg>
       </div>
       <div className="stage">
+        <Overhead />
         <div className="pitch">
           <h1>{title}</h1>
           <p>{about}</p>
@@ -92,7 +92,7 @@ export function Television({ title, about, events, first, register, children }: 
           </div>
         </div>
         <div className="television">
-          <svg className="aerial" viewBox="0 0 800 130" aria-hidden="true"><path d="M392 130L196 8M408 130L640 22" stroke="#17131f" strokeWidth="5" /><path d="M189 8a7 7 0 1 0 14 0a7 7 0 1 0-14 0M633 22a7 7 0 1 0 14 0a7 7 0 1 0-14 0M330 130q70-44 140 0z" /></svg>
+          <svg className="aerial" viewBox="0 0 800 130" preserveAspectRatio="xMidYMax" aria-hidden="true"><path d="M392 130L196 8M408 130L640 22" stroke="#17131f" strokeWidth="5" /><path d="M189 8a7 7 0 1 0 14 0a7 7 0 1 0-14 0M633 22a7 7 0 1 0 14 0a7 7 0 1 0-14 0M330 130q70-44 140 0z" /></svg>
           <div className="set">
             <div className="tube">
               <canvas ref={canvas} width={width} height={height} aria-hidden="true" />

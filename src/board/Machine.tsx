@@ -1,8 +1,9 @@
 'use client'
 
-import { useEffect, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import { host, type Content, type Resource } from '../content'
 import { drawers, kinds } from '../content/fields'
+import { Overhead } from './Overhead'
 import { Prompt } from './Prompt'
 import { Weave } from './weave'
 
@@ -67,14 +68,8 @@ export function Machine({ words, resources, art, clubs }: {
 
   return <>
     <section className="hero" aria-label="Vending machine">
-      <div className="wires">
-        <svg viewBox="0 0 1440 900" aria-hidden="true">
-          <g transform="translate(26 0)"><path d="M-60 60Q240 130 560 96M-60 86Q240 160 560 116M560 96Q800 170 1000 190M560 116Q800 220 1000 214M560 96Q1000 150 1460 40" /></g>
-          <path className="pulse" d="M-34 60Q266 130 586 96" pathLength="100" />
-          <path className="post" d="M579 70h14l5 2000h-24zM526 92h120v8h-120zM540 113h92v6h-92z" />
-        </svg>
-      </div>
       <div className="stage">
+        <Overhead onward />
         <div className="pitch">
           <h1>{words.title}</h1>
           <p>{words.about}</p>
@@ -104,7 +99,7 @@ export function Machine({ words, resources, art, clubs }: {
                   <p>{item.number}, {item.kind.toLowerCase()}</p>
                   <h2>{item.title}</h2>
                   <p>{item.about}</p>
-                  {item.url ? <a href={item.url}>open {host(item.url)}</a> : <span>Link coming soon</span>}
+                  {item.url ? <a href={item.url}><span>open {host(item.url).split('.').map((part, i) => <Fragment key={i}>{i > 0 && <>.<wbr /></>}{part}</Fragment>)}</span></a> : <span>Link coming soon</span>}
                 </div>}
               </div>
             </div>

@@ -80,7 +80,8 @@
 - [x] Rename `judge.ts`, which clashed with `Judge.tsx` and broke the build on Windows.
 - [x] Verify both builds and the browser tests. 114 of 115 passed in the full run. The homepage reveal test missed its two-second animation window once, then passed six repeats. Two servers sharing one database took 300 simultaneous requests and filled exactly 20 of 20 places. Checked the form by keyboard, on desktop and at 390px and 320px.
 - [ ] Check registration against a hosted Turso database and complete independent review.
-- [ ] Decide whether registration needs verified institute sign-in, and how long to keep student lists.
+- [x] Registration needs verified institute sign-in. See section 25.
+- [ ] Decide how long to keep student lists.
 
 ## 16. Section heights and club poles
 - [x] Size every section by its content. This replaces the one-screen sections from step 12. Drawings that must stay in view keep a limit, listed in the [animation guide](ANIMATIONS.md#section-sizing).
@@ -183,3 +184,27 @@ GitHub Pages only previews the frontend, and hosting is decided later. There the
 - [x] Editors see the email Google verified. The name on the write-up can still be edited.
 - [x] A draft stays in the tab through sign-in, a refusal or a reload.
 - [ ] Create the Google client and try a real institute account and a personal one. Steps are in [BACKEND.md](BACKEND.md#set-up-google-sign-in).
+
+## 23. Events and Resources at every screen scale
+
+**Status: built and tested.**
+
+- [x] Test both pages at 19 window sizes, including laptops at 125% to 200% scaling: no wire, pole or roof over words, no wire ending in mid-air, no broken address, no lone menu link.
+- [x] Place the pole and wires by the layout instead of scaling them with the window. Words and machine stay side by side from 60rem.
+- [x] Menu on phones in two rows of three, on every board page.
+- [x] Scatter the homepage links unevenly over five wires.
+
+## 24. Links to Instagram and other sites
+
+**Status: built and tested.**
+
+- [x] Board links in `/admin`, shown on the homepage and Team. Empty until the board adds its confirmed accounts.
+- [x] Up to eight links for each club and Entropy. Programming, Mavericks and GDG now show all of theirs, as Technocrats did.
+
+## 25. Student login button
+
+**Status: built and tested against the stand-in for Google.**
+
+- [x] A login at the top right of the homepage and every board page, using the Google sign-in from section 22. It returns to the page it was pressed on.
+- [x] Signed in, it shows the student's name, email and a sign-out.
+- [x] Event registration only through a logged-in account. The email comes from Google, never from the form.

@@ -75,6 +75,33 @@ test('new events reach the television and projects take a window', async ({ page
   await expect(page.locator('#floor-3 figure').first()).toContainText('It walks')
 })
 
+test('Instagram and other links reach the homepage, Team and club pages', async ({ page }) => {
+  const added = [
+    { section: 'Homepage and contact', add: 'Add link', group: 'Link 1', label: 'Board on Instagram', url: 'https://www.instagram.com/board.example/', pages: ['/', '/team'] },
+    ...[['Programming Club', '/programming'], ['Mavericks', '/mavericks'], ['Technocrats', '/technocrats'], ['GDG on Campus', '/gdg']].map(([section, path]) =>
+      ({ section, add: 'Add link', group: section === 'Technocrats' ? 'Link 3' : 'Link 2', label: section + ' on Instagram', url: 'https://www.instagram.com' + path + '.example/', pages: ['/', path] })),
+  ]
+  // Nothing to show until there is a link.
+  await page.goto('/team')
+  await expect(page.locator('.elsewhere')).toHaveCount(0)
+  await signIn(page)
+  for (const { section, add, group, label, url } of added) {
+    await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: section, exact: true }).click()
+    await page.getByRole('button', { name: add, exact: true }).click()
+    const link = page.getByRole('group', { name: group, exact: true })
+    await link.getByLabel('Label').fill(label)
+    await link.getByLabel('Address').fill(url)
+  }
+  await save(page)
+  await expect(status(page)).toHaveText('Saved. The site shows it now.')
+  for (const { label, url, pages } of added) for (const path of pages) {
+    await page.goto(path)
+    const link = page.getByRole('link', { name: label, exact: true })
+    await expect(link).toBeVisible()
+    await expect(link).toHaveAttribute('href', url)
+  }
+})
+
 test('mistakes are explained and never saved', async ({ page }) => {
   await signIn(page)
   await page.getByRole('button', { name: 'Homepage and contact', exact: true }).click()

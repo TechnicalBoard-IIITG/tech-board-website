@@ -2,7 +2,7 @@ import { months, subjects, topics } from './index'
 
 // One description of the content drives both the admin form and validation.
 
-export type Text = { type: 'text', label: string, hint?: string, long?: boolean, optional?: boolean, max?: number, hidden?: boolean, format?: 'url' | 'email' | 'student' | 'year' | 'count' | 'time' }
+export type Text = { type: 'text', label: string, hint?: string, long?: boolean, optional?: boolean, max?: number, hidden?: boolean, format?: 'url' | 'email' | 'year' | 'count' | 'time' }
 export type Choice = { type: 'choice', label: string, options: readonly string[] }
 export type List = { type: 'list', label: string, hint?: string, item: string, of: Field, min?: number, max: number }
 export type Group = { type: 'group', label: string, hint?: string, fields: Record<string, Field> }
@@ -31,7 +31,7 @@ const club = (label: string) => group(label, {
   intro: paragraph('Club page introduction'),
   offerings: list('What the club runs', 'activity', group('Activity', { name: text('Name'), about: paragraph('About', { max: 160 }) }), 4, { min: 1 }),
   join: paragraph('How to join'),
-  links: list('Links', 'link', link, 4, { min: 1, hint: 'The first link is the club’s official page.' }),
+  links: list('Links', 'link', link, 8, { min: 1, hint: 'The first link is the club’s official page. Add Instagram, LinkedIn, GitHub or anything else after it. They show on the club’s page and the homepage.' }),
 })
 
 const heading = (label: string, rest: Partial<Text> = {}) => text(label, { max: 60, ...rest })
@@ -136,13 +136,14 @@ export const contentFields = group('Website content', {
     day: paragraph('By day'),
     night: paragraph('By night'),
     activities: list('Activities', 'activity', group('Activity', { name: text('Name', { max: 32 }), about: text('About', { max: 60 }) }), 7, { min: 7, hint: 'Each activity holds one letter of the word entropy, so there are always seven.' }),
-    links: list('Links', 'link', link, 4),
+    links: list('Links', 'link', link, 8, { hint: 'Instagram, X, LinkedIn or anything else. Shown on the Entropy page and the homepage.' }),
     sponsors: list('Sponsors', 'sponsor', group('Sponsor', { label: text('Name'), url: text('Address', { format: 'url', max: 300 }) }), 20),
   }),
   contact: group('Homepage and contact', {
     roles: list('Board roles', 'role', group('Role', { role: text('Role'), name: text('Name', { optional: true, hint: blank }), photo }), 6, { hint: 'Also shown on the team page. Club coordinators are added automatically.' }),
     note: paragraph('Contact message'),
     address: paragraph('Postal address'),
+    links: list('Board links', 'link', link, 8, { hint: 'The Technical Board’s own Instagram, LinkedIn, GitHub or anything else. Shown on the homepage and the team page.' }),
   }),
   intro: paragraph('Homepage introduction'),
   directory: group('Gymkhana directory', {
@@ -163,7 +164,6 @@ export const contentFields = group('Website content', {
 export const registrationFields = group('Registration', {
   event: text('Event'),
   name: text('Name'),
-  email: text('Institute email', { format: 'student' }),
 })
 
 // What visitors can send. The labels and hints appear in /admin too.
@@ -213,7 +213,6 @@ function checkText(field: Text, value: string) {
   if (field.format === 'year' && !/^20\d\d$/.test(value)) return 'Enter a year such as 2027.'
   if (field.format === 'count' && !/^[1-9]\d{0,3}$/.test(value)) return 'Enter a number from 1 to 9999.'
   if (field.format === 'time' && !(/^20\d\d-\d\d-\d\dT\d\d:\d\d$/.test(value) && Date.parse(value))) return 'Enter a date and time.'
-  if (field.format === 'student' && !/^[a-z0-9._-]+@iiitg\.ac\.in$/.test(value)) return 'Use your institute email, ending in @iiitg.ac.in.'
   if (field.format === 'email' && !/^[^\s@<>"?&]+@[^\s@<>"?&]+\.[^\s@<>"?&]+$/.test(value)) return 'Enter an email address.'
   if (field.format === 'url' && !isWeb(value)) return 'Enter a full address starting with https://'
   return ''
