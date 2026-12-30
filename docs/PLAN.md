@@ -142,3 +142,4 @@ On `fix/jump-and-hero-wires`. **Status: done.**
 - [x] Make links in the homepage terminal clickable while its first lines appear.
 - [x] Spread the homepage links over the two middle wires on each side of the pole: three clubs above and one below on the left, two board pages above and three below on the right.
 - [x] Run every CI step on Linux. Both builds and all 147 tests pass.
+- [x] Open each club's page from its homepage pole link instead of scrolling to its section, on `fix/hero-links-open-pages`.

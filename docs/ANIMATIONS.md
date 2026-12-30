@@ -1,6 +1,6 @@
 # Homepage motion
 
-[HomepageMotion](../src/homepageMotion.ts) runs GSAP ScrollTrigger and SplitText after hydration. The [stylesheet](../src/site.css) handles cable signals, article arrivals and focus. The site uses native scroll and fragment links.
+[HomepageMotion](../src/homepageMotion.ts) runs GSAP ScrollTrigger and SplitText after hydration. The [stylesheet](../src/site.css) handles cable signals, article arrivals and focus. Links within a page scroll with [pageJump](../src/pageJump.ts).
 
 ## Text and artwork
 
@@ -28,9 +28,9 @@ Birds glide on the right of the pole and others sit on its wires. Keep both clea
 
 ## Campus cables
 
-The two middle wires on each side of the pole carry the links, evenly spaced. Clubs are on the left, three above and one below. Board pages are on the right, two above and three below. `linkWires` in [page.tsx](../src/app/page.tsx) sets the wires and the count on each. At 48rem and below there is no room for both sides, so all nine are hidden and the list under “on the wire” leads there instead. `along()` places each link on its curve. Names are always visible, and each link has a 44px target. Only links get a diamond. Never put one on a wire as decoration.
+The two middle wires on each side of the pole carry the links, evenly spaced. Clubs are on the left, three above and one below. Board pages are on the right, two above and three below. `linkWires` in [page.tsx](../src/app/page.tsx) sets the wires and the count on each. At 48rem and below there is no room for both sides, so all nine are hidden and the list under “on the wire” leads there instead. `along()` places each link on its curve. Each link opens its page. Names are always visible, and each link has a 44px target. Only links get a diamond. Never put one on a wire as decoration.
 
-The `signal` keyframes move crimson dashes from each diamond to the pole without stopping. The dash pattern repeats every 1.8 seconds, so the loop has no seam. Hover or keyboard focus enlarges the diamond and lights its whole cable. Overhead wires on the club pages repeat their pulse too. Reduced motion stops the current. The down arrow and internal club links scroll with `pageJump.ts`, described below. The intro or club copy lands in the center of the viewport. Use the top edge for content taller than the viewport and for the Clubs section heading. The destination article plays `receive` for 0.55 seconds along the guide and `arrival` for 0.65 seconds on its heading. With reduced motion, the same destination appears immediately and the static highlight remains.
+The `signal` keyframes move crimson dashes from each diamond to the pole without stopping. The dash pattern repeats every 1.8 seconds, so the loop has no seam. Hover or keyboard focus enlarges the diamond and lights its whole cable. Overhead wires on the club pages repeat their pulse too. Reduced motion stops the current. The down arrow and the club links in the terminal and the Gymkhana list scroll with `pageJump.ts`, described below. The intro or club copy lands in the center of the viewport. Use the top edge for content taller than the viewport and for the Clubs section heading. The destination article plays `receive` for 0.55 seconds along the guide and `arrival` for 0.65 seconds on its heading. With reduced motion, the same destination appears immediately and the static highlight remains.
 
 Jumping to Clubs or a club holds the destination and following reveals at their finished frames, including ASCII art and dividers. Once the destination leaves the bottom of the viewport on an upward scroll, the regular reveals replay on the next pass.
 
@@ -84,6 +84,6 @@ Keep effects inside the `gsap.matchMedia()` callback for `prefers-reduced-motion
 
 ## Extending the base
 
-Keep the sky, street and wires still, because the cable links sit on them. Preserve native fragment navigation and immediate access to controls. Update this file with each effect.
+Keep the sky, street and wires still, because the cable links sit on them. Preserve the address, history and focus of links within the page, and immediate access to controls. Update this file with each effect.
 
 Run `pnpm build` then `pnpm test`. At 1440px and 390px, scroll both ways, tab into the terminal during entry and run `help`. Check the solid underline and all four `cat` shortcuts. Toggle reduced motion during a reveal and reload with it enabled. Check that the page stays readable and focus stays put.

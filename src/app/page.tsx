@@ -106,7 +106,7 @@ type Props = { content: Content }
 function Cables({ content }: Props) {
   // Clubs hang left of the pole and board pages right of it. site.css hides them on phones.
   const links = [
-    ...clubList(content).map(({ id, name, short }) => ({ href: '#' + id, name, short })),
+    ...clubList(content).map(({ id, name, short }) => ({ href: clubPath(id), name, short })),
     ...boardPages.map(id => ({ href: boardPath(id), name: undefined, short: id })),
   ]
   return <div className="cables">
