@@ -56,20 +56,20 @@ export default async function Gdg() {
             <svg viewBox="0 0 900 130">
               <defs><pattern id="braid" width="88" height="72" patternUnits="userSpaceOnUse" patternTransform="translate(0 29)">
                 <path d="M44 4L84 36L44 68L4 36zM44 20L24 36L44 52L64 36z" fill="#bd2230" fillRule="evenodd" /><path d="M44 29L53 36L44 43L35 36zM0 0H14L0 11zM88 0V11L74 0zM0 72V61L14 72zM88 72H74L88 61z" fill="#bd2230" />
-              </pattern></defs>
+              </pattern>
+              {/* The pin shows up to the far inside edge of the hole. The path is measured from the hole's left edge. */}
+              <clipPath id="in-hole"><path transform="translate(962)" d="M-3000 0H23V35A17 30 0 0 1 23 95V130H-3000z" /></clipPath></defs>
               <g className="braided" fill="none">
                 <path d="M-2000 65H652" stroke="#1f1f1f" strokeWidth="76" /><path d="M-2000 65H652" stroke="#fff" strokeWidth="68" /><path d="M-2000 65H652" stroke="url(#braid)" strokeWidth="68" />
               </g>
               <g className="head" stroke="#1f1f1f" strokeWidth="4" strokeLinejoin="round">
-                <path d="M650 17H752Q766 17 766 31V99Q766 113 752 113H650z" fill="#4285f4" /><path d="M676 17V113M700 17V113M724 17V113" />
-                <path className="tip" d="M766 45H846V52H866Q888 52 892 65Q888 78 866 78H846V85H766z" fill="#f9ab00" /><path d="M812 45V85M828 45V85" />
+                <path className="collar" d="M650 17H752Q766 17 766 31V99Q766 113 752 113H650z" fill="#4285f4" /><path d="M676 17V113M700 17V113M724 17V113" />
+                <g clipPath="url(#in-hole)"><path className="tip" d="M766 45H846V52H866Q888 52 892 65Q888 78 866 78H846V85H766z" fill="#f9ab00" /><path d="M812 45V85M828 45V85" /></g>
               </g>
             </svg>
           </span>
           <span className="socket">
-            {/* The plug passes over the hole and behind the front, which starts at its middle. */}
-            <svg className="hole" viewBox="0 0 40 72" aria-hidden="true"><ellipse cx="20" cy="36" rx="17" ry="33" fill="#1f1f1f" /></svg>
-            <span className="front" aria-hidden="true"><svg viewBox="0 0 40 72"><path d="M20 3A17 33 0 0 1 20 69" fill="none" stroke="#1f1f1f" strokeWidth="6" /></svg></span>
+            <svg className="hole" viewBox="0 0 46 72" aria-hidden="true"><ellipse cx="23" cy="36" rx="20" ry="33" fill="#1f1f1f" /></svg>
             <span>Join the chapter</span>
           </span>
         </LineIn>

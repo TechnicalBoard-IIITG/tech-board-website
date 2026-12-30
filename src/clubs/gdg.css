@@ -61,16 +61,12 @@ body { background: #fff }
 .gdg .line-in { --u: 1px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; margin-top: 36px; color: var(--ink); text-decoration: none; -webkit-touch-callout: none; user-select: none }
 .plug { position: relative; z-index: 1; height: calc(130 * var(--u)) }
 /* The tip waits 70 units short of the hole. The cord runs on past the left edge. */
-.plug svg { position: absolute; top: 0; right: calc(38 * var(--u)); width: calc(900 * var(--u)); height: 100%; overflow: visible }
+.plug svg { position: absolute; top: 0; right: calc(56 * var(--u)); width: calc(900 * var(--u)); height: 100%; overflow: visible }
 .head { cursor: grab }
 .line-in:active .head { cursor: grabbing }
-.socket { --hole: calc(24 * var(--u)); position: relative; display: flex; align-items: center; min-height: calc(130 * var(--u)); padding: 12px clamp(16px, 4vw, 56px) 12px calc(var(--hole) + 72 * var(--u)); border: 4px solid var(--ink); border-right: 0; border-radius: 65px 0 0 65px; background: #ffd427; font-size: clamp(20px, 3vw, 28px); font-weight: 600; line-height: 1.2 }
-.hole, .front svg { position: absolute; top: calc(50% - 36 * var(--u)); width: calc(40 * var(--u)); height: calc(72 * var(--u)) }
-.hole { left: var(--hole) }
-/* Covers whatever is past the middle of the hole. The cut-out keeps the far half of it open. */
-.front { position: absolute; z-index: 2; inset: 4px 0 4px calc(var(--hole) + 20 * var(--u)); background: radial-gradient(calc(17 * var(--u)) calc(33 * var(--u)) at 0 50%, #0000 98%, #ffd427) }
-.front svg { left: calc(-20 * var(--u)) }
-.socket > :last-child { position: relative; z-index: 3 }
+/* The hole sits 14 units inside the outer edge. The border is 4px at every size. */
+.socket { --hole: calc(14 * var(--u) - 4px); position: relative; display: flex; align-items: center; min-height: calc(130 * var(--u)); padding: 12px clamp(16px, 4vw, 56px) 12px calc(var(--hole) + 82 * var(--u)); border: 4px solid var(--ink); border-right: 0; border-radius: 65px 0 0 65px; background: #ffd427; font-size: clamp(20px, 3vw, 28px); font-weight: 600; line-height: 1.2 }
+.hole { position: absolute; left: var(--hole); top: calc(50% - 36 * var(--u)); width: calc(46 * var(--u)); height: calc(72 * var(--u)) }
 .line-in:hover .socket { text-decoration: underline; text-underline-offset: .2em }
 .gdg .line-in:focus-visible { outline-offset: -6px }
 
@@ -97,6 +93,8 @@ body { background: #fff }
 @media (max-width: 56rem) { .board { width: 100% } }
 @media (max-width: 42rem) {
   .gdg .line-in { --u: .62px }
+  /* Closer to the hole, so more of the collar is on screen to hold. */
+  .plug svg { right: calc(26 * var(--u)) }
   .cards > div { padding: 22px 24px 8px }
   .cards dl > div { padding-block: 10px }
 }

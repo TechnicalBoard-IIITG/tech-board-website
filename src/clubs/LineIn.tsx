@@ -9,6 +9,8 @@ const find = (link: Element, selector: string) => link.querySelector<SVGGElement
 const box = (link: Element, selector: string) => find(link, selector).getBoundingClientRect()
 
 const tipLength = 126
+// All of the tip, then on until the collar covers the hole.
+const seat = tipLength + 46
 
 // The plug waits outside. Push it into the hole, or follow the link, and it goes in up
 // to its collar before the next page opens.
@@ -18,7 +20,7 @@ export function LineIn({ href, children }: { href: string, children: ReactNode }
   const plug = useRef({ x: 0, y: 0 })
   const hold = useRef<{ x: number, y: number, moved: boolean } | null>(null)
   // Where the tip meets the hole.
-  const mouth = useRef(0)
+  const mouth = useRef(70)
   const dragged = useRef(false)
   const leaving = useRef(false)
 
@@ -31,7 +33,7 @@ export function LineIn({ href, children }: { href: string, children: ReactNode }
   // The hole guides the plug in: the nearer it is, the closer it lines up. The collar
   // stops it going too far.
   function shown() {
-    const x = Math.min(plug.current.x, mouth.current + tipLength)
+    const x = Math.min(plug.current.x, mouth.current + seat)
     const reach = Math.max(0, mouth.current - x)
     return { x, y: Math.max(-reach, Math.min(reach, plug.current.y)) }
   }
@@ -44,6 +46,8 @@ export function LineIn({ href, children }: { href: string, children: ReactNode }
       cord.setAttribute('d', `M-2000 65H${end - 550}C${end - 275} 65 ${end - 275} ${65 + y} ${end} ${65 + y}`)
     }
     find(line.current!, '.head').setAttribute('transform', `translate(${x} ${y})`)
+    // The clip moves with the head, so this keeps it at the hole.
+    find(line.current!, 'clipPath path').setAttribute('transform', `translate(${892 + mouth.current - x} ${-y})`)
     find(line.current!, 'pattern').setAttribute('patternTransform', `translate(${x} ${29 + y})`)
   }
 
@@ -75,7 +79,7 @@ export function LineIn({ href, children }: { href: string, children: ReactNode }
     leaving.current = true
     measure()
     Object.assign(plug.current, shown())
-    slide(mouth.current + tipLength, 0, 'power2.inOut')
+    slide(mouth.current + seat, 0, 'power2.inOut')
     setTimeout(() => window.location.assign(line.current!.href), prefersStill() ? 0 : 600)
   }
 
