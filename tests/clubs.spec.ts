@@ -422,10 +422,10 @@ for (const touch of [false, true]) {
 
     // Pulled out and let go anywhere else, it follows, returns and stays on the page.
     await down(grip.x, grip.y)
-    await move(grip.x - 70, grip.y - 110)
+    await move(grip.x - 70, grip.y - 80)
     const pulled = (await parts(page)).tip
     expect(Math.abs(pulled.x - home.x + 70)).toBeLessThan(2)
-    expect(Math.abs(pulled.y - home.y + 110)).toBeLessThan(2)
+    expect(Math.abs(pulled.y - home.y + 80)).toBeLessThan(2)
     await up()
     await expect.poll(async () => Math.abs((await parts(page)).tip.x - home.x)).toBeLessThan(1)
     await page.waitForTimeout(800)
