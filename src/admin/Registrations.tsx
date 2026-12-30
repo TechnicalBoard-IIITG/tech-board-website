@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { base } from '../content'
+import { AdminPage } from './AdminPage'
 import type { Registration } from '../content/registrations'
 
 type List = { id: string, title: string, seats: string, people: Registration[] }
@@ -16,10 +17,7 @@ export function Registrations({ lists }: { lists: List[] }) {
     setMessage((await response?.json().catch(() => null))?.error ?? 'Could not reach the server. Nothing was removed.')
   }
 
-  return <main className="registrations">
-    <h1>Event registrations</h1>
-    <p><a href={base + '/admin'}>Edit the site</a></p>
-    <p className="problem" role="alert">{message}</p>
+  return <AdminPage here="registrations" problem={message}>
     {!lists.length && <p>Nobody has registered yet. Open registration for an event in the editor.</p>}
     {lists.map(({ id, title, seats, people }) => <section key={id} aria-label={title}>
       <h2>{title}</h2>
@@ -36,5 +34,5 @@ export function Registrations({ lists }: { lists: List[] }) {
         <button type="button" onClick={() => remove(`Delete all ${people.length} registrations for ${title}? This cannot be undone.`, { event: id, all: true })}>Delete this list</button>
       </>}
     </section>)}
-  </main>
+  </AdminPage>
 }

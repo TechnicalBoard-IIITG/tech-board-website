@@ -26,15 +26,15 @@ function Window({ project, idea, someone }: { project?: Project, idea: string, s
 // Who is standing behind the blinds, by floor and window.
 const someone: Record<string, number> = { '0-1': 130, '1-2': 60, '2-0': 150, '3-1': 100 }
 
-export function Building({ floors, children }: { floors: Floor[], children: ReactNode }) {
+export function Building({ title, about, floors, children }: { title: string, about: string, floors: Floor[], children: ReactNode }) {
   const [lit, setLit] = useState(() => floors.map(() => true))
   const any = lit.some(Boolean)
   return <>
     <div className="sky">
       <section className="hero" aria-label="Projects">
         <div className="pitch">
-          <h1>the lights<br />are still on</h1>
-          <p>Things built by students at IIIT Guwahati. One floor for each club, one window for each project.</p>
+          <h1>{title}</h1>
+          <p>{about}</p>
           <button className="button" type="button" onClick={() => setLit(floors.map(() => !any))}>{any ? 'lights out' : 'lights on'}</button>
         </div>
         <div className="roof">

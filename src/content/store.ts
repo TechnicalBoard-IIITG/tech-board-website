@@ -30,6 +30,13 @@ async function connect(url: string) {
   await client.execute(`CREATE TABLE IF NOT EXISTS registrations (
     event TEXT NOT NULL, email TEXT NOT NULL, name TEXT NOT NULL, created_at TEXT NOT NULL,
     PRIMARY KEY (event, email))`)
+  await client.execute(`CREATE TABLE IF NOT EXISTS messages (
+    id TEXT PRIMARY KEY, recipient TEXT NOT NULL, about TEXT NOT NULL, name TEXT NOT NULL, email TEXT NOT NULL,
+    message TEXT NOT NULL, created_at TEXT NOT NULL, handled INTEGER NOT NULL DEFAULT 0)`)
+  await client.execute(`CREATE TABLE IF NOT EXISTS writeups (
+    id TEXT PRIMARY KEY, status TEXT NOT NULL, title TEXT NOT NULL, author TEXT NOT NULL, email TEXT NOT NULL,
+    topic TEXT NOT NULL, summary TEXT NOT NULL, url TEXT NOT NULL, body TEXT NOT NULL,
+    created_at TEXT NOT NULL, published_at TEXT)`)
   return client
 }
 

@@ -1,4 +1,5 @@
 import type { Content } from './index'
+import { pages } from './pages'
 
 // Shown until someone saves in /admin, and always on the static GitHub Pages
 // preview. Empty names and dates appear as "To be announced".
@@ -19,7 +20,7 @@ export const defaults: Content = {
         { name: 'Guest lectures', about: 'People from industry on what they work on and how they work.' },
       ],
       queue: [{ title: 'Next contest', when: '' }, { title: 'Next workshop', when: '' }, { title: 'Next guest lecture', when: '' }],
-      join: 'You don’t need a rating or a finished project. Write to the gymkhana and ask for the Programming Club, or find a coordinator on campus.',
+      join: 'You don’t need a rating or a finished project. Write to us, or find a coordinator on campus.',
     },
     mavericks: {
       name: 'Mavericks, the Machine Learning Society',
@@ -35,7 +36,7 @@ export const defaults: Content = {
         { name: 'Peer learning', about: 'A footpath worn in by the people who walked it last semester.' },
       ],
       queue: [{ title: 'Next workshop', when: '' }, { title: 'Next competition', when: '' }, { title: 'Next guest lecture', when: '' }],
-      join: 'Write to the gymkhana and ask for Mavericks. If you can run a Python script you’re ready, and if you can’t we’ll start there.',
+      join: 'Write to us. If you can run a Python script you’re ready, and if you can’t we’ll start there.',
     },
     technocrats: {
       name: 'Technocrats',
@@ -73,7 +74,6 @@ export const defaults: Content = {
   },
   exchange: {
     members: '146',
-    partners: '',
     lines: [
       { name: 'The shell', title: 'From Boot to Shell', when: 'October 2026', about: 'Our most recent event, on getting comfortable with the shell.' },
       { name: 'The cloud', title: 'Google Cloud Quiz and Skill Showdown', when: 'May 2026', about: 'A quiz and a skills contest on Google Cloud.' },
@@ -108,8 +108,7 @@ export const defaults: Content = {
     welfare: ['Eco & Outreach', 'Girls’ Empowerment', 'Health'],
   },
   contact: {
-    note: 'Want to join a club, propose a workshop or sponsor Entropy? Write to the gymkhana and ask for the Technical Board.',
-    email: 'gymkhana@iiitg.ac.in',
+    note: 'Want to join a club, propose a workshop or sponsor Entropy? Write to the Technical Board.',
     address: 'IIIT Guwahati, Bongora\nGuwahati 781015, Assam',
     roles: [{ role: 'Faculty coordinator', name: '', photo: '' }, { role: 'General secretary', name: '', photo: '' }],
   },
@@ -120,6 +119,7 @@ export const defaults: Content = {
     { title: 'Mastering GitHub Basics: hands-on workshop', host: 'GDG on Campus', month: 'January', year: '2026', details: '' },
   ]).map(event => ({ ...event, signup: 'Closed', seats: '', closes: '', id: '' })),
   projects: [],
+  pages,
   resources: ([
     ['Programming', 'Start here', 'USACO Guide', 'A free roadmap of tutorials and problems, from beginner to advanced.', 'https://usaco.guide/'],
     ['Programming', 'Start here', 'CSES Problem Set', 'Around 400 classic problems, sorted by topic. Work down the list.', 'https://cses.fi/problemset/'],

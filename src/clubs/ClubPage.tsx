@@ -25,9 +25,9 @@ async function Wire({ id }: { id: PageId }) {
   const club = !boardPages.includes(id as BoardPageId)
   const loop = wireStops(await getContent())
   const start = loop.findIndex(stop => stop.id === id)
-  // The loop, turned to put this page in the middle. club.css shows the poles around it.
-  const middle = Math.floor(loop.length / 2)
-  const stops = loop.map((_, i) => loop[(start + i + loop.length - middle) % loop.length])
+  // Nine stops of the loop with this page in the middle. club.css shows the poles around it.
+  const middle = 4
+  const stops = Array.from({ length: 2 * middle + 1 }, (_, i) => loop[(start + i + loop.length - middle) % loop.length])
   const next = stops[middle + 1]
   // One pole per stop, at the centre of equal columns.
   const spacing = 200

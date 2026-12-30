@@ -1,4 +1,4 @@
-/* The five board pages: Entropy, Events, Projects, Team and Resources. */
+/* The board pages: Entropy, Events, Projects, Team, Resources and Write-ups. */
 body { background: #17131f }
 .board {
   --ink: #17131f;
@@ -27,7 +27,7 @@ body { background: #17131f }
 /* Room between the dots of neighbouring letters, which touch by default. */
 .board h1, .board h2, .month, .number, .sign span:first-child { letter-spacing: .1em }
 .board :is(.floor, .item) h2 { letter-spacing: 0 }
-.board h1 { margin-bottom: 20px; font-size: clamp(min(12vw, 52px), 6.6vw, 96px) }
+.board h1 { margin-bottom: 20px; white-space: pre-line; font-size: clamp(min(12vw, 52px), 6.6vw, 96px) }
 .board h3 { font-size: 18px; font-weight: 600; line-height: 1.3 }
 .board strong { font-weight: 600 }
 
@@ -156,7 +156,8 @@ body { background: #17131f }
 #log li > strong { flex: 1 1 280px; font-weight: 400 }
 #log li > :last-child { flex: 0 1 15ch; color: #b9b1c6 }
 #register form { display: grid; gap: 18px; max-width: 640px; margin-top: 20px }
-#register fieldset { min-width: 0; display: grid; gap: 10px; margin: 0; padding: 0; border: 0 }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0 }
+#register fieldset { display: grid; gap: 10px }
 #register legend { padding: 0 0 8px }
 #register fieldset label { display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 10px 16px; border: 1px solid #6d637f; cursor: pointer }
 #register fieldset label:has(:checked) { border-color: var(--rose); background: #2b2438 }
@@ -227,8 +228,62 @@ body { background: #17131f }
 .letter-paper { flex: 1.3 1 min(400px, 100%); padding: clamp(20px, 2.4vw, 32px); background: var(--screen); box-shadow: 0 0 90px rgba(190, 208, 232, .28) }
 .board #join .letter-paper p { margin: 0; font-size: 16px }
 .letter-paper p > span:first-child:not(.cursor) { color: var(--wine) }
-.board #join .letter-paper .hello { margin: 16px 0 }
-.letter-paper address { margin-bottom: 20px; font-style: normal; white-space: pre-line }
+#join form { margin-top: 14px }
+#join legend, #join .topics > span { padding: 0 0 8px }
+#join form label { display: block; margin-top: 16px }
+#join form :is(input:not([type="radio"]), select, textarea) { box-sizing: border-box; display: block; width: 100%; min-height: 48px; margin-top: 6px; padding: 10px 16px; border: 1px solid #6d637f; border-radius: 0; background: var(--screen); color: var(--ink); font: inherit }
+#join form textarea { resize: vertical }
+#join form ::placeholder { color: #4d4860; opacity: 1 }
+/* On the letter you write on the paper itself. */
+#join .letter-paper :is(input, textarea) { border-width: 0 0 1px; background: none; padding-inline: 0 }
+/* The browser's own radio stays under the label, so keys and screen readers still find it. */
+#join fieldset .button { position: relative; margin: 0; display: inline-flex; cursor: pointer }
+#join fieldset input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer }
+.board .button:has(:checked) { background: #d3dce8; color: var(--ink) }
+.board .button:has(:focus-visible) { outline: 2px solid var(--rose); outline-offset: 3px }
+.letter-paper address { margin-top: 20px; font-style: normal; white-space: pre-line }
+.board #join form > .small { flex: 1 1 100%; margin: 14px 0; font-size: 15px }
+.board #join form > [role="status"] { flex: 1 1 240px; margin: 0 }
+.board #join .button:disabled, .button[aria-disabled="true"] { opacity: .6; cursor: default }
+.trap { position: absolute; left: -200vw }
+
+/* Write-ups */
+.writeups .stage { padding-bottom: 0; align-items: center }
+.drying { flex: 1.4 1 min(420px, 100%); height: auto; max-height: 62svh; overflow: visible }
+.board .drying path[stroke] { fill: none }
+.sheets { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); align-items: start; gap: 40px clamp(20px, 3vw, 44px); margin-top: 44px }
+.sheets li { position: relative }
+/* The wire each row is pegged to. */
+.sheets li::before { content: ""; position: absolute; top: -10px; left: -100vw; right: -100vw; height: 2px; background: var(--ink) }
+.sheet { position: relative; padding: 34px 24px 24px; background: #f4f1f5; color: var(--ink); transform-origin: 50% -10px; overflow-wrap: anywhere }
+.sheet::before { content: ""; position: absolute; top: -20px; left: calc(50% - 6px); width: 12px; height: 34px; background: var(--wine) }
+.board .sheet h3 { margin: 6px 0 10px; font-size: 21px }
+.sheet p { font-size: 15px }
+.sheet .topic { color: var(--wine) }
+.sheet h3 + p { margin-bottom: 14px; font-size: 16px }
+.sheet h3 a::after { content: ""; position: absolute; inset: 0 }
+.board .light .sheet h3 a { text-decoration: none }
+.sheet:has(a:hover) { background: #fff }
+#sheets { overflow: hidden; padding: var(--pad) var(--edge) }
+#join .pages { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 0 32px }
+#join .pages > :is(.wide, legend) { grid-column: 1 / -1 }
+.writeups #join form { max-width: 860px }
+.tips { margin-top: 8px; font-size: 15px }
+.tips summary { min-height: 44px; align-content: center; cursor: pointer }
+.article { background: var(--paper); color: var(--ink); padding: calc(var(--top) + 48px) var(--edge) var(--pad) }
+.article > article { box-sizing: border-box; max-width: 860px; margin: 0 auto; padding: clamp(56px, 7vw, 84px) clamp(20px, 6vw, 76px) clamp(36px, 6vw, 76px); font-size: 17px; line-height: 1.7 }
+.article .sheet { transform-origin: 50% 0 }
+.board .article h1 { margin: 8px 0 14px; font-size: clamp(34px, 5vw, 60px); letter-spacing: .04em }
+.board .article :is(h2, .words h3) { margin: 1.8em 0 .5em; font: 600 24px/1.35 "IBM Plex Mono", monospace; letter-spacing: 0 }
+.board .article .words h3 { font-size: 19px }
+.article .words { margin-top: 28px; padding-top: 8px; border-top: 2px solid var(--ink) }
+.article .words :is(p, ul, ol, pre) { margin-top: 1em; font-size: inherit }
+.article .words :is(ul, ol) { padding-left: 1.6em }
+.article .words ul { list-style: square }
+.article .words ol { list-style: decimal }
+.article code { background: #dfe4ec; padding: 1px 5px }
+.article pre { overflow-x: auto; padding: 16px 18px; background: var(--ink); color: #ece8f0; font-size: 15px; line-height: 1.55 }
+.article pre code { padding: 0; background: none }
 
 /* Resources */
 .resources .hero { background: linear-gradient(var(--paper), var(--mist) 62%) }
@@ -326,6 +381,7 @@ body { background: #17131f }
   .events .pitch, .projects .pitch { padding-top: 16px }
   .team .stage, .resources .stage, .events .stage { align-content: space-between }
   .machine { --can: 50px }
+  .drying { max-height: 44svh }
   .portrait { height: 140px }
   .window { height: clamp(130px, 40vw, 300px) }
   .faders { grid-template-columns: repeat(auto-fit, minmax(min(46%, 150px), 1fr)) }
@@ -357,6 +413,8 @@ body { background: #17131f }
   .monitor, .machine { animation: rise .8s .1s backwards ease-out }
   .camera { animation: sway 5s calc(var(--sway) * -1.7s) infinite alternate ease-in-out }
   @keyframes sway { from { transform: rotate(-.8deg) } to { transform: rotate(.8deg) } }
+  .sheets .sheet, .drying g { animation: sway 5s calc(var(--sway) * -1.7s) infinite alternate ease-in-out }
+  .drying g { transform-box: fill-box; transform-origin: 50% 0 }
   .item { animation: fall .45s cubic-bezier(.3, 1.3, .6, 1) }
   @keyframes fall { from { transform: translateY(-140px); opacity: 0 } }
   .hello { animation: typed .5s steps(24) }

@@ -3,24 +3,24 @@ import type { Metadata, Viewport } from 'next'
 import { BoardPage, Prompt } from '../../board/BoardPage'
 import { Eye } from '../../board/Eye'
 import { Letter } from '../../board/Letter'
-import { clubList, orPending, type Person } from '../../content'
-import { getContent } from '../../content/store'
+import { clubList, clubTitle, orPending, recipients, type Person } from '../../content'
+import { canStore, getContent } from '../../content/store'
 
-export const metadata: Metadata = {
-  title: 'Team, IIIT Guwahati Technical Board',
-  description: 'The students and faculty who run the Technical Board of IIIT Guwahati, and how to write to them.',
+export async function generateMetadata(): Promise<Metadata> {
+  const { pages } = await getContent()
+  return { title: 'Team, IIIT Guwahati Technical Board', description: pages.team.description }
 }
 export const viewport: Viewport = { themeColor: '#e6e2e8' }
 
-const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
+const numbers = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
 // How far each camera hangs below the wire.
 const drops = [16, 44, 2, 32, 12, 38, 8, 30, 0, 42]
 const nobody: Person = { name: '', photo: '' }
 
 export default async function Team() {
   const content = await getContent()
-  const { contact: { roles, email, address } } = content
-  const clubs = clubList(content).map(club => ({ role: club.name.split(',')[0], people: club.coordinators }))
+  const { contact: { roles, address }, pages: { team: words } } = content
+  const clubs = clubList(content).map(club => ({ role: clubTitle(club), people: club.coordinators }))
   // Every club keeps two places, so gaps show until names are confirmed.
   const people = [...roles, ...clubs.flatMap(({ role, people }) =>
     Array.from({ length: Math.max(2, people.length) }, (_, i) => ({ role, ...(people[i] ?? nobody) })))]
@@ -34,8 +34,8 @@ export default async function Team() {
       </div>
       <div className="stage">
         <div className="pitch">
-          <h1>who’s on<br />the wire</h1>
-          <p>The students and faculty who run the Technical Board. You can see them. They can see you.</p>
+          <h1>{words.title}</h1>
+          <p>{words.about}</p>
         </div>
         <div className="monitor">
           <div className="case"><div className="glass"><Eye /></div><p><span>cam {people.length}: you</span><span><span className="lamp" aria-hidden="true" />live</span></p></div>
@@ -44,7 +44,7 @@ export default async function Team() {
       </div>
     </section>
     <section id="people" className="panel light">
-      <div><Prompt>who --all</Prompt><h2 className="rise">{words[people.length] ?? people.length} on the line</h2></div>
+      <div><Prompt>who --all</Prompt><h2 className="rise">{numbers[people.length] ?? people.length} on the line</h2></div>
       <div className="cameras" data-stagger="-50">
         {people.map(({ role, name, photo }, i) => <article key={i} style={{ '--drop': drops[i % 10] + 'px', '--sway': i % 3 } as CSSProperties}>
           <div className="camera">
@@ -58,9 +58,9 @@ export default async function Team() {
       </div>
     </section>
     <section id="join" className="panel guided">
-      <Prompt>mail techboard</Prompt>
-      <h2>say something</h2>
-      <Letter people={[...roles, ...clubs].map(({ role }) => role)} email={email} address={address} />
+      <Prompt>write techboard</Prompt>
+      <h2>{words.joinTitle}</h2>
+      <Letter people={recipients(content)} address={address} about={words.join} open={canStore()} />
     </section>
   </BoardPage>
 }

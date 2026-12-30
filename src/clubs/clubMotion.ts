@@ -278,7 +278,7 @@ function resources() {
   }
 }
 
-const motions: Record<PageId, () => void | (() => void)> = { entropy: board, events: board, projects, team: board, resources, programming, technocrats, mavericks, gdg }
+const motions: Record<PageId, () => void | (() => void)> = { entropy: board, events: board, projects, team: board, resources, writeups: board, programming, technocrats, mavericks, gdg }
 
 export function ClubMotion({ id }: { id: PageId }) {
   useEffect(() => followPageLinks(), [])

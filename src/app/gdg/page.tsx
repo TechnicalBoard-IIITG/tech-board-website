@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import type { ReactNode } from 'react'
 import '@fontsource/figtree/latin-400.css'
 import '@fontsource/figtree/latin-500.css'
 import '@fontsource/figtree/latin-600.css'
@@ -6,7 +7,7 @@ import '@fontsource/figtree/latin-700.css'
 import { ClubNav, ClubPage } from '../../clubs/ClubPage'
 import { LineIn } from '../../clubs/LineIn'
 import { Switchboard } from '../../clubs/Switchboard'
-import { names, orPending, upNext } from '../../content'
+import { clubTitle, names, orPending, upNext, writeTo } from '../../content'
 import { getContent } from '../../content/store'
 import '../../clubs/gdg.css'
 
@@ -17,14 +18,14 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = { themeColor: '#ffffff' }
 
 export default async function Gdg() {
-  const { clubs, exchange } = await getContent()
+  const { clubs, exchange, pages: { gdg: words } } = await getContent()
   const club = clubs.gdg
-  const directory: [string, [string, string][]][] = [
-    ['What we run', club.offerings.map(({ name, about }) => [name, about])],
-    ['Next on the line', upNext(club).map(({ title, when }) => [title, orPending(when)])],
+  const directory: [string, [string, ReactNode][]][] = [
+    [words.offeringsTitle, club.offerings.map(({ name, about }) => [name, about])],
+    [words.queueTitle, upNext(club).map(({ title, when }) => [title, orPending(when)])],
     ['Enquiries', [
       ['Organisers', names(club.coordinators)],
-      ['Partners and speakers', orPending(exchange.partners)],
+      ['Partners and speakers', <a key="write" href={writeTo('An event', clubTitle(club))}>Write to us</a>],
       ['Part of', 'Technical Board, IIIT Guwahati'],
     ]],
   ]
@@ -39,7 +40,7 @@ export default async function Gdg() {
       <Switchboard {...exchange} />
 
       <section id="directory" className="panel">
-        <h2>Directory</h2>
+        <h2>{words.directoryTitle}</h2>
         <div className="cards">
           {directory.map(([name, entries]) => <div key={name}>
             <h3>{name}</h3>
@@ -49,7 +50,7 @@ export default async function Gdg() {
       </section>
 
       <section id="join" className="panel">
-        <h2>Your line is open</h2>
+        <h2>{words.joinTitle}</h2>
         <p>{club.join}</p>
         <LineIn href={club.links[0].url}>
           <span className="plug" aria-hidden="true">
@@ -73,7 +74,7 @@ export default async function Gdg() {
             <span>Join the chapter</span>
           </span>
         </LineIn>
-        <p className="notice">We’re an independent group. Our activities and opinions aren’t linked to Google, the corporation. Formerly the Google Developer Student Club.</p>
+        <p className="notice">{words.notice}</p>
       </section>
     </main>
   </ClubPage>

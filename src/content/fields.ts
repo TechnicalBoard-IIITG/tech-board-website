@@ -1,4 +1,4 @@
-import { months } from './index'
+import { months, subjects, topics } from './index'
 
 // One description of the content drives both the admin form and validation.
 
@@ -34,6 +34,67 @@ const club = (label: string) => group(label, {
   links: list('Links', 'link', link, 4, { min: 1, hint: 'The first link is the club’s official page.' }),
 })
 
+const heading = (label: string, rest: Partial<Text> = {}) => text(label, { max: 60, ...rest })
+const twoLines = (label: string) => paragraph(label, { max: 60, hint: 'Start a new line where the heading should break.' })
+const join = { joinTitle: heading('Last section heading'), join: paragraph('Last section') }
+const clubHeadings = {
+  offeringsTitle: heading('Heading above what the club runs'),
+  queueTitle: heading('Heading above the event queue'),
+  joinTitle: heading('Heading above how to join'),
+}
+const about = {
+  note: text('Line in the homepage list'),
+  description: paragraph('Description for search engines', { max: 200 }),
+  title: twoLines('Main heading'),
+  about: paragraph('Text under the main heading'),
+}
+const floor = (label: string) => group(label, {
+  about: text('About'),
+  ideas: list('Ideas for empty windows', 'idea', text('Idea', { max: 60, hint: 'Finishes “It could be…”' }), 3, { min: 3 }),
+})
+const pageFields = group('Pages', {
+  home: group('Homepage headings', {
+    wireTitle: heading('Heading beside the terminal'),
+    more: paragraph('Second paragraph'),
+    clubsTitle: heading('Heading above the clubs'),
+    gymkhana: paragraph('Text above the Gymkhana directory'),
+    contactTitle: heading('Contact heading'),
+  }),
+  programming: group('Programming page', {
+    compilerTitle: heading('Heading above the editor'), compiler: paragraph('Text above the editor'), ...clubHeadings,
+  }),
+  mavericks: group('Mavericks page', {
+    tagline: text('Line under the name'), introTitle: heading('Heading above the introduction'), ...clubHeadings,
+  }),
+  technocrats: group('Technocrats page', {
+    steps: list('Steps', 'step', group('Step', { name: heading('Heading'), about: paragraph('About') }), 3, { min: 3, hint: 'Each step has its own drawing, so there are always three.' }),
+    cautions: list('Cautions', 'caution', text('Caution', { max: 60 }), 3, { min: 3 }),
+    ...clubHeadings,
+  }),
+  gdg: group('GDG page', { directoryTitle: heading('Heading above the cards'), ...clubHeadings, notice: paragraph('Notice at the end') }),
+  entropy: group('Entropy page', {
+    note: about.note,
+    activitiesTitle: heading('Heading above the faders'), activities: paragraph('Text above the faders'),
+    dayTitle: heading('Day heading'), nightTitle: heading('Night heading'),
+    sponsorTitle: heading('Sponsor heading'), sponsor: paragraph('Text for sponsors'),
+  }),
+  events: group('Events page', {
+    ...about, logTitle: heading('Heading above past events'), registerTitle: heading('Heading above registration'), ...join,
+  }),
+  projects: group('Projects page', {
+    ...about,
+    floors: group('Floors', { programming: floor('Programming'), technocrats: floor('Technocrats'), mavericks: floor('Mavericks'), gdg: floor('GDG on Campus') }),
+    ...join,
+  }),
+  team: group('Team page', { ...about, joinTitle: heading('Contact form heading'), join: paragraph('Text above the contact form') }),
+  resources: group('Resources page', { ...about, stockTitle: heading('Heading above the list'), ...join, smallPrint: paragraph('Small print') }),
+  writeups: group('Write-ups page', {
+    ...about, listTitle: heading('Heading above the list'),
+    emptyTitle: heading('Heading while the list is empty'), empty: paragraph('Text while the list is empty'),
+    joinTitle: heading('Form heading'), join: paragraph('Text above the form'),
+  }),
+})
+
 export const contentFields = group('Website content', {
   clubs: group('Clubs', {
     programming: club('Programming Club'),
@@ -43,7 +104,6 @@ export const contentFields = group('Website content', {
   }),
   exchange: group('GDG switchboard', {
     members: text('Member count', { max: 6 }),
-    partners: text('Contact for partners and speakers', { optional: true, hint: blank }),
     lines: list('Past events on the switchboard', 'line', group('Line', {
       name: text('Socket label', { max: 12 }), title: text('Event'), when: text('Date'), about: paragraph('About', { max: 160 }),
     }), 4, { min: 4, hint: 'The drawing has exactly four sockets.' }),
@@ -82,8 +142,7 @@ export const contentFields = group('Website content', {
   contact: group('Homepage and contact', {
     roles: list('Board roles', 'role', group('Role', { role: text('Role'), name: text('Name', { optional: true, hint: blank }), photo }), 6, { hint: 'Also shown on the team page. Club coordinators are added automatically.' }),
     note: paragraph('Contact message'),
-    email: text('Email', { format: 'email' }),
-    address: paragraph('Address'),
+    address: paragraph('Postal address'),
   }),
   intro: paragraph('Homepage introduction'),
   directory: group('Gymkhana directory', {
@@ -98,6 +157,7 @@ export const contentFields = group('Website content', {
     kind: { type: 'choice', label: 'Kind', options: kinds },
     url: text('Address', { format: 'url', max: 300, optional: true, hint: 'Leave empty to show “Link coming soon”.' }),
   }), 200),
+  pages: pageFields,
 })
 
 export const registrationFields = group('Registration', {
@@ -105,6 +165,30 @@ export const registrationFields = group('Registration', {
   name: text('Name'),
   email: text('Institute email', { format: 'student' }),
 })
+
+// What visitors can send. The labels and hints appear in /admin too.
+export const messageFields = group('Message', {
+  to: text('Who it’s for'),
+  about: { type: 'choice', label: 'About', options: subjects },
+  name: text('Name'),
+  email: text('Email', { format: 'email' }),
+  message: text('Message', { long: true, max: 3000 }),
+})
+export const writeupFields = group('Write-up', {
+  title: text('Title', { max: 120 }),
+  author: text('Name'),
+  email: text('Email', { format: 'email', hint: 'Never shown on the site.' }),
+  topic: { type: 'choice', label: 'Topic', options: topics },
+  summary: paragraph('Summary', { max: 240 }),
+  url: text('Link', { format: 'url', max: 300, optional: true, hint: 'For something published elsewhere.' }),
+  body: text('Article', { long: true, max: 20000, optional: true }),
+})
+export function checkWriteup(value: unknown) {
+  const checked = check(writeupFields, value)
+  const { url, body } = checked.value as Record<string, string>
+  if (!url === !body) checked.errors[url ? 'url' : 'body'] ??= url ? 'Send a link or an article, not both.' : 'Write an article or add a link.'
+  return checked
+}
 
 export type Errors = Record<string, string>
 
@@ -120,6 +204,9 @@ export function empty(field: Field): unknown {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
+// Only web addresses, so a link can never run a script.
+export const isWeb = (url: string) => URL.canParse(url) && /^https?:$/.test(new URL(url).protocol)
+
 function checkText(field: Text, value: string) {
   const max = field.max ?? 100
   if (!value) return field.optional ? '' : 'Fill this in.'
@@ -129,10 +216,7 @@ function checkText(field: Text, value: string) {
   if (field.format === 'time' && !(/^20\d\d-\d\d-\d\dT\d\d:\d\d$/.test(value) && Date.parse(value))) return 'Enter a date and time.'
   if (field.format === 'student' && !/^[a-z0-9._-]+@iiitg\.ac\.in$/.test(value)) return 'Use your institute email, ending in @iiitg.ac.in.'
   if (field.format === 'email' && !/^[^\s@<>"?&]+@[^\s@<>"?&]+\.[^\s@<>"?&]+$/.test(value)) return 'Enter an email address.'
-  if (field.format === 'url') {
-    // Only web addresses, so a saved link can never run a script.
-    if (!URL.canParse(value) || !/^https?:$/.test(new URL(value).protocol)) return 'Enter a full address starting with https://'
-  }
+  if (field.format === 'url' && !isWeb(value)) return 'Enter a full address starting with https://'
   return ''
 }
 

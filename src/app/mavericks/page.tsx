@@ -8,7 +8,7 @@ import '@fontsource/spectral/latin-600-italic.css'
 import { ClubNav, ClubPage } from '../../clubs/ClubPage'
 import { LossMap } from '../../clubs/LossMap'
 import { contourMap } from '../../clubs/landscape'
-import { host, names, orPending, upNext } from '../../content'
+import { clubTitle, host, names, orPending, upNext, writeTo } from '../../content'
 import { getContent } from '../../content/store'
 import '../../clubs/mavericks.css'
 
@@ -27,7 +27,7 @@ const symbols: ReactNode[] = [
 ]
 
 export default async function Mavericks() {
-  const { clubs, contact: { email } } = await getContent()
+  const { clubs, pages: { mavericks: words } } = await getContent()
   const club = clubs.mavericks
   return <ClubPage id="mavericks">
     <header>
@@ -36,15 +36,15 @@ export default async function Mavericks() {
     </header>
 
     <main id="main">
-      <LossMap contours={contourMap()} />
+      <LossMap tagline={words.tagline} contours={contourMap()} />
 
       <section id="key" className="pair panel">
         <div>
-          <h2>Nobody starts at the bottom</h2>
+          <h2>{words.introTitle}</h2>
           <p>{club.intro}</p>
         </div>
         <div className="legend">
-          <h2>Key to symbols</h2>
+          <h2>{words.offeringsTitle}</h2>
           <dl>{club.offerings.map(({ name, about }, i) => <div key={name}>
             <svg width="56" height="48" viewBox="0 0 56 48" aria-hidden="true">{symbols[i]}</svg>
             <div><dt>{name}</dt><dd>{about}</dd></div>
@@ -63,7 +63,7 @@ export default async function Mavericks() {
       </svg>
 
       <section id="route" className="panel">
-        <h2>Route card</h2>
+        <h2>{words.queueTitle}</h2>
         <div className="legs">
           <span className="track" aria-hidden="true"><span className="marble" /></span>
           <ol>{upNext(club).map(({ title, when }, i, { length }) =>
@@ -74,9 +74,9 @@ export default async function Mavericks() {
 
       <section id="join" className="pair panel">
         <div>
-          <h2>You are here. Walk with us.</h2>
+          <h2>{words.joinTitle}</h2>
           <p>{club.join}</p>
-          <a className="button" href={'mailto:' + email}>{email}</a>
+          <a className="button" href={writeTo('Joining a club', clubTitle(club))}>Write to us</a>
         </div>
         <div>
           <p><strong>Coordinators</strong><br />{names(club.coordinators)}</p>
