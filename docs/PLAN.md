@@ -143,3 +143,5 @@ On `fix/jump-and-hero-wires`. **Status: done.**
 - [x] Spread the homepage links over the two middle wires on each side of the pole: three clubs above and one below on the left, two board pages above and three below on the right.
 - [x] Run every CI step on Linux. Both builds and all 147 tests pass.
 - [x] Open each club's page from its homepage pole link instead of scrolling to its section, on `fix/hero-links-open-pages`.
+- [x] Push the GDG plug fully in, so the collar covers a whole oval hole.
+- [x] Keep only the footer's woven band at the end of Team.

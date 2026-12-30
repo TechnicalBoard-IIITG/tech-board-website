@@ -229,8 +229,6 @@ body { background: #17131f }
 .letter-paper p > span:first-child:not(.cursor) { color: var(--wine) }
 .board #join .letter-paper .hello { margin: 16px 0 }
 .letter-paper address { margin-bottom: 20px; font-style: normal; white-space: pre-line }
-.team #join .band { position: absolute; bottom: 0; left: 0; right: 0 }
-.team #join { padding-bottom: calc(var(--pad) + 93px) }
 
 /* Resources */
 .resources .hero { background: linear-gradient(var(--paper), var(--mist) 62%) }
@@ -313,7 +311,6 @@ body { background: #17131f }
   .band { height: 62px }
   .band svg { width: 150%; transform: scale(.6667); transform-origin: 0 0 }
   .events .wires.low { bottom: 60px }
-  .team #join { padding-bottom: calc(var(--pad) + 62px) }
   .board h1 { font-size: clamp(52px, 5.6vw, 84px) }
   .board h2 { font-size: clamp(36px, 3.6vw, 52px) }
   .dial button { min-height: 60px; padding-block: 4px }

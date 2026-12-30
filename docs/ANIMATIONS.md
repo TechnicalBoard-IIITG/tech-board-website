@@ -58,7 +58,7 @@ Shared motion lives in `board()` in `clubMotion.ts` and at the end of `board.css
 - **Team:** the eye follows the pointer and blinks every five seconds. Cameras sway on the wire.
 - **Resources:** the chosen item falls into the hatch. Each group arrives as 0s and 1s, once, in about two seconds. They run along the group's wire, drop down their column and turn into the characters of the text. They are drawn on a canvas over the real text, which is only transparent until then, so links work and screen readers can read it throughout. Keyboard focus finishes a group at once, and a search or a new window size finishes them all.
 
-The woven band on Events, Projects, Team and Resources is generated from the current choice by `weave.tsx`. With reduced motion everything still works but changes at once.
+The woven band on Events, Projects and Resources is generated from the current choice by `weave.tsx`. With reduced motion everything still works but changes at once.
 
 ## Section sizing
 
