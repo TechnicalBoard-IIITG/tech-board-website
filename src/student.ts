@@ -1,9 +1,9 @@
 import { createHash, createHmac, createPublicKey, randomBytes, verify, type JsonWebKey } from 'node:crypto'
 import { cookies } from 'next/headers'
 import { cookie, equal } from './admin/session'
-import { base } from './content'
+import { base, boardPages, boardPath, homePath, type BoardPageId } from './content'
 
-// Google sign-in for students who send a write-up. It has its own cookie and key, so it never opens /admin.
+// Google sign-in for students. It has its own cookie and key, so it never opens /admin.
 // Endpoints: https://accounts.google.com/.well-known/openid-configuration
 const domain = 'iiitg.ac.in'
 const hours = 2
@@ -31,11 +31,19 @@ const hash = (value: string) => createHash('sha256').update(value).digest('base6
 const sign = (value: string) => createHmac('sha256', 'student:' + secret()).update(value).digest('base64url')
 const open = (part = '') => JSON.parse(Buffer.from(part, 'base64url').toString())
 
+// Where sign-in ends. Only these pages can be asked for, so nobody can choose another place to send people.
+function ending(from: string, problem: Problem | null) {
+  const query = problem ? '?signin=' + problem : ''
+  if (from === 'home') return homePath + query
+  if (boardPages.includes(from as BoardPageId)) return boardPath(from as BoardPageId) + query
+  return `${boardPath('writeups')}${query}#join`
+}
+
 // Remembers this trip in a cookie, and returns Google's address for it.
-export async function start() {
+export async function start(from: string) {
   const [state, nonce, verifier] = Array.from({ length: 3 }, () => randomBytes(32).toString('base64url'))
   // Lax, because the way back starts on Google's site.
-  ;(await cookies()).set(trip, [state, nonce, verifier].join('.'), { ...cookie(), sameSite: 'lax', maxAge: 600 })
+  ;(await cookies()).set(trip, [state, nonce, verifier, /^[a-z]{1,20}$/.test(from) ? from : ''].join('.'), { ...cookie(), sameSite: 'lax', maxAge: 600 })
   return 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
     client_id: id(), redirect_uri: callback(), response_type: 'code', scope: 'openid email profile', state, nonce,
     code_challenge: hash(verifier), code_challenge_method: 'S256',
@@ -70,11 +78,16 @@ async function readToken(token: string, nonce: string): Promise<Student | null> 
   return { sub, email, name: typeof name === 'string' ? name.slice(0, 100) : '' }
 }
 
-// Signs the student in, or says what went wrong. Google's tokens are not kept.
-export async function finish(query: URLSearchParams): Promise<Problem | null> {
+// Signs the student in and returns the page to go to, which hears what went wrong.
+export async function finish(query: URLSearchParams) {
   const jar = await cookies()
-  const [state, nonce, verifier] = (jar.get(trip)?.value ?? '').split('.')
+  const [state, nonce, verifier, from = ''] = (jar.get(trip)?.value ?? '').split('.')
   jar.delete(trip)
+  return ending(from, await enter(query, state, nonce, verifier))
+}
+
+// Google's tokens are not kept.
+async function enter(query: URLSearchParams, state: string, nonce: string, verifier?: string): Promise<Problem | null> {
   if (!verifier || !equal(query.get('state') ?? '', state)) return 'expired'
   if (query.get('error') === 'access_denied') return 'cancelled'
   try {
@@ -85,7 +98,7 @@ export async function finish(query: URLSearchParams): Promise<Problem | null> {
     const student = await readToken(String(id_token), nonce)
     if (!student) return 'account'
     const value = Buffer.from(JSON.stringify({ ...student, until: Date.now() + hours * 3_600_000 })).toString('base64url')
-    jar.set(session, `${value}.${sign(value)}`, { ...cookie(), sameSite: 'lax', maxAge: hours * 3600 })
+    ;(await cookies()).set(session, `${value}.${sign(value)}`, { ...cookie(), sameSite: 'lax', maxAge: hours * 3600 })
     return null
   } catch (error) {
     console.error('Google sign-in failed.', (error as Error).message)

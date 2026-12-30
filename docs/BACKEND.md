@@ -50,6 +50,8 @@ One codebase makes two builds. Files ending in `.server.ts` or `.server.tsx` exi
 
 **An editor opens `/admin/registrations`.** The page lists students by event and can remove one or a whole list. A list stays reachable after its event is removed from the site.
 
+**A student logs in.** The button at the top of the homepage and board pages goes to Google and comes back to the same page. It then shows the student's name, with a way to sign out. Only write-ups need it so far. The button is left out of the static site and of a live server without Google's settings. `pnpm dev:server` shows it anyway and says what is missing.
+
 **A student sends a write-up.**
 1. The student signs in with an `@iiitg.ac.in` Google account. What they typed before that stays in the browser tab.
 2. The form on `/writeups` posts to `/api/writeups` with either a link or an article.
@@ -175,7 +177,7 @@ Both builds must exist first. The tests use their own ports, password and an emp
 
 ## Set up Google sign-in
 
-Without this, `/writeups` shows the form with sending off. Someone with an `@iiitg.ac.in` account does this once in the [Google Cloud console](https://console.cloud.google.com):
+Without this, there is no student login and `/writeups` shows the form with sending off. Someone with an `@iiitg.ac.in` account does this once in the [Google Cloud console](https://console.cloud.google.com):
 
 1. Create a project, inside the institute's organization if you can.
 2. Open **Google Auth Platform** and fill in the app name and contact emails.

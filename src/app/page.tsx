@@ -11,6 +11,7 @@ import sun from '../../public/campus/sun.webp'
 import { boards, clubArt, clubList, clubPath, names, orPending, boardPages, boardPath, pageName, slug, clubTitle, writeTo, type Content } from '../content'
 import { getContent } from '../content/store'
 import { Poles } from '../clubs/Poles'
+import { StudentLogin } from '../StudentLogin'
 import { Terminal } from '../Terminal'
 import { HomepageMotion } from '../homepageMotion'
 import '../site.css'
@@ -150,6 +151,7 @@ function Header({ content }: Props) {
         <h1>technical board.</h1>
         <a href="#main" aria-label="Scroll to content"><span aria-hidden="true">↓</span></a>
       </div>
+      <StudentLogin page="home" />
     </div>
   </header>
 }

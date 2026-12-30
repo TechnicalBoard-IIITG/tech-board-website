@@ -199,3 +199,11 @@ GitHub Pages only previews the frontend, and hosting is decided later. There the
 
 - [x] Board links in `/admin`, shown on the homepage and Team. Empty until the board adds its confirmed accounts.
 - [x] Up to eight links for each club and Entropy. Programming, Mavericks and GDG now show all of theirs, as Technocrats did.
+
+## 25. Student login button
+
+**Status: built and tested against the stand-in for Google.**
+
+- [x] A login at the top right of the homepage and every board page, using the Google sign-in from section 22. It returns to the page it was pressed on.
+- [x] Signed in, it shows the student's name, email and a sign-out.
+- [ ] Decide whether event registration should use it too.

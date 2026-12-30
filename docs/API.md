@@ -15,8 +15,8 @@ These routes exist only in the server build (`pnpm dev:server` or `pnpm build:se
 | `POST /api/messages` | Anyone | Sends a message to the board. |
 | `PUT /api/messages` | Editor | Marks one handled or new, with `{ id, handled }`. |
 | `DELETE /api/messages` | Editor | Deletes `{ id }`. |
-| `GET /api/google` | Anyone | Starts Google sign-in for a student. |
-| `GET /api/google/callback` | Google | Finishes it, then goes to the form on `/writeups`. `?signin=` there says what went wrong. |
+| `GET /api/google` | Anyone | Starts Google sign-in for a student. `?from=` is the page to come back to: `home` or a board page. |
+| `GET /api/google/callback` | Google | Finishes it, then goes to that page, or the form on `/writeups`. `?signin=` there says what went wrong. |
 | `DELETE /api/google` | Student | Signs the student out. |
 | `POST /api/writeups` | Student | Sends a write-up for an editor to read. One every 72 hours. |
 | `PUT /api/writeups` | Editor | Saves `{ id, status, writeup }`. `status` is `waiting`, `published`, `rejected` or `unpublished`. |
