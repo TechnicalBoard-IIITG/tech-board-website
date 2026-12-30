@@ -419,7 +419,7 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
     --art-height: min(156vw, 680px);
     --top-crop: clamp(2rem, 13vw, 3.5rem);
   }
-  .welcome { top: calc(var(--art-height) * .43 - var(--top-crop)) }
+  .welcome { top: calc(var(--art-height) * .445 - var(--top-crop)) }
   .welcome p:first-child { font-size: 4.9vw; line-height: 1.2 }
   .welcome a { margin-top: 0 }
 }
