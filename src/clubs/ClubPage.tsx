@@ -57,7 +57,10 @@ async function Wire({ id }: { id: PageId }) {
       </div>
     </nav>
     <div className="ways">
-      <a href={club ? `${homePath}#${id}` : homePath}>cd .. (back to the Technical Board)</a>
+      <a className="next" href={club ? `${homePath}#${id}` : homePath}>
+        <span><span className="node" aria-hidden="true" />back to the</span>{' '}
+        <strong>Technical Board</strong>
+      </a>
       {club && <a href={resourcesOf(id)}><span className="node" aria-hidden="true" />open {stops[middle].name} resources</a>}
     </div>
   </footer>

@@ -128,7 +128,7 @@ Tahoor can extend the motion with the optional network diagram or ambient sound.
 - [x] Remove the stray wires on Team. A footer rule had also caught them, which pushed them off centre. The same rule stretched the wire at the top of Technocrats, now fixed. No other page has wires that stop in mid-air.
 - [x] Homepage pole further left, clubs on its left wire, board pages on its right wire, with matching gaps. At 48rem and below the nodes are gone and the title is larger. The list under "on the wire" and the club sections reach all nine pages there.
 - [x] Smooth scroll for links within every page. Instant with reduced motion, and focus and the address still come from the browser.
-- [ ] Link home at the end of pages looks like "next on the wire". Next: `.ways` in `src/clubs/ClubPage.tsx`.
+- [x] Link home at the end of pages looks like "next on the wire".
 - [ ] GDG plug starts outside the socket and goes in behind its front edge. Next: `src/clubs/LineIn.tsx` and `src/clubs/gdg.css`.
 - [ ] Useful Resources pictures. Next: replace the drawings in `src/board/ClubArt.tsx`.
 - [ ] Resources text built from falling 0s and 1s. Next: `resources()` in `src/clubs/clubMotion.ts`.

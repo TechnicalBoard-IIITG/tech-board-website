@@ -93,8 +93,9 @@ button { cursor: pointer }
 .wire li .node { --tip: 8.14px; margin: calc(var(--tip) - 1px) 0 calc(23px - var(--tip)) }
 .wire li a:not([aria-current]) .node { --tip: 5.31px; background: #17131f; outline: 2px solid #f0899a; outline-offset: 0 }
 .wire li a:not([aria-current]):hover .node { background: #f0899a }
-.ways { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 2rem; margin: 2.5rem 5% 2rem }
-.ways a { display: flex; align-items: center; gap: 1rem; min-height: 44px }
+.ways { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem 2rem; margin: 2.5rem 5% 2rem }
+.ways .next { padding: 0 }
+.ways > a:not(.next) { margin-left: 4px; display: flex; align-items: center; gap: 1rem; min-height: 44px }
 
 @media (max-width: 42rem) {
   .club nav .home { width: 100% }
