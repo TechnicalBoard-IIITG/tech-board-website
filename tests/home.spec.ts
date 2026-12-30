@@ -301,6 +301,22 @@ test('club directories and all nine supplied destinations are available', async 
   }
 })
 
+test('a link to the section already in the address scrolls there again, even right after a scroll', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  for (const id of ['programming', 'mavericks', 'technocrats']) {
+    await page.goto('/#' + id)
+    // Scroll away and click within the same frame, when native smooth scrolling could be lost.
+    await page.locator(`#gymkhana a[href="#${id}"]`).evaluate((link: HTMLElement) => {
+      link.scrollIntoView({ block: 'center' })
+      link.click()
+    })
+    await expect.poll(() => page.locator(`article#${id} > div`).evaluate(content => {
+      const { top, height } = content.getBoundingClientRect()
+      return Math.abs(top - (innerHeight - height) / 2)
+    })).toBeLessThan(4)
+  }
+})
+
 test('Gymkhana club links meet WCAG AA text contrast', async ({ page }) => {
   const ratios = await page.locator('#gymkhana').evaluate(section => {
     function luminance(rgb: string) {

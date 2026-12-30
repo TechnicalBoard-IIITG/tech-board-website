@@ -384,10 +384,11 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
     top: 3.25rem;
     animation: receive .55s ease-out both;
   }
-  .output > div { animation: print .4s steps(8) both }
+  /* A mask, since links under a clip-path miss clicks until it opens. */
+  .output > div { mask: linear-gradient(#000 0 0) no-repeat; animation: print .4s steps(8) both }
   @keyframes print {
-    from { clip-path: inset(0 0 100%) }
-    to { clip-path: inset(0) }
+    from { mask-size: 100% 0 }
+    to { mask-size: 100% 100% }
   }
   @keyframes receive {
     from { transform: translateX(-5vw); opacity: 0 }
