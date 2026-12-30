@@ -83,6 +83,6 @@ Keep effects inside the `gsap.matchMedia()` callback for `prefers-reduced-motion
 
 ## Extending the base
 
-Keep the sky, street and wires still, because the cable links sit on them. Preserve native fragment navigation and immediate access to controls. Update this file with each effect and [Home.fig](Home.fig) when the static design changes.
+Keep the sky, street and wires still, because the cable links sit on them. Preserve native fragment navigation and immediate access to controls. Update this file with each effect.
 
 Run `pnpm build` then `pnpm test`. At 1440px and 390px, scroll both ways, tab into the terminal during entry and run `help`. Check the solid underline and all four `cat` shortcuts. Toggle reduced motion during a reveal and reload with it enabled. Check that the page stays readable and focus stays put.
