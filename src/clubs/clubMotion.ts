@@ -1,6 +1,6 @@
 'use client'
 
-import { useLayoutEffect } from 'react'
+import { useEffect, useLayoutEffect } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SplitText } from 'gsap/SplitText'
@@ -215,7 +215,18 @@ function resources() {
 
 const motions: Record<PageId, () => void | (() => void)> = { entropy: board, events: board, projects, team: board, resources, programming, technocrats, mavericks, gdg }
 
+// Links within the page scroll there. The browser still does the jump, the focus and the address.
+function glide({ target }: MouseEvent) {
+  if (!(target as Element).closest('a[href^="#"]')) return
+  document.documentElement.classList.add('glide')
+  setTimeout(() => document.documentElement.classList.remove('glide'), 100)
+}
+
 export function ClubMotion({ id }: { id: PageId }) {
+  useEffect(() => {
+    document.addEventListener('click', glide)
+    return () => document.removeEventListener('click', glide)
+  }, [])
   useLayoutEffect(() => {
     const media = gsap.matchMedia()
     media.add('(prefers-reduced-motion: no-preference)', () => {

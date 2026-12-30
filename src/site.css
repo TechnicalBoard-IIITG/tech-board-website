@@ -370,7 +370,6 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
 }
 .connection:is(:hover, :focus-visible) + svg { opacity: 1 }
 @media (prefers-reduced-motion: no-preference) {
-  :root.campus-scroll { scroll-behavior: smooth }
   /* Current always runs along both wires to the pole. Hover lights the wire from there on. */
   .current { opacity: 1 !important }
   .current path { stroke-dasharray: 4 21; animation: signal 1.8s linear infinite }
@@ -414,7 +413,7 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
   /* Close behind the pole, where the cropped view can still show it. */
   [data-layer="sun"] { left: 65%; top: 46% }
   .welcome { width: 72% }
-  .welcome h1 { font-size: min(12vw, 3.6rem) }
+  .welcome h1 { font-size: min(12vw, 3rem) }
 }
 @media (max-width: 42rem) {
   .campus {

@@ -318,7 +318,7 @@ function animateSectionLinks(revealClubJump: (target: HTMLElement) => void) {
   function resetScroll() {
     window.clearTimeout(timeout)
     window.cancelAnimationFrame(repeatedJump)
-    root.classList.remove('campus-scroll')
+    root.classList.remove('glide')
     destination?.style.removeProperty('scroll-margin-top')
     destination = null
   }
@@ -333,17 +333,17 @@ function animateSectionLinks(revealClubJump: (target: HTMLElement) => void) {
     const isClubJump = target.matches('#clubs, #clubs > article')
     const content = target.id === 'main' && link.matches('.welcome a') ? target.querySelector('.intro') :
       isClubJump ? (target.id === 'clubs' ? target : target.querySelector(':scope > div')) : null
+    resetScroll()
+    root.classList.add('glide')
+    timeout = window.setTimeout(resetScroll, 100)
     if (!content) return
 
-    resetScroll()
     const bounds = content.getBoundingClientRect()
     const centerOffset = Math.max(0, (root.clientHeight - bounds.height) / 2)
     const contentOffset = bounds.top - target.getBoundingClientRect().top
     // Keep native fragment history and focus while positioning the actual copy.
     destination = target
     target.style.scrollMarginTop = `${centerOffset - contentOffset}px`
-    root.classList.add('campus-scroll')
-    timeout = window.setTimeout(resetScroll, 100)
     // Browsers can skip the scroll when the link repeats the current fragment.
     if (window.location.hash === link.hash) {
       repeatedJump = window.requestAnimationFrame(() => target.scrollIntoView())
