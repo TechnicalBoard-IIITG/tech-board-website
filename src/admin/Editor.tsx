@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { base, homePath } from '../content'
 import { check, contentFields, empty, type Errors, type Field, type Group } from '../content/fields'
+import { adminPages } from './AdminPage'
 import type { Revision, Saved } from '../content/store'
 
 type Change = (path: string, value: unknown) => void
@@ -16,7 +17,7 @@ function replace(source: unknown, [key, ...rest]: string[], value: unknown): unk
 }
 const at = (source: unknown, path: string) => path.split('.').reduce((value: any, key) => value[key], source)
 
-function Input({ field, path, value, errors, change }: { field: Field, path: string, value: any, errors: Errors, change: Change }) {
+export function Input({ field, path, value, errors, change }: { field: Field, path: string, value: any, errors: Errors, change: Change }) {
   const error = errors[path]
   const hint = 'hint' in field ? field.hint : undefined
 
@@ -58,16 +59,16 @@ function Input({ field, path, value, errors, change }: { field: Field, path: str
   return <div className="field">
     <label htmlFor={path}>{field.label}</label>
     {field.type === 'choice' ? <select {...shared}>{field.options.map(option => <option key={option}>{option}</option>)}</select>
-      : field.long ? <textarea rows={3} {...shared} />
+      : field.long ? <textarea rows={(field.max ?? 0) > 1000 ? 16 : 3} {...shared} />
         : field.format === 'time' ? <input type="datetime-local" {...shared} />
           : <input type="text" inputMode={field.format === 'url' || field.format === 'email' ? field.format : field.format && 'numeric'} {...shared} />}
     {(error || hint) && <p id={path + '-note'} className={error ? 'problem' : 'hint'}>{error || hint}</p>}
   </div>
 }
 
-// The four clubs get their own entries beside the other top-level sections.
+// Each club and each page gets its own entry beside the other top-level sections.
 const sections = Object.entries(contentFields.fields).flatMap(([key, field]) =>
-  key === 'clubs' ? Object.entries((field as Group).fields).map(([id, club]) => ({ path: `clubs.${id}`, field: club })) : [{ path: key, field }])
+  key === 'clubs' || key === 'pages' ? Object.entries((field as Group).fields).map(([id, child]) => ({ path: `${key}.${id}`, field: child })) : [{ path: key, field }])
 const holds = (section: string, path: string) => path === section || path.startsWith(section + '.')
 const time = (iso: string) => new Date(iso).toLocaleString()
 
@@ -159,7 +160,7 @@ export function Editor({ saved, revisions: past }: { saved: Saved, revisions: Re
         <option value="">{revisions.length ? 'Choose' : 'None yet'}</option>
         {revisions.map(({ version, savedAt }) => <option key={version} value={version}>{version}: {time(savedAt)}</option>)}
       </select></label>
-      <a href={base + '/admin/registrations'} target="_blank">Registrations</a>
+      {Object.entries(adminPages).map(([path, name]) => path && <a key={path} href={`${base}/admin/${path}`} target="_blank">{name}</a>)}
       <a href={homePath} target="_blank">View site</a>
       <button type="button" disabled={busy} onClick={leave}>Sign out</button>
       <button className="primary" disabled={busy || !dirty}>Save</button>

@@ -43,7 +43,7 @@ function paint(canvas: HTMLCanvasElement, clear: boolean, near: number) {
   context.putImageData(image, 0, 0)
 }
 
-export function Television({ events, first, register, children }: { events: BoardEvent[], first: number, register: boolean, children: ReactNode }) {
+export function Television({ title, about, events, first, register, children }: { title: string, about: string, events: BoardEvent[], first: number, register: boolean, children: ReactNode }) {
   const [channel, setChannel] = useState(first)
   const [near, setNear] = useState(0)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -84,8 +84,8 @@ export function Television({ events, first, register, children }: { events: Boar
       </div>
       <div className="stage">
         <div className="pitch">
-          <h1>stay tuned</h1>
-          <p>Twelve channels, one for each month. When a club has something on, the picture clears.</p>
+          <h1>{title}</h1>
+          <p>{about}</p>
           <div className="actions">
             {register && <a className="button" href="#register">register</a>}
             <button className="button" type="button" onClick={seek}>find a signal</button>

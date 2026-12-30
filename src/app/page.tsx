@@ -8,7 +8,7 @@ import farHills from '../../public/campus/hills-far.webp'
 import nearHills from '../../public/campus/hills-near.webp'
 import street from '../../public/campus/street.webp'
 import sun from '../../public/campus/sun.webp'
-import { boards, clubArt, clubList, clubPath, names, orPending, boardPages, boardPath, slug, type BoardPageId, type Content } from '../content'
+import { boards, clubArt, clubList, clubPath, names, orPending, boardPages, boardPath, pageName, slug, clubTitle, writeTo, type Content } from '../content'
 import { getContent } from '../content/store'
 import { Poles } from '../clubs/Poles'
 import { Terminal } from '../Terminal'
@@ -106,8 +106,9 @@ type Props = { content: Content }
 function Cables({ content }: Props) {
   // Clubs hang left of the pole and board pages right of it. site.css hides them on phones.
   const links = [
-    ...clubList(content).map(({ id, name, short }) => ({ href: '#' + id, name, short })),
-    ...boardPages.map(id => ({ href: boardPath(id), name: undefined, short: id })),
+    ...clubList(content).map(({ id, name, short }) => ({ href: clubPath(id), name, short })),
+    // The wires are full, so write-ups are linked from everywhere else.
+    ...boardPages.filter(id => id !== 'writeups').map(id => ({ href: boardPath(id), name: undefined, short: id })),
   ]
   return <div className="cables">
     {linkWires.map(({ wire, first, count }) => {
@@ -156,7 +157,7 @@ function Header({ content }: Props) {
 function Clubs({ content }: Props) {
   return <section id="clubs">
     <Prompt command="cat clubs/*" />
-    <h2>four clubs</h2>
+    <h2>{content.pages.home.clubsTitle}</h2>
     {clubList(content).map(club => <article key={club.id} id={club.id}>
       <pre aria-hidden="true">{clubArt[club.id]}</pre>
       <div>
@@ -212,7 +213,7 @@ function Gymkhana({ content }: Props) {
   return <section id="gymkhana">
     <Prompt command="tree ~/gymkhana" />
     <h2>{directory.flatMap(([, members]) => members).length} clubs, one wire</h2>
-    <p>The Technical Board is one of four boards under the Students’ Gymkhana Council.</p>
+    <p>{content.pages.home.gymkhana}</p>
     <div className="directory">
       <GymkhanaPoles />
       {directory.map(([name, members]) => <div key={name}>
@@ -228,18 +229,18 @@ function Gymkhana({ content }: Props) {
 }
 
 function Contact({ content }: Props) {
-  const { contact: { note, email, address, roles } } = content
+  const { contact: { note, address, roles }, pages: { home } } = content
   const people = [
     ...roles.map(({ role, name }) => [role, orPending(name)]),
-    ...clubList(content).map(club => [club.name.split(',')[0], names(club.coordinators)]),
+    ...clubList(content).map(club => [clubTitle(club), names(club.coordinators)]),
   ]
   return <footer id="contact">
     <Prompt command="who" />
     <div className="split">
       <div>
-        <h2>connect</h2>
+        <h2>{home.contactTitle}</h2>
         <p>{note}</p>
-        <a href={'mailto:' + email}>{email}</a>
+        <a href={writeTo('A question')}>write to the board</a>
         <a className="institute-link" href="https://www.iiitg.ac.in/">iiitg.ac.in</a>
       </div>
       <dl>
@@ -250,14 +251,6 @@ function Contact({ content }: Props) {
   </footer>
 }
 
-const pageNotes: Record<BoardPageId, string> = {
-  entropy: 'The annual tech festival, held every Monsoon Semester.',
-  events: 'Contests, workshops and talks, month by month.',
-  projects: 'Software, robots and models built by students.',
-  team: 'Who runs the board, and how to write to them.',
-  resources: 'Good places to learn, picked for each club.',
-}
-
 export default async function Home() {
   const content = await getContent()
   return <>
@@ -266,14 +259,14 @@ export default async function Home() {
     <main id="main">
       <div className="intro split">
         <div>
-          <h2>on the wire</h2>
+          <h2>{content.pages.home.wireTitle}</h2>
           <p>{content.intro}</p>
-          <p>Each club has its own page, with what it runs and how to join. The rest of the board starts here.</p>
+          <p>{content.pages.home.more}</p>
           <ul className="pages">
-            {boardPages.map(id => <li key={id}><a href={boardPath(id)}><strong>{id}</strong><span>{pageNotes[id]}</span></a></li>)}
+            {boardPages.map(id => <li key={id}><a href={boardPath(id)}><strong>{pageName(id)}</strong><span>{content.pages[id].note}</span></a></li>)}
           </ul>
         </div>
-        <Terminal clubs={clubList(content)} boards={boards(content)} events={content.events} festival={content.entropy.about} email={content.contact.email} />
+        <Terminal clubs={clubList(content)} boards={boards(content)} events={content.events} festival={content.entropy.about} />
       </div>
       <Clubs content={content} />
       <Entropy content={content} />

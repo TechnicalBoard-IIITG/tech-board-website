@@ -3,12 +3,13 @@ import { expect, test } from '@playwright/test'
 const pages = [
   ['entropy', 'Entropy'], ['events', 'stay tuned'], ['projects', 'the lights are still on'],
   ['team', 'who’s on the wire'], ['resources', 'take what you need'],
+  ['writeups', 'hung out to read'],
 ] as const
 
 test('the homepage opens every board page', async ({ page }) => {
   for (const [id, title] of pages) {
     await page.goto('/')
-    await page.locator('.intro').getByRole('link', { name: id }).click()
+    await page.locator('.intro').getByRole('link', { name: id === 'writeups' ? 'write-ups' : id }).click()
     await expect(page).toHaveURL('/' + id)
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
   }
@@ -31,6 +32,29 @@ test('the basement door opens on scroll and stands open without motion', async (
   await expect.poll(points).toEqual(open!.split(/[ ,]+/).map(Number))
   expect((await points()).slice(0, 2)).toEqual([133, 3])
   await expect(knob).toHaveAttribute('cx', openKnob!)
+})
+
+test('no page has an email address, and forms say when they cannot send', async ({ page }) => {
+  for (const path of ['', 'programming', 'mavericks', 'technocrats', 'gdg', ...pages.map(([id]) => id)]) {
+    await page.goto('/' + path)
+    await expect(page.locator('a[href^="mailto:"]'), path).toHaveCount(0)
+    await expect(page.locator('body'), path).not.toContainText('@iiitg.ac.in')
+  }
+  for (const [path, name] of [['/team', 'send the letter'], ['/writeups', 'send it to the editors']]) {
+    await page.goto(path)
+    await expect(page.getByRole('button', { name })).toBeDisabled()
+    await expect(page.getByText('Sending is off here')).toBeVisible()
+  }
+  await expect(page.getByRole('heading', { name: 'The wire is empty' })).toBeVisible()
+})
+
+test('links to the letter fill in who and what it is for', async ({ page }) => {
+  await page.goto('/mavericks')
+  await page.locator('#join').getByRole('link', { name: 'Write to us' }).click()
+  await expect(page.getByRole('radio', { name: 'Mavericks' })).toBeChecked()
+  await expect(page.getByLabel('What it’s about')).toHaveValue('Joining a club')
+  await page.goto('/team?to=Someone+made+up&about=%3Cscript%3E')
+  await expect(page.getByRole('radio', { name: 'Anyone kind' })).toBeChecked()
 })
 
 test('the terminal opens board pages', async ({ page }) => {
@@ -99,9 +123,8 @@ test('the eye follows the pointer and letters are addressed', async ({ page }) =
     expect(await lookFrom(1270, 700) - await lookFrom(10, 10)).toBeGreaterThan(20)
   }).toPass()
   await expect(page.locator('.camera')).toHaveCount(10)
-  await page.getByRole('button', { name: 'Mavericks' }).click()
-  await expect(page.getByText('Hello. My loss went up.')).toBeVisible()
-  await expect(page.getByRole('link', { name: /send to/ })).toHaveAttribute('href', /subject=For%20the%20Technical%20Board%3A%20Mavericks/)
+  await page.getByRole('radio', { name: 'Mavericks' }).check()
+  await expect(page.getByPlaceholder('Hello. My loss went up.')).toBeVisible()
 })
 
 test('the machine vends, surprises and searches its stock', async ({ page }) => {
@@ -188,6 +211,7 @@ test.describe('without JavaScript', () => {
       await page.goto('/' + id)
       await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
     }
+    await page.goto('/resources')
     await expect(page.locator('.aisles li')).toHaveCount(20)
   })
 })

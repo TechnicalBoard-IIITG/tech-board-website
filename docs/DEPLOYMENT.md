@@ -180,7 +180,7 @@ Optional for both options. Vercel cannot host it, because it needs Docker. Use a
 
 **Back up Turso** before big edits: `turso db shell techboard .dump > techboard.sql`. `/admin` also lists the last 20 saves.
 
-**Protect student data.** The database and every backup hold the names and emails of registered students. Limit who can open them, delete each list at `/admin/registrations` once the event is over, and delete old backups.
+**Protect student data.** The database and every backup hold the names and emails of registered students, and of everyone who sent a message or write-up. Limit who can open them, delete each list at `/admin/registrations` once the event is over, and delete old backups.
 
 **Change the password** when the board changes: update `ADMIN_PASSWORD`, then redeploy or restart. Everyone is signed out.
 

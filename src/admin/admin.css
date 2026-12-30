@@ -49,9 +49,21 @@ main > fieldset > legend { font-size: 1.5rem }
   .tools { padding-top: 0 }
 }
 
-.registrations { max-width: 64rem; margin: auto; padding: 1.5rem }
-.registrations section { margin-top: 2rem }
-.registrations h2 { margin: 0; font-size: 1.125rem }
+.lists { max-width: 64rem; margin: auto; padding: 1.5rem }
+.lists nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem }
+.lists nav a { min-height: 2.75rem; display: flex; align-items: center }
+.lists nav [aria-current] { font-weight: 600; text-decoration: none }
+.lists section { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #b9b1c6; overflow-wrap: anywhere }
+.lists section > p { margin: .25rem 0 .75rem }
+.lists h2 { margin: 0; font-size: 1.125rem }
+.lists .actions { display: flex; flex-wrap: wrap; gap: .5rem }
+.lists .field { margin-top: 1rem }
+.lists summary { min-height: 2.75rem; align-content: center; cursor: pointer }
+.lists details { margin-bottom: 1rem }
+.sent { white-space: pre-line }
+[data-done] { color: #554a68 }
+.preview { max-height: 30rem; overflow: auto; padding: 0 1rem; border: 1px solid #b9b1c6; background: #fff }
+.preview pre { overflow-x: auto }
 .scroll { overflow-x: auto; margin-bottom: 1rem }
 table { width: 100%; border-collapse: collapse }
 th, td { padding: .5rem .75rem .5rem 0; border-bottom: 1px solid #b9b1c6; text-align: left; overflow-wrap: anywhere }

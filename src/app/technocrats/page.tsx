@@ -6,7 +6,7 @@ import '@fontsource/saira-semi-condensed/latin-700.css'
 import '@fontsource/saira-stencil-one/latin-400.css'
 import { ClubNav, ClubPage } from '../../clubs/ClubPage'
 import { ModelKit, PartShapes } from '../../clubs/ModelKit'
-import { host, names, orPending, upNext } from '../../content'
+import { clubTitle, host, names, orPending, upNext, writeTo } from '../../content'
 import { getContent } from '../../content/store'
 import '../../clubs/technocrats.css'
 
@@ -31,23 +31,21 @@ const hot = '#ff6a2b'
 const arms = (color?: string) => <>
   <use href="#p-arm" x="-112" y="224" color={color} /><use href="#p-arm" x="112" y="224" color={color} />
 </>
-const steps: [string, string, string, ReactNode][] = [
-  ['Robotics makes it move', 'Motors, sensors and the patience to find out which wire is loose. Build something that crosses the room by itself.',
-    'Arms and legs, highlighted', <><use href="#p-legs" y="440" color={hot} />{arms(hot)}</>],
-  ['The Internet of Things lets it talk', 'Small boards that read the world and send what they find. Put one in a room, a field or a drain and see what it tells you.',
-    'The core joins the arms and legs', <><use href="#p-legs" y="440" />{arms()}<use className="fit" href="#p-core" y="236" color={hot} /></>],
-  ['Blockchain keeps it honest', 'Shared records that nobody can quietly edit. Learn how they work, then decide where they’re worth using.',
-    'A chain belt and head complete the robot', <><use href="#p-legs" y="440" />{arms()}<use href="#p-core" y="236" /><use className="fit" href="#p-chain" y="338" color={hot} /><use className="fit" href="#p-head" y="104" /></>],
+// One drawing per step, in order.
+const drawings: [string, ReactNode][] = [
+  ['Arms and legs, highlighted', <><use href="#p-legs" y="440" color={hot} />{arms(hot)}</>],
+  ['The core joins the arms and legs', <><use href="#p-legs" y="440" />{arms()}<use className="fit" href="#p-core" y="236" color={hot} /></>],
+  ['A chain belt and head complete the robot', <><use href="#p-legs" y="440" />{arms()}<use href="#p-core" y="236" /><use className="fit" href="#p-chain" y="338" color={hot} /><use className="fit" href="#p-head" y="104" /></>],
 ]
 
-const cautions: [string, ReactNode][] = [
-  ['Unplug it before you solder it.', <path key="bolt" className="mark" d="M34 17L24 36h8l-3 12 12-18h-8z" fill="#16285a" stroke="none" />],
-  ['Blinking is good. Smoke is not.', <path key="smoke" className="mark" d="M24 47q-6-7 1-12t0-11M33 47q-6-7 1-12t0-11M42 47q-6-7 1-12" fill="none" strokeLinecap="round" />],
-  ['Do not build alone. Two heads fit more parts.', <path key="alert" className="mark" d="M32 20v17M32 46v.1" strokeWidth="7" strokeLinecap="round" />],
+const marks = [
+  <path key="bolt" className="mark" d="M34 17L24 36h8l-3 12 12-18h-8z" fill="#16285a" stroke="none" />,
+  <path key="smoke" className="mark" d="M24 47q-6-7 1-12t0-11M33 47q-6-7 1-12t0-11M42 47q-6-7 1-12" fill="none" strokeLinecap="round" />,
+  <path key="alert" className="mark" d="M32 20v17M32 46v.1" strokeWidth="7" strokeLinecap="round" />,
 ]
 
 export default async function Technocrats() {
-  const { clubs, contact: { email } } = await getContent()
+  const { clubs, pages: { technocrats: words } } = await getContent()
   const club = clubs.technocrats
   return <ClubPage id="technocrats">
     <PartShapes />
@@ -68,10 +66,10 @@ export default async function Technocrats() {
       <section id="kit" className="panel"><ModelKit /></section>
 
       <section id="steps" className="panel" aria-label="Steps">
-        {steps.map(([name, about, label, drawing], i) => <article key={name}>
+        {words.steps.map(({ name, about }, i) => <article key={name}>
           <div className="number">{i + 1}</div>
-          <svg viewBox="0 0 360 540" role="img" aria-label={label}>
-            <g transform="translate(180 0)" color="#fff">{drawing}</g>
+          <svg viewBox="0 0 360 540" role="img" aria-label={drawings[i][0]}>
+            <g transform="translate(180 0)" color="#fff">{drawings[i][1]}</g>
             {i === 0 && <path d="M180 130v210M90 170h180" fill="none" stroke="#16285a" strokeWidth="3" strokeDasharray="8 8" />}
           </svg>
           <h3>{name}</h3>
@@ -80,9 +78,9 @@ export default async function Technocrats() {
       </section>
 
       <section className="cautions" aria-label="Cautions">
-        {cautions.map(([text, mark]) => <div key={text}>
+        {words.cautions.map((text, i) => <div key={i}>
           <svg width="64" height="58" viewBox="0 0 64 58" aria-hidden="true" stroke="#16285a" strokeWidth="4" strokeLinejoin="round">
-            <path d="M32 4L61 54H3z" fill="#f1f0ea" />{mark}
+            <path d="M32 4L61 54H3z" fill="#f1f0ea" />{marks[i]}
           </svg>
           <span>{text}</span>
         </div>)}
@@ -90,11 +88,11 @@ export default async function Technocrats() {
 
       <section id="box" className="pair panel">
         <div>
-          <h2>In the box</h2>
+          <h2>{words.offeringsTitle}</h2>
           <dl>{club.offerings.map(({ name, about }) => <div key={name}><dt>{name}</dt><dd>{about}</dd></div>)}</dl>
         </div>
         <div>
-          <h2>Next build</h2>
+          <h2>{words.queueTitle}</h2>
           <ul>{upNext(club).map(({ title, when }, i) => <li key={i}><strong>{title}</strong><span>{orPending(when)}</span></li>)}</ul>
         </div>
       </section>
@@ -110,11 +108,11 @@ export default async function Technocrats() {
 
       <section id="join" className="pair panel">
         <div>
-          <h2>One part missing: you</h2>
+          <h2>{words.joinTitle}</h2>
           <p>{club.join}</p>
           <div className="actions">
             {club.links.slice(1).map(({ label, url }) => <a key={url} className="button" href={url}>{label}</a>)}
-            <a className="button hollow" href={'mailto:' + email}>{email}</a>
+            <a className="button hollow" href={writeTo('Joining a club', clubTitle(club))}>Write to us</a>
           </div>
         </div>
         <div>

@@ -1,33 +1,34 @@
 import type { Metadata, Viewport } from 'next'
 import { BoardPage, Prompt } from '../../board/BoardPage'
 import { Building } from '../../board/Building'
-import { clubPath, mailto, type ClubId } from '../../content'
+import { clubPath, writeTo, type ClubId } from '../../content'
 import { getContent } from '../../content/store'
 
-export const metadata: Metadata = {
-  title: 'Projects, IIIT Guwahati Technical Board',
-  description: 'Software, robots, models and hackathon builds made by students at IIIT Guwahati.',
+export async function generateMetadata(): Promise<Metadata> {
+  const { pages } = await getContent()
+  return { title: 'Projects, IIIT Guwahati Technical Board', description: pages.projects.description }
 }
 export const viewport: Viewport = { themeColor: '#e6e2e8' }
 
-const floors: { id: ClubId, club: string, about: string, ideas: string[] }[] = [
-  { id: 'programming', club: 'Programming', about: 'Software, tools and anything with a pull request.', ideas: ['a website people use', 'a tool that saved an hour', 'the one with 400 commits'] },
-  { id: 'technocrats', club: 'Technocrats', about: 'Robots, boards and things that blink.', ideas: ['something that moves', 'something that senses', 'something on a chain'] },
-  { id: 'mavericks', club: 'Mavericks', about: 'Models, datasets and a few surprising graphs.', ideas: ['a model that works', 'a model that nearly works', 'a dataset you collected'] },
-  { id: 'gdg', club: 'GDG on Campus', about: 'Hackathon builds, rescued from the folder they were left in.', ideas: ['a hackathon winner', 'a hackathon survivor', 'an open source fix'] },
+// Top floor first.
+const floors: { id: ClubId, club: string }[] = [
+  { id: 'programming', club: 'Programming' },
+  { id: 'technocrats', club: 'Technocrats' },
+  { id: 'mavericks', club: 'Mavericks' },
+  { id: 'gdg', club: 'GDG on Campus' },
 ]
 
 export default async function Projects() {
-  const { projects, contact: { email } } = await getContent()
+  const { projects, pages: { projects: words } } = await getContent()
   return <BoardPage id="projects">
-    <Building floors={floors.map(({ id, ...floor }) => ({ ...floor, href: clubPath(id), projects: projects.filter(({ club }) => club === floor.club) }))}>
+    <Building title={words.title} about={words.about} floors={floors.map(({ id, club }) => ({ club, ...words.floors[id], href: clubPath(id), projects: projects.filter(project => project.club === club) }))}>
       <section id="join" className="panel guided">
         <Prompt>cd /basement</Prompt>
         <div className="columns">
           <div>
-            <h2>one room is still dark</h2>
-            <p>It’s yours. Finish something, then send a photo, a link and two honest sentences. Projects that only nearly work are welcome too.</p>
-            <a className="button" href={mailto(email, 'A project for the Technical Board page')}>send in a project</a>
+            <h2>{words.joinTitle}</h2>
+            <p>{words.join}</p>
+            <a className="button" href={writeTo('A project')}>send in a project</a>
           </div>
           <svg className="door" viewBox="0 0 420 300" role="img" aria-label="A door standing open on a lit room">
             <path d="M130 0h160v272H130z" fill="#f0899a" />

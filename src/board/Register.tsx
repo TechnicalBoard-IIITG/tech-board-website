@@ -1,28 +1,15 @@
 'use client'
 
-import { useState } from 'react'
 import { base } from '../content'
 import type { OpenEvent } from '../content/registrations'
+import { useSend } from './useSend'
 
 export function Register({ events }: { events: OpenEvent[] }) {
-  const [message, setMessage] = useState('')
-  const [busy, setBusy] = useState(false)
+  const { message, busy, send } = useSend('/api/registrations', 'Saving your place…')
   const first = events.find(({ left }) => left !== 0)
 
-  async function submit(form: HTMLFormElement) {
-    setBusy(true)
-    setMessage('Saving your place…')
-    const response = await fetch(base + '/api/registrations', {
-      method: 'POST',
-      body: new URLSearchParams([...new FormData(form)] as [string, string][]),
-    }).catch(() => null)
-    const body = await response?.json().catch(() => null)
-    setMessage(body?.message ?? body?.error ?? 'Could not reach the server. Try again.')
-    setBusy(false)
-  }
-
   return <form method="post" action={base + '/api/registrations'}
-    onSubmit={event => { event.preventDefault(); if (!busy) submit(event.currentTarget) }}>
+    onSubmit={event => { event.preventDefault(); send(event.currentTarget) }}>
     <fieldset>
       <legend>Event</legend>
       {events.map(({ id, title, when, left }) => <label key={id}>

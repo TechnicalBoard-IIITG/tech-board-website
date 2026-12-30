@@ -358,7 +358,7 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
   text-align: center;
   text-shadow: 0 0 3px var(--paper), 0 0 3px var(--paper), 0 0 3px var(--paper);
 }
-.connection:not([href^="#"]) span { text-transform: capitalize }
+.connection:not([aria-label]) span { text-transform: capitalize }
 .connection:is(:hover, :focus-visible) span { color: var(--red); text-decoration: underline; text-underline-offset: .2em }
 .cables svg {
   fill: none;

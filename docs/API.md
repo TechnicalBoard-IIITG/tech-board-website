@@ -12,6 +12,12 @@ These routes exist only in the server build (`pnpm dev:server` or `pnpm build:se
 | `PUT /api/content` | Editor | Saves `{ content, version }`. Returns 409 when someone else saved first and 422 with `errors` by field. |
 | `POST /api/registrations` | Anyone | Registers for an event. |
 | `DELETE /api/registrations` | Editor | Removes `{ event, email }`, or a whole list with `{ event, all: true }`. |
+| `POST /api/messages` | Anyone | Sends a message to the board. |
+| `PUT /api/messages` | Editor | Marks one handled or new, with `{ id, handled }`. |
+| `DELETE /api/messages` | Editor | Deletes `{ id }`. |
+| `POST /api/writeups` | Anyone | Sends a write-up for an editor to read. |
+| `PUT /api/writeups` | Editor | Saves `{ id, status, writeup }`. `status` is `waiting`, `published`, `rejected` or `unpublished`. |
+| `DELETE /api/writeups` | Editor | Deletes `{ id }`. |
 | `GET /api/run` | Anyone | Returns `{ ready }`, whether a compiler runner is set up. It does not check that the runner is up. |
 | `POST /api/run` | Anyone | Compiles and runs a program. |
 
@@ -27,6 +33,23 @@ Send a form body (`application/x-www-form-urlencoded`) with `event`, `name` and 
 | 503 | The database could not be reached. Trying again is safe. |
 
 An event accepts registrations when it is set to Open, its closing time has not passed and its month is not over. Closing times are in Indian time.
+
+## Messages and write-ups
+
+Both take a form body. No route returns what people sent: editors read it at `/admin/messages` and `/admin/writeups`.
+
+- A message has `to` (a role or club shown on `/team`), `about` (one of the listed subjects), `name`, `email` and `message`, up to 3000 characters.
+- A write-up has `title` (120), `author`, `email`, `topic`, `summary` (240) and exactly one of `url` (http or https) and `body` (20,000).
+
+| Status | Meaning |
+| --- | --- |
+| 200 | Saved. Also the answer when the hidden `fax` field is filled, but then nothing is saved. |
+| 413 | The whole request is too long. |
+| 422 | A field is wrong. `errors` names it. |
+| 429 | More than 30 submissions from this address in 10 minutes. |
+| 503 | The database could not be reached, or too many are already waiting. |
+
+Editor routes return 401 without a session and 404 when the entry is gone.
 
 ## Running code
 

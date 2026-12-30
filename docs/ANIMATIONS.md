@@ -1,6 +1,6 @@
 # Homepage motion
 
-[HomepageMotion](../src/homepageMotion.ts) runs GSAP ScrollTrigger and SplitText after hydration. The [stylesheet](../src/site.css) handles cable signals, article arrivals and focus. The site uses native scroll and fragment links.
+[HomepageMotion](../src/homepageMotion.ts) runs GSAP ScrollTrigger and SplitText after hydration. The [stylesheet](../src/site.css) handles cable signals, article arrivals and focus. Links within a page scroll with [pageJump](../src/pageJump.ts).
 
 ## Text and artwork
 
@@ -28,9 +28,9 @@ Birds glide on the right of the pole and others sit on its wires. Keep both clea
 
 ## Campus cables
 
-The two middle wires on each side of the pole carry the links, evenly spaced. Clubs are on the left, three above and one below. Board pages are on the right, two above and three below. `linkWires` in [page.tsx](../src/app/page.tsx) sets the wires and the count on each. At 48rem and below there is no room for both sides, so all nine are hidden and the list under “on the wire” leads there instead. `along()` places each link on its curve. Names are always visible, and each link has a 44px target. Only links get a diamond. Never put one on a wire as decoration.
+The two middle wires on each side of the pole carry the links, evenly spaced. Clubs are on the left, three above and one below. Board pages are on the right, two above and three below. `linkWires` in [page.tsx](../src/app/page.tsx) sets the wires and the count on each. At 48rem and below there is no room for both sides, so all nine are hidden and the list under “on the wire” leads there instead. `along()` places each link on its curve. Each link opens its page. Names are always visible, and each link has a 44px target. Only links get a diamond. Never put one on a wire as decoration.
 
-The `signal` keyframes move crimson dashes from each diamond to the pole without stopping. The dash pattern repeats every 1.8 seconds, so the loop has no seam. Hover or keyboard focus enlarges the diamond and lights its whole cable. Overhead wires on the club pages repeat their pulse too. Reduced motion stops the current. The down arrow and internal club links scroll with `pageJump.ts`, described below. The intro or club copy lands in the center of the viewport. Use the top edge for content taller than the viewport and for the Clubs section heading. The destination article plays `receive` for 0.55 seconds along the guide and `arrival` for 0.65 seconds on its heading. With reduced motion, the same destination appears immediately and the static highlight remains.
+The `signal` keyframes move crimson dashes from each diamond to the pole without stopping. The dash pattern repeats every 1.8 seconds, so the loop has no seam. Hover or keyboard focus enlarges the diamond and lights its whole cable. Overhead wires on the club pages repeat their pulse too. Reduced motion stops the current. The down arrow and the club links in the terminal and the Gymkhana list scroll with `pageJump.ts`, described below. The intro or club copy lands in the center of the viewport. Use the top edge for content taller than the viewport and for the Clubs section heading. The destination article plays `receive` for 0.55 seconds along the guide and `arrival` for 0.65 seconds on its heading. With reduced motion, the same destination appears immediately and the static highlight remains.
 
 Jumping to Clubs or a club holds the destination and following reveals at their finished frames, including ASCII art and dividers. Once the destination leaves the bottom of the viewport on an upward scroll, the regular reveals replay on the next pass.
 
@@ -39,11 +39,11 @@ Jumping to Clubs or a club holds the destination and following reveals at their 
 Each page tells one story: a signal runs along the overhead wire into the machine and starts it. Load entrances are CSS in each club's stylesheet under [src/clubs](../src/clubs). Scroll effects are GSAP in [clubMotion.ts](../src/clubs/clubMotion.ts). Both run only without reduced motion.
 
 - **Between pages:** links load real documents. [transitions.css](../src/transitions.css) opts into cross-document view transitions, so the old page slides up and the next follows it. Returning home reverses the direction. Browsers without support follow the link normally.
-- **Shared footer:** the woven band slides, the live stretch of cable draws towards the next stop and a pulse repeats along it. All nine pages form one loop, from Programming to Resources and round again. Five poles show, or three on a phone, with this page in the middle. `roll()` slides the strip from the page you came from, for at most two poles.
+- **Shared footer:** the woven band slides, the live stretch of cable draws towards the next stop and a pulse repeats along it. All ten pages form one loop, from Programming to Write-ups and round again. Five poles show, or three on a phone, with this page in the middle. `roll()` slides the strip from the page you came from, for at most two poles.
 - **Programming:** paper feeds out of the printer and the banner prints by row. Text prints by column and program output prints by row. Choosing a language fades the paper to its color in 0.35 seconds, through the registered `--band` and `--tone` properties. The printer lamp turns amber while a program runs.
 - **Technocrats:** the title sprays on and two parts snap off the frame. Steps assemble on scroll. A complete robot wakes, nods and waves. Parts follow the pointer while dragged, with only their own target showing, and spring to the robot or back to where they started.
 - **Mavericks:** contours spread from the global minimum, then a marble rolls. The route card marble follows the scroll.
-- **GDG:** overhead plugs drop in, sockets ring and the visitor's cord connects. The plug can be dragged and snaps to the socket under it, or swings back. The four desk switches slide and fade the member sockets to another palette. The gamosa plug waits outside its socket. Push it in, or press “Join the chapter”, and it lines up with the hole, goes in behind the socket's front edge up to its collar and stays for 0.6 seconds before [LineIn](../src/clubs/LineIn.tsx) follows the link. Let go less than a third of the way in and it slides back out.
+- **GDG:** overhead plugs drop in, sockets ring and the visitor's cord connects. The plug can be dragged and snaps to the socket under it, or swings back. The four desk switches slide and fade the member sockets to another palette. The gamosa plug waits outside its socket. Push it in, or press “Join the chapter”, and it lines up with the hole, goes in until its collar covers the hole and stays for 0.6 seconds before [LineIn](../src/clubs/LineIn.tsx) follows the link. Let go less than a third of the way in and it slides back out.
 - **Links within a page:** [pageJump](../src/pageJump.ts) scrolls to the target in 0.8 seconds, on the homepage too. It follows a target that is still moving, and stops when the visitor scrolls, presses a key or clicks. Native smooth scrolling is not used, because the browser can drop it when it starts just as another scroll ends. Opening a page part way down, and the back button, stay instant.
 
 The programming sheet moves during load, so ScrollTrigger refreshes when `feed` ends. Marble and cord timers check reduced motion before starting.
@@ -56,9 +56,10 @@ Shared motion lives in `board()` in `clubMotion.ts` and at the end of `board.css
 - **Events:** the static redraws every 90 ms and pauses offscreen. Each empty month brings the figure closer.
 - **Projects:** lights fade per floor and reveal blinds, some with someone behind them. The basement door swings open about its left jamb when it scrolls into view and closes when it leaves the bottom of the window.
 - **Team:** the eye follows the pointer and blinks every five seconds. Cameras sway on the wire.
+- **Write-ups:** the three sheets in the header sway from their pegs. The cards below stay still, so their links are easy to press.
 - **Resources:** the chosen item falls into the hatch. Each group arrives as 0s and 1s, once, in about two seconds. They run along the group's wire, drop down their column and turn into the characters of the text. They are drawn on a canvas over the real text, which is only transparent until then, so links work and screen readers can read it throughout. Keyboard focus finishes a group at once, and a search or a new window size finishes them all.
 
-The woven band on Events, Projects, Team and Resources is generated from the current choice by `weave.tsx`. With reduced motion everything still works but changes at once.
+The woven band on Events, Projects and Resources is generated from the current choice by `weave.tsx`. With reduced motion everything still works but changes at once.
 
 ## Section sizing
 
@@ -84,6 +85,6 @@ Keep effects inside the `gsap.matchMedia()` callback for `prefers-reduced-motion
 
 ## Extending the base
 
-Keep the sky, street and wires still, because the cable links sit on them. Preserve native fragment navigation and immediate access to controls. Update this file with each effect.
+Keep the sky, street and wires still, because the cable links sit on them. Preserve the address, history and focus of links within the page, and immediate access to controls. Update this file with each effect.
 
 Run `pnpm build` then `pnpm test`. At 1440px and 390px, scroll both ways, tab into the terminal during entry and run `help`. Check the solid underline and all four `cat` shortcuts. Toggle reduced motion during a reveal and reload with it enabled. Check that the page stays readable and focus stays put.

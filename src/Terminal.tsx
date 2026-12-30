@@ -1,17 +1,16 @@
 'use client'
 
 import { useLayoutEffect, useRef, useState } from 'react'
-import { boardPath, boardPages, clubPath, newestFirst, type BoardPageId, type Club, type ClubId, type Content } from './content'
+import { boardPath, boardPages, clubPath, newestFirst, pageName, writeTo, type BoardPageId, type Club, type ClubId, type Content } from './content'
 
 type Props = {
   clubs: (Club & { id: ClubId })[]
   boards: Record<string, string[]>
   events: Content['events']
   festival: string
-  email: string
 }
 
-function output(command: string, { clubs, boards, events, festival, email }: Props) {
+function output(command: string, { clubs, boards, events, festival }: Props) {
   switch (command) {
     case 'help':
       return `ls clubs       list clubs
@@ -23,6 +22,7 @@ tree           Gymkhana directory
 projects       things students have built
 team           who runs the board
 resources      places to learn, by club
+write-ups      posts written by students
 contact        contact the Technical Board
 clear          clear terminal`
     case 'ls':
@@ -48,14 +48,17 @@ clear          clear terminal`
         {Object.entries(boards).map(([name, members]) => name + '/ ' + members.join(', ')).join('\n')}
       </>
     case 'ls board':
-      return boardPages.map(id => <a key={id} href={boardPath(id)}>open {id}/</a>)
+      return boardPages.map(id => <a key={id} href={boardPath(id)}>open {pageName(id)}/</a>)
     case 'projects':
     case 'team':
     case 'resources':
       return <a href={boardPath(command as BoardPageId)}>open {command}/</a>
+    case 'writeups':
+    case 'write-ups':
+      return <a href={boardPath('writeups')}>open write-ups/</a>
     case 'who':
     case 'contact':
-      return <><a href="#contact">Technical Board</a><a href={'mailto:' + email}>{email}</a></>
+      return <><a href="#contact">Technical Board</a><a href={writeTo('A question')}>write to the board</a></>
   }
   const path = /^cat (?:clubs\/)?([a-z]+|\*)\/?$/.exec(command)?.[1]
   const matches = clubs.filter(club => path === '*' || path === club.id)

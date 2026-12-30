@@ -59,8 +59,9 @@ button { cursor: pointer }
 .wire li a:focus-visible { outline-offset: -3px }
 .weave {
   width: 124.167%;
-  height: clamp(3rem, 6.5vw, 5.5rem);
-  background: url("../../public/campus/textile.webp") 0 0 / auto 100%;
+  /* 93px draws every stitch as 3 whole pixels. */
+  height: clamp(3rem, 6.5vw, 93px);
+  background: url("../../public/campus/textile.svg") 0 0 / auto 100%;
 }
 .next { display: block; width: fit-content; padding: 3.5rem 5% 3rem; text-decoration: none }
 .next span { display: block; color: #b9b1c6 }

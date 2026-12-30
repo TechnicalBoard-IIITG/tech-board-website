@@ -23,10 +23,10 @@ test('every club opens from the homepage and the terminal', async ({ page }) => 
   await expect(page).toHaveURL('/gdg')
 })
 
-const loop = ['programming', 'mavericks', 'technocrats', 'gdg', 'entropy', 'events', 'projects', 'team', 'resources']
+const loop = ['programming', 'mavericks', 'technocrats', 'gdg', 'entropy', 'events', 'projects', 'team', 'resources', 'writeups']
 
 for (const width of [1440, 320]) {
-  test(`the pole strip is a window on a loop of all nine pages at ${width}px`, async ({ page }) => {
+  test(`the pole strip is a window on a loop of all ten pages at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
     const reach = width === 320 ? 1 : 2
@@ -391,7 +391,7 @@ const parts = (page: Page) => page.locator('.line-in').evaluate(el => {
     const { left, right, top, bottom } = el.querySelector(selector)!.getBoundingClientRect()
     return { left, right, x: (left + right) / 2, y: (top + bottom) / 2 }
   }
-  return { tip: box('.tip'), hole: box('.hole'), front: box('.front'), label: box('.socket > span:last-child') }
+  return { tip: box('.tip'), hole: box('.hole'), collar: box('.collar'), label: box('.socket > span:last-child') }
 })
 // How much of the tip is in the hole. Below zero, the plug is still outside.
 const inside = async (page: Page) => {
@@ -422,24 +422,28 @@ for (const touch of [false, true]) {
 
     // Pulled out and let go anywhere else, it follows, returns and stays on the page.
     await down(grip.x, grip.y)
-    await move(grip.x - 70, grip.y - 110)
+    await move(grip.x - 70, grip.y - 80)
     const pulled = (await parts(page)).tip
     expect(Math.abs(pulled.x - home.x + 70)).toBeLessThan(2)
-    expect(Math.abs(pulled.y - home.y + 110)).toBeLessThan(2)
+    expect(Math.abs(pulled.y - home.y + 80)).toBeLessThan(2)
     await up()
     await expect.poll(async () => Math.abs((await parts(page)).tip.x - home.x)).toBeLessThan(1)
     await page.waitForTimeout(800)
     expect(visits).toEqual([])
     expect(await page.evaluate(() => scrollY)).toBe(scroll)
 
-    // Barely in, it slides back out. The part past the middle of the hole is out of sight.
+    // Barely in, it slides back out. The part past the far edge of the hole is out of sight.
     const { tip, hole } = await parts(page)
     const gap = hole.left - tip.right
     await down(grip.x, grip.y)
-    await move(grip.x + gap + 25, grip.y + 30)
+    await move(grip.x + gap + (touch ? 25 : 40), grip.y + 30)
     const entered = await parts(page)
     expect(Math.abs(entered.tip.y - entered.hole.y)).toBeLessThan(1)
-    expect(await page.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)!.closest('.front')), [entered.front.left + 3, entered.tip.y])).toBe(true)
+    const shows = (x: number) => page.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('.head')), [x, entered.tip.y])
+    const edge = entered.hole.right - (touch ? 2.5 : 4)
+    expect(entered.tip.right).toBeLessThan(entered.label.left)
+    expect(await shows(entered.hole.x)).toBe(true)
+    expect(await shows(edge)).toBe(false)
     await up()
     await expect.poll(async () => Math.abs((await parts(page)).tip.x - home.x)).toBeLessThan(1)
     expect(visits).toEqual([])
@@ -447,9 +451,10 @@ for (const touch of [false, true]) {
     // Pushed in, it stops at the collar, clear of the words, and connects once.
     await down(grip.x, grip.y)
     await move(grip.x + 600, grip.y + 40)
-    expect(await inside(page)).toBeCloseTo(1, 1)
+    // The collar covers the hole, so none of the pin shows.
     const full = await parts(page)
-    expect(full.front.left).toBeLessThan(full.tip.right)
+    expect(Math.abs(full.collar.right - full.hole.right)).toBeLessThan(3)
+    expect(full.label.left - full.collar.right).toBeGreaterThan(8)
     await up()
     await expect.poll(() => visits.length).toBe(1)
     await page.waitForTimeout(900)
@@ -476,10 +481,10 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
       const seated = await link.evaluate(async (el: HTMLElement) => {
         for (let i = 0; i < 3; i++) el.click()
         await new Promise(resolve => setTimeout(resolve, 560))
-        const [tip, hole] = ['.tip', '.hole'].map(selector => el.querySelector(selector)!.getBoundingClientRect())
-        return (tip.right - hole.left) / tip.width
+        const [collar, hole] = ['.collar', '.hole'].map(selector => el.querySelector(selector)!.getBoundingClientRect())
+        return collar.right - hole.right
       })
-      expect(seated).toBeCloseTo(1, 1)
+      expect(Math.abs(seated)).toBeLessThan(3)
       await expect.poll(() => visits.length).toBe(1)
     }
     await page.waitForTimeout(900)

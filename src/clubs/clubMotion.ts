@@ -136,7 +136,7 @@ function shared() {
   ScrollTrigger.create({ trigger: nav, start: 'clamp(top 95%)', onEnter: carry(true), onLeaveBack: carry(false) })
 }
 
-// The five board pages share one vocabulary: prompts type, headings rise and
+// The board pages share one vocabulary: prompts type, headings rise and
 // anything marked data-stagger arrives in order.
 function board() {
   for (const prompt of all('.prompt')) {
@@ -278,7 +278,7 @@ function resources() {
   }
 }
 
-const motions: Record<PageId, () => void | (() => void)> = { entropy: board, events: board, projects, team: board, resources, programming, technocrats, mavericks, gdg }
+const motions: Record<PageId, () => void | (() => void)> = { entropy: board, events: board, projects, team: board, resources, writeups: board, programming, technocrats, mavericks, gdg }
 
 export function ClubMotion({ id }: { id: PageId }) {
   useEffect(() => followPageLinks(), [])

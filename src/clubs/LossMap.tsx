@@ -7,7 +7,7 @@ import { prefersStill } from './still'
 const first: [number, number] = [905, 265]
 const clamp = (value: number, max: number) => Math.min(max, Math.max(0, value))
 
-export function LossMap({ contours }: { contours: ReturnType<typeof contourMap> }) {
+export function LossMap({ tagline, contours }: { tagline: string, contours: ReturnType<typeof contourMap> }) {
   const [rate, setRate] = useState(45)
   const [run, setRun] = useState(() => roll(first, 45))
   const [shown, setShown] = useState(run.points.length)
@@ -91,7 +91,7 @@ export function LossMap({ contours }: { contours: ReturnType<typeof contourMap> 
       </div>
       <div className="title">
         <h1>Mavericks</h1>
-        <p>The Machine Learning Society of IIIT Guwahati</p>
+        <p>{tagline}</p>
       </div>
     </section>
 

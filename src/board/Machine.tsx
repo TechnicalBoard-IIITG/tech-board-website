@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState, type ReactNode } from 'react'
-import { host, type Resource } from '../content'
+import { host, type Content, type Resource } from '../content'
 import { drawers, kinds } from '../content/fields'
 import { Prompt } from './Prompt'
 import { Weave } from './weave'
@@ -21,7 +21,8 @@ const shelves: Record<string, { code: string, id: string, words: string }> = {
   'Made here': { code: 'E', id: 'made-here', words: 'board slides recordings' },
 }
 
-export function Machine({ resources, art, clubs }: {
+export function Machine({ words, resources, art, clubs }: {
+  words: Content['pages']['resources']
   resources: Resource[], art: Record<string, ReactNode>, clubs: Record<string, { name: string, path: string }>
 }) {
   const stock = drawers.flatMap(drawer => resources.filter(item => item.drawer === drawer)
@@ -75,8 +76,8 @@ export function Machine({ resources, art, clubs }: {
       </div>
       <div className="stage">
         <div className="pitch">
-          <h1>take what<br />you need</h1>
-          <p>Good places to learn, picked for each club. Open all night. Press something and it drops.</p>
+          <h1>{words.title}</h1>
+          <p>{words.about}</p>
           <ul className="packs">{packs.map(([name, meaning]) => <li key={name}>
             <svg viewBox="0 0 44 60" aria-hidden="true"><path d={shapes[meaning]} /><path d="M10 28h24v13H10z" fill="#a9a1b6" /></svg>
             <span><strong>{name}</strong><br />{meaning.toLowerCase()}</span>
@@ -115,7 +116,7 @@ export function Machine({ resources, art, clubs }: {
 
     <section id="stock" className="panel guided">
       <Prompt>ls -R resources/</Prompt>
-      <h2 className="rise">everything in stock</h2>
+      <h2 className="rise">{words.stockTitle}</h2>
       <form role="search" onSubmit={event => event.preventDefault()}>
         <div className="grep"><label htmlFor="q">~ $ grep</label>
           <input id="q" value={query} onChange={event => setQuery(event.target.value)} maxLength={40} placeholder="git" autoComplete="off" autoCapitalize="none" spellCheck={false} /></div>

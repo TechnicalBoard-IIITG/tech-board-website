@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import '@fontsource/ibm-plex-mono/latin-700.css'
 import { ClubNav, ClubPage } from '../../clubs/ClubPage'
 import { Compiler } from '../../clubs/Compiler'
-import { host, names, orPending, upNext } from '../../content'
+import { clubTitle, host, names, orPending, upNext, writeTo } from '../../content'
 import { getContent } from '../../content/store'
 import '../../clubs/programming.css'
 
@@ -38,7 +38,7 @@ const weave = Array.from({ length: 18 }, (_, row) => Array.from({ length: 190 },
 }).join('')).join('\n')
 
 export default async function Programming() {
-  const { clubs, contact: { email } } = await getContent()
+  const { clubs, pages: { programming: words } } = await getContent()
   const club = clubs.programming
   return <ClubPage id="programming">
     <div className="printer">
@@ -73,18 +73,18 @@ SKILL ..... ANY`}</pre>
           </header>
 
           <section id="compiler" className="panel">
-            <h2>Write it, run it</h2>
-            <p>Pick a language and the paper changes with it. Each language keeps its own draft until you leave the page.</p>
+            <h2>{words.compilerTitle}</h2>
+            <p>{words.compiler}</p>
             <Compiler server={process.env.SITE_MODE === 'server'} />
           </section>
 
           <section id="jobs" className="panel">
-            <h2>What we run</h2>
+            <h2>{words.offeringsTitle}</h2>
             <div className="jobs">{club.offerings.map(({ name, about }) => <div key={name} className="print"><h3>{name}</h3><p>{about}</p></div>)}</div>
           </section>
 
           <section id="queue" className="panel">
-            <h2>Print queue</h2>
+            <h2>{words.queueTitle}</h2>
             <ol>{upNext(club).map(({ title, when }, i) =>
               <li key={i} className="print"><strong>{i ? 'QUEUED' : 'PRINTING'}</strong><span>{title}</span><span>{orPending(when)}</span></li>)}
             </ol>
@@ -93,10 +93,10 @@ SKILL ..... ANY`}</pre>
           <div className="gamosa" role="img" aria-label="A gamosa border printed in X characters"><pre>{weave}</pre></div>
 
           <section id="join" className="panel">
-            <h2>Tear here and turn up</h2>
+            <h2>{words.joinTitle}</h2>
             <div className="pair">
               <div><p>{club.join}</p>
-                <a className="button" href={'mailto:' + email}>{email}</a></div>
+                <a className="button" href={writeTo('Joining a club', clubTitle(club))}>Write to us</a></div>
               <div><p>COORDINATORS</p><p><strong>{names(club.coordinators)}</strong></p>
                 <a href={club.links[0].url}>Club page on {host(club.links[0].url)}</a>
                 <p>*** END OF JOB ***</p></div>

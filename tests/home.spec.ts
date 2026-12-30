@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 
+// Write-ups are linked everywhere but the full homepage wires.
 const boardIds = ['entropy', 'events', 'projects', 'team', 'resources']
 
 test.beforeEach(async ({ page }) => {
@@ -20,8 +21,7 @@ test.describe('static homepage', () => {
     await expect(page.getByRole('main')).toBeInViewport()
     await page.goto('/')
     await header.getByRole('link', { name: 'Programming Club' }).click()
-    await expect(page).toHaveURL('/#programming')
-    await expect(page.locator('#programming')).toBeInViewport()
+    await expect(page).toHaveURL('/programming')
   })
 })
 
@@ -29,20 +29,19 @@ for (const width of [390, 1440]) {
   test.describe(`campus at ${width}px`, () => {
     test.use({ viewport: { width, height: width === 390 ? 844 : 900 }, hasTouch: width === 390 })
 
-    test('campus entrance and cable links scroll smoothly to centered content', async ({ page }) => {
+    test('campus entrance and terminal links scroll smoothly to centered content', async ({ page }) => {
       const header = page.getByRole('banner')
       const entrance = header.getByRole('link', { name: 'Scroll to content' })
       await expect(header.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 })
       await expect(header.getByRole('navigation')).toHaveCount(0)
       await expect(header.getByText(/enter the network/i)).toHaveCount(0)
-      // Phones have no cable links.
-      const destinations = width === 390 ? ['main'] : ['main', 'programming', 'mavericks', 'technocrats', 'gdg']
-      for (const id of destinations) {
+      for (const id of ['main', 'programming', 'mavericks', 'technocrats', 'gdg']) {
         await page.goto('/')
         await page.evaluate(() => document.fonts.ready)
         await expect(header.locator('h1 span').first()).toBeAttached()
-        const link = id === 'main' ? entrance : header.locator(`a[href="#${id}"]`)
+        const link = id === 'main' ? entrance : page.getByRole('log').locator(`a[href="#${id}"]`)
         const content = page.locator(id === 'main' ? '#main .intro' : `article#${id} > div`)
+        await link.scrollIntoViewIfNeeded()
         await expect(link).toBeInViewport({ ratio: 1 })
         const positions = await page.evaluateHandle(() => {
           const samples = [scrollY]
@@ -102,7 +101,7 @@ for (const width of [390, 1440]) {
         // No room for them here. The list and the club sections have every page.
         for (const dot of await dots.all()) await expect(dot).toBeHidden()
         const ways = await page.locator('.pages a, #clubs .enter').evaluateAll(all => all.map(el => el.checkVisibility() && el.getAttribute('href')))
-        expect(ways.sort()).toEqual(['programming', 'mavericks', 'technocrats', 'gdg', ...boardIds].map(id => '/' + id).sort())
+        expect(ways.sort()).toEqual(['programming', 'mavericks', 'technocrats', 'gdg', ...boardIds, 'writeups'].map(id => '/' + id).sort())
         return
       }
       const shaft = (await page.locator('[data-layer="street"]').boundingBox())!
@@ -116,7 +115,7 @@ for (const width of [390, 1440]) {
       expect(Math.min(...lower.map(i => heights[i])) - Math.max(...upper)).toBeGreaterThan(40)
       await expect(dots).toHaveText(['Programming', 'Mavericks', 'Technocrats', 'GDG on Campus', ...boardIds])
       expect(await dots.evaluateAll(all => all.map(el => el.getAttribute('href')))).toEqual(
-        ['#programming', '#mavericks', '#technocrats', '#gdg', ...boardIds.map(id => '/' + id)])
+        ['programming', 'mavericks', 'technocrats', 'gdg', ...boardIds].map(id => '/' + id))
       for (const dot of await dots.all()) await expect(dot).toBeInViewport({ ratio: 1 })
       const gaps = await dots.evaluateAll(all => {
         const wires = [...document.querySelectorAll<SVGPathElement>('[data-layer="street"] > g path')]
@@ -244,7 +243,7 @@ test('nothing in the campus sky collides at any width', async ({ page }) => {
   }
 })
 
-test('campus entrance centers content immediately with reduced motion', async ({ page }) => {
+test('campus entrance shows content immediately with reduced motion', async ({ page }) => {
   const titleGlyphs = page.locator('h1 span')
   await expect(titleGlyphs.first()).toBeAttached()
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -253,24 +252,36 @@ test('campus entrance centers content immediately with reduced motion', async ({
     const anchor = link as HTMLAnchorElement
     anchor.click()
     const { top, height } = document.querySelector('#main .intro')!.getBoundingClientRect()
-    return Math.abs(top + height / 2 - innerHeight / 2)
+    // Centred, or from its top when it is taller than the window.
+    return Math.abs(top - Math.max(0, (innerHeight - height) / 2))
   })
   expect(distance).toBeLessThan(4)
 })
 
-test('keyboard navigation reaches the main content and all four clubs', async ({ page }) => {
+test('keyboard navigation reaches the main content and all nine pages', async ({ page }) => {
   await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL('/#main')
   await expect(page.getByRole('main')).toBeInViewport()
-  for (const [index, id] of ['programming', 'mavericks', 'technocrats', 'gdg'].entries()) {
+  for (const [index, id] of ['programming', 'mavericks', 'technocrats', 'gdg', ...boardIds].entries()) {
     await page.goto('/')
     for (let tab = 0; tab < index + 2; tab++) await page.keyboard.press('Tab')
-    await expect(page.locator(`.connection[href="#${id}"]`)).toBeFocused()
+    await expect(page.locator(`.connection[href="/${id}"]`)).toBeFocused()
     await page.keyboard.press('Enter')
-    await expect(page).toHaveURL('/#' + id)
-    await expect(page.locator('#' + id)).toBeInViewport()
+    await expect(page).toHaveURL('/' + id)
+  }
+})
+
+test('the diamond and the name of every pole link open its page', async ({ page }) => {
+  const titles = { programming: 'Programming', mavericks: 'Mavericks', technocrats: 'Technocrats', gdg: 'GDG', entropy: 'Entropy', events: 'Events', projects: 'Projects', team: 'Team', resources: 'Resources' }
+  for (const [id, title] of Object.entries(titles)) {
+    for (const part of ['', ' span']) {
+      await page.goto('/')
+      await page.locator(`.connection[href="/${id}"]${part}`).click()
+      await expect(page).toHaveURL('/' + id)
+      await expect(page).toHaveTitle(new RegExp(title))
+    }
   }
 })
 
@@ -309,11 +320,11 @@ test('club directories and all nine supplied destinations are available', async 
     'https://gdg.community.dev/gdg-on-campus-indian-institute-of-information-technology-guwahati-india/',
     'https://x.com/entropy_iiitg',
     'https://in.linkedin.com/company/entropy-iiit-guwahati',
-    'mailto:gymkhana@iiitg.ac.in',
     'https://www.iiitg.ac.in/',
   ]) {
     await expect(page.locator(`a[href="${href}"]`)).toBeVisible()
   }
+  await expect(page.locator('#contact').getByRole('link', { name: 'write to the board' })).toHaveAttribute('href', '/team?to=Anyone+kind&about=A+question#join')
 })
 
 test('a link to the section already in the address scrolls there again, even right after a scroll', async ({ page }) => {
@@ -458,8 +469,7 @@ test.describe('homepage motion', () => {
       }), originalArt)
       await page.emulateMedia({ reducedMotion: 'no-preference' })
       await expect(lastArt.locator('span').first()).toBeAttached()
-      if (id === 'programming') await page.getByRole('log').getByRole('link', { name: 'Programming Club' }).click()
-      else await page.locator(`.connection[href="#${id}"]`).click()
+      await page.getByRole('log').locator(`a[href="#${id}"]`).click()
       await expect(page).toHaveURL('/#' + id)
       await expect(destination).toBeInViewport()
       await expect.poll(settled).toBe(true)
@@ -674,7 +684,7 @@ test('terminal handles typed commands, literal markup and clearing history', asy
   for (const [command, result] of [
     ['  CAT   clubs/*  ', 'competitive programming'],
     ['events', 'From Boot to Shell'],
-    ['contact', 'gymkhana@iiitg.ac.in'],
+    ['contact', 'write to the board'],
     ['<b>hello</b>', 'Unknown command'],
   ]) {
     await input.fill(command)
