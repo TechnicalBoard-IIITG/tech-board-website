@@ -31,6 +31,8 @@ export function followPageLinks(aim?: (target: HTMLElement, link: Element) => ((
     const from = window.scrollY
     // The browser still sets the address, history, :target and focus. It also jumps, which is undone before it shows.
     window.location.assign(link.hash)
+    // The jump waits for layout, so ask for it here. Otherwise it lands after the lines below.
+    target.getBoundingClientRect()
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return window.scrollTo(0, to())
     window.scrollTo(0, from)
     let last = window.scrollY
