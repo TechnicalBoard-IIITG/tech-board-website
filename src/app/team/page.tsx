@@ -44,7 +44,6 @@ export default async function Team() {
       </div>
     </section>
     <section id="people" className="panel light">
-      <svg className="line" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 30Q360 120 720 44Q1080 124 1460 26M-20 52Q360 142 720 60Q1080 146 1460 48" fill="none" stroke="#17131f" strokeWidth="1.6" vectorEffect="non-scaling-stroke" /></svg>
       <div><Prompt>who --all</Prompt><h2 className="rise">{words[people.length] ?? people.length} on the line</h2></div>
       <div className="cameras" data-stagger="-50">
         {people.map(({ role, name, photo }, i) => <article key={i} style={{ '--drop': drops[i % 10] + 'px', '--sway': i % 3 } as CSSProperties}>

@@ -125,7 +125,7 @@ Tahoor can extend the motion with the optional network diagram or ambient sound.
 
 - [x] Remove OpenPencil: the design file and every mention of it. Git history is unchanged.
 - [x] Remove the dark strip across the top of Resources. An empty drawing shared with Technocrats took up a line above the page. Only Resources had it.
-- [ ] Remove the stray wires on Team. Next: delete `#people .line` and check the other pages.
+- [x] Remove the stray wires on Team. A footer rule had also caught them, which pushed them off centre. The same rule stretched the wire at the top of Technocrats, now fixed. No other page has wires that stop in mid-air.
 - [ ] Homepage pole further left, clubs on its left wire, board pages on its right wire, no link nodes on phones. Next: move the pole to x = 900 in `src/app/page.tsx`.
 - [ ] Smooth scroll for jump links on every page. Next: `scroll-behavior` in `src/clubs/club.css`.
 - [ ] Link home at the end of pages looks like "next on the wire". Next: `.ways` in `src/clubs/ClubPage.tsx`.
