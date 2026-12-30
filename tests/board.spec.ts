@@ -144,16 +144,28 @@ test('a link to a group lifts the search that hides it', async ({ page }) => {
   await expect(page.locator('#gdg').getByRole('heading')).toBeInViewport()
 })
 
+test('every resource group has a described picture, and no page starts below the top', async ({ page }) => {
+  await page.goto('/resources')
+  await expect(page.locator('.aisle').getByRole('img')).toHaveCount(5)
+  for (const [id] of pages) {
+    await page.goto('/' + id)
+    expect(await page.locator('#main').evaluate(el => el.getBoundingClientRect().top + scrollY), id).toBe(0)
+  }
+})
+
 test('resources arrive down the wire once and can be used at once', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 700 })
   await page.goto('/resources')
   const group = page.locator('#technocrats')
-  const cover = () => group.locator('li').first().evaluate(row => Number(getComputedStyle(row).getPropertyValue('--cover')))
-  expect(await cover()).toBe(1)
+  const rows = () => group.locator('li').evaluateAll(all => all.map(row => getComputedStyle(row).opacity))
+  expect(await rows()).toEqual(['0', '0', '0', '0'])
+  await expect(group.getByRole('link', { name: 'Tinkercad Circuits' })).toHaveAccessibleName('Tinkercad Circuits')
   const height = (await group.boundingBox())!.height
   await group.scrollIntoViewIfNeeded()
   await group.getByRole('link', { name: 'Tinkercad Circuits' }).click({ trial: true })
-  await expect.poll(cover).toBe(0)
+  await expect(group.locator('.rain')).toBeAttached()
+  await expect.poll(rows).toEqual(['1', '1', '1', '1'])
+  await expect(group.locator('.rain')).toHaveCount(0)
   expect((await group.boundingBox())!.height).toBe(height)
 })
 
