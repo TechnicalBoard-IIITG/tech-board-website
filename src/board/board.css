@@ -247,6 +247,7 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0 }
 .board #join form.columns > .small { max-width: none; margin: 0 }
 .board #join form > [role="status"] { flex: 1 1 240px; margin: 0 }
 .board #join .button:disabled, .button[aria-disabled="true"] { opacity: .6; cursor: default }
+.board #join .plain { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: .2em }
 .trap { position: absolute; left: -200vw }
 
 /* Write-ups */

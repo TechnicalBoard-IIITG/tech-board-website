@@ -37,6 +37,9 @@ async function connect(url: string) {
     id TEXT PRIMARY KEY, status TEXT NOT NULL, title TEXT NOT NULL, author TEXT NOT NULL, email TEXT NOT NULL,
     topic TEXT NOT NULL, summary TEXT NOT NULL, url TEXT NOT NULL, body TEXT NOT NULL,
     created_at TEXT NOT NULL, published_at TEXT)`)
+  // Apart from the write-ups, so deleting one does not give its sender another turn.
+  await client.execute(`CREATE TABLE IF NOT EXISTS writeup_turns (
+    account TEXT PRIMARY KEY, writeup TEXT NOT NULL, sent_at TEXT NOT NULL)`)
   return client
 }
 

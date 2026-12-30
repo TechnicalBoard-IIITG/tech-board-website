@@ -173,3 +173,13 @@ GitHub Pages only previews the frontend, and hosting is decided later. There the
 
 **Finish**
 - [x] Tests for sending, publishing, rejecting, permissions, unsafe text, limits and the inbox. Update BACKEND, API, ANIMATIONS and the README. One full run at the end.
+
+## 22. Google sign-in and a limit for write-ups
+
+**Status: built and tested against a stand-in for Google. Real sign-in waits for the board's own Google client.**
+
+- [x] Sending a write-up needs an `@iiitg.ac.in` Google account. Reading stays open. Without the Google settings, sending is off and the form says why.
+- [x] One write-up per account in any 72 hours, held in the database. Deleting a write-up does not reset it.
+- [x] Editors see the email Google verified. The name on the write-up can still be edited.
+- [x] A draft stays in the tab through sign-in, a refusal or a reload.
+- [ ] Create the Google client and try a real institute account and a personal one. Steps are in [BACKEND.md](BACKEND.md#set-up-google-sign-in).

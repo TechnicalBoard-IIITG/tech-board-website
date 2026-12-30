@@ -35,7 +35,7 @@ In `/admin`, open Events and set an event's Registration to Open. You can also s
 
 ## Write-ups and messages
 
-Students send a link or an article from `/writeups`. It appears once an editor publishes it at `/admin/writeups`. The letter on `/team` is the site's contact form, and its messages arrive at `/admin/messages`. The site shows no email address and sends no email. The static preview shows both forms with sending turned off.
+Students sign in with an IIITG Google account and send a link or an article from `/writeups`, one every 3 days. It appears once an editor publishes it at `/admin/writeups`. The letter on `/team` is the site's contact form, and its messages arrive at `/admin/messages`. The site shows no email address and sends no email. The static preview shows both forms with sending turned off.
 
 ## Run code
 

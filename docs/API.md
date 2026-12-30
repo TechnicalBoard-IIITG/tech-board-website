@@ -15,7 +15,10 @@ These routes exist only in the server build (`pnpm dev:server` or `pnpm build:se
 | `POST /api/messages` | Anyone | Sends a message to the board. |
 | `PUT /api/messages` | Editor | Marks one handled or new, with `{ id, handled }`. |
 | `DELETE /api/messages` | Editor | Deletes `{ id }`. |
-| `POST /api/writeups` | Anyone | Sends a write-up for an editor to read. |
+| `GET /api/google` | Anyone | Starts Google sign-in for a student. |
+| `GET /api/google/callback` | Google | Finishes it, then goes to the form on `/writeups`. `?signin=` there says what went wrong. |
+| `DELETE /api/google` | Student | Signs the student out. |
+| `POST /api/writeups` | Student | Sends a write-up for an editor to read. One every 72 hours. |
 | `PUT /api/writeups` | Editor | Saves `{ id, status, writeup }`. `status` is `waiting`, `published`, `rejected` or `unpublished`. |
 | `DELETE /api/writeups` | Editor | Deletes `{ id }`. |
 | `GET /api/run` | Anyone | Returns `{ ready }`, whether a compiler runner is set up. It does not check that the runner is up. |
@@ -39,15 +42,16 @@ An event accepts registrations when it is set to Open, its closing time has not 
 Both take a form body. No route returns what people sent: editors read it at `/admin/messages` and `/admin/writeups`.
 
 - A message has `to` (a role or club shown on `/team`), `about` (one of the listed subjects), `name`, `email` and `message`, up to 3000 characters.
-- A write-up has `title` (120), `author`, `email`, `topic`, `summary` (240) and exactly one of `url` (http or https) and `body` (20,000).
+- A write-up has `title` (120), `author`, `topic`, `summary` (240) and exactly one of `url` (http or https) and `body` (20,000). The email comes from the Google account, so one in the form is ignored.
 
 | Status | Meaning |
 | --- | --- |
 | 200 | Saved. Also the answer when the hidden `fax` field is filled, but then nothing is saved. |
+| 401 | Write-ups only. The student is not signed in. |
 | 413 | The whole request is too long. |
 | 422 | A field is wrong. `errors` names it. |
-| 429 | More than 30 submissions from this address in 10 minutes. |
-| 503 | The database could not be reached, or too many are already waiting. |
+| 429 | More than 30 submissions in 10 minutes from this address, or from this account for write-ups. Also when this account sent a write-up in the last 72 hours: then `again` says when the next one can go. |
+| 503 | The database could not be reached, too many are already waiting, or Google sign-in is not set up. |
 
 Editor routes return 401 without a session and 404 when the entry is gone.
 

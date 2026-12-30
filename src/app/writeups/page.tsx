@@ -1,10 +1,11 @@
 import type { CSSProperties } from 'react'
 import type { Metadata, Viewport } from 'next'
 import { BoardPage, Prompt } from '../../board/BoardPage'
-import { SendForm } from '../../board/SendForm'
+import { WriteupForm } from '../../board/WriteupForm'
 import { boardPath, host, topics } from '../../content'
 import { canStore, getContent } from '../../content/store'
 import { publishedWriteups } from '../../content/writeups'
+import { hasGoogle, student } from '../../student'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { pages } = await getContent()
@@ -18,6 +19,7 @@ const day = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { timeZon
 export default async function Writeups() {
   const { pages: { writeups: words } } = await getContent()
   const writeups = await publishedWriteups()
+  const sender = canStore() ? await student() : null
   return <BoardPage id="writeups">
     <section className="hero" aria-label="Write-ups">
       <div className="stage">
@@ -67,13 +69,12 @@ export default async function Writeups() {
       <Prompt>vim my-write-up.md</Prompt>
       <h2>{words.joinTitle}</h2>
       <p className="lead">{words.join}</p>
-      <SendForm path="/api/writeups" open={canStore()} button="send it to the editors"
-        note="Your name goes on the write-up. Your email is kept only so an editor can reach you, and never shown on the site. Ask us and we’ll take down the write-up and delete what we keep.">
+      <WriteupForm open={canStore() && hasGoogle()} email={sender?.email}
+        closed={canStore() ? 'Sending is off for now. Google sign-in isn’t set up on this server yet.' : undefined}>
         <div className="pages">
-          <label>Title <input name="title" maxLength={120} required /></label>
+          <label className="wide">Title <input name="title" maxLength={120} required /></label>
           <label>Topic <select name="topic">{topics.map(topic => <option key={topic}>{topic}</option>)}</select></label>
-          <label>Your name <input name="author" autoComplete="name" maxLength={100} required /></label>
-          <label>Your email <input name="email" type="email" autoComplete="email" maxLength={100} required /></label>
+          <label>Your name <input name="author" autoComplete="name" defaultValue={sender?.name} maxLength={100} required /></label>
           <label className="wide">In a sentence or two, what is it about? <textarea name="summary" rows={2} maxLength={240} required /></label>
           <label className="wide">Link, if it’s already published <input name="url" type="url" maxLength={300} placeholder="https://" /></label>
           <label className="wide">Or write it here <textarea name="body" rows={12} maxLength={20000} aria-describedby="marks" /></label>
@@ -82,7 +83,7 @@ export default async function Writeups() {
           <summary>How to add headings, code and links</summary>
           <p>Leave an empty line between paragraphs. Start a line with ## for a heading, - for a list, or 1. for numbered steps. Put `code` between backticks, longer code between two lines of ```, and **strong words** between stars. Write a link as [its words](https://example.com).</p>
         </details>
-      </SendForm>
+      </WriteupForm>
     </section>
   </BoardPage>
 }

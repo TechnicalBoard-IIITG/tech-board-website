@@ -9,9 +9,15 @@ const password = () => process.env.ADMIN_PASSWORD ?? ''
 export const canSignIn = () => password().length >= 12
 
 const digest = (value: string) => createHash('sha256').update(value).digest()
-const equal = (a: string, b: string) => timingSafeEqual(digest(a), digest(b))
+export const equal = (a: string, b: string) => timingSafeEqual(digest(a), digest(b))
 // Keyed by the password, so changing it signs everyone out.
 const sign = (value: string) => createHmac('sha256', 'session:' + password()).update(value).digest('base64url')
+
+export const cookie = () => ({
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production' && process.env.INSECURE_COOKIES !== '1',
+  path: '/',
+})
 
 export async function signedIn() {
   if (!canSignIn()) return false
@@ -35,10 +41,8 @@ export async function signIn(attempt: string, address: string) {
   attempts.delete(address)
   const expires = String(Date.now() + hours * 3_600_000)
   ;(await cookies()).set(name, `${expires}.${sign(expires)}`, {
-    httpOnly: true,
+    ...cookie(),
     sameSite: 'strict',
-    secure: process.env.NODE_ENV === 'production' && process.env.INSECURE_COOKIES !== '1',
-    path: '/',
     maxAge: hours * 3600,
   })
   return true

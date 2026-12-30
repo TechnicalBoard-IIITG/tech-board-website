@@ -1,21 +1,23 @@
 import { expect, test, type APIRequestContext } from '@playwright/test'
+import { studentSignIn } from './student'
 
 test.describe.configure({ mode: 'serial' })
 
 const signIn = async (request: APIRequestContext) =>
   expect((await request.post('/api/session', { data: { password: 'correct horse battery' } })).ok()).toBe(true)
 
-const article = { title: 'Why the loss went up', author: 'Test Author', email: 'author@example.com', topic: 'Mavericks', summary: 'It was the scheduler.', url: '', body: 'First line.' }
+const article = { title: 'Why the loss went up', author: 'Test Author', topic: 'Mavericks', summary: 'It was the scheduler.', url: '', body: 'First line.' }
 const letter = { to: 'Mavericks', about: 'A question', name: 'Test Person', email: 'person@example.com', message: 'Hello\nthere' }
 
 test('a write-up is public only while an editor has it published', async ({ page, browser }) => {
   const visitor = await (await browser.newContext()).newPage()
+  const email = 'author@iiitg.ac.in'
+  await studentSignIn(visitor.request, 'author')
   await visitor.goto('/writeups')
   const form = visitor.locator('#join')
   await form.getByLabel('Title').fill(article.title)
   await form.getByLabel('Topic').selectOption('Mavericks')
   await form.getByLabel('Your name').fill(article.author)
-  await form.getByLabel('Your email').fill(article.email)
   await form.getByLabel('what is it about?').fill(article.summary)
   await form.getByRole('button', { name: 'send it to the editors' }).click()
   await expect(form.getByRole('status')).toHaveText('Article: Write an article or add a link.')
@@ -30,13 +32,13 @@ test('a write-up is public only while an editor has it published', async ({ page
   await expect(visitor.locator('#sheets')).not.toContainText(article.title)
   await visitor.goto('/admin/writeups')
   await expect(visitor.getByLabel('Password')).toBeVisible()
-  await expect(visitor.locator('body')).not.toContainText(article.email)
+  await expect(visitor.locator('body')).not.toContainText(email)
 
   await signIn(page.request)
   page.on('dialog', dialog => dialog.accept())
   await page.goto('/admin/writeups')
   const entry = page.getByRole('region', { name: article.title })
-  await expect(entry).toContainText(article.email)
+  await expect(entry).toContainText(email)
   await entry.getByLabel('Summary').fill('Edited by the board.')
   await entry.getByRole('button', { name: 'Publish' }).click()
   await expect(entry).toContainText('published.')
@@ -53,7 +55,8 @@ test('a write-up is public only while an editor has it published', async ({ page
   expect(await words.locator('a').evaluateAll(all => all.map(el => el.getAttribute('href')))).toEqual(['https://example.com/docs'])
   await expect(words.locator('img, script, b')).toHaveCount(0)
   const address = visitor.url()
-  for (const path of [address, '/writeups']) expect(await (await visitor.request.get(path)).text()).not.toContain(article.email)
+  await visitor.request.delete('/api/google')
+  for (const path of [address, '/writeups']) expect(await (await visitor.request.get(path)).text()).not.toContain(email)
 
   await page.reload()
   await entry.getByRole('button', { name: 'Unpublish' }).click()
@@ -64,6 +67,7 @@ test('a write-up is public only while an editor has it published', async ({ page
 })
 
 test('a rejected write-up stays off the site', async ({ page }) => {
+  await studentSignIn(page.request, 'rejected')
   expect((await page.request.post('/api/writeups', { form: { ...article, title: 'Rejected one', body: '', url: 'https://example.com/post' } })).status()).toBe(200)
   await signIn(page.request)
   await page.goto('/admin/writeups')
@@ -101,6 +105,8 @@ test('a letter reaches the inbox and can be handled and deleted', async ({ page,
 })
 
 test('forms refuse bad input, other sites and visitors who edit', async ({ request, page }) => {
+  expect((await request.post('/api/writeups', { form: article })).status()).toBe(401)
+  await studentSignIn(request, 'careless')
   const post = (path: string, form: Record<string, string>, headers = {}) => request.post(path, { form, headers })
   for (const [path, form] of [
     ['/api/writeups', { ...article, url: 'javascript:alert(1)', body: '' }],
@@ -108,7 +114,6 @@ test('forms refuse bad input, other sites and visitors who edit', async ({ reque
     ['/api/writeups', { ...article, topic: 'Made up' }],
     ['/api/writeups', { ...article, title: 'x'.repeat(121) }],
     ['/api/writeups', { ...article, body: 'x'.repeat(20_001) }],
-    ['/api/writeups', { ...article, email: 'nobody' }],
     ['/api/messages', { ...letter, to: 'Made up' }],
     ['/api/messages', { ...letter, message: '' }],
     ['/api/messages', { ...letter, message: 'x'.repeat(3001) }],

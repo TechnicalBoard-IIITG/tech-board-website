@@ -177,7 +177,6 @@ export const messageFields = group('Message', {
 export const writeupFields = group('Write-up', {
   title: text('Title', { max: 120 }),
   author: text('Name'),
-  email: text('Email', { format: 'email', hint: 'Never shown on the site.' }),
   topic: { type: 'choice', label: 'Topic', options: topics },
   summary: paragraph('Summary', { max: 240 }),
   url: text('Link', { format: 'url', max: 300, optional: true, hint: 'For something published elsewhere.' }),

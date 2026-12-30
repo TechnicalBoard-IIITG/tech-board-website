@@ -31,7 +31,7 @@ One codebase makes two builds. Files ending in `.server.ts` or `.server.tsx` exi
 | Result | Plain files in `out/`, for GitHub Pages | A Node server in `.next-server/` |
 | Text | Built in, from `src/content/defaults.ts` | Latest save in the database |
 | `/admin`, registration, Run | No | Yes. Run also needs a runner. |
-| Contact and write-up forms | Shown, with sending off and the reason beside the button | Yes |
+| Contact and write-up forms | Shown, with sending off and the reason beside the button | Yes. Write-ups also need [Google sign-in](#set-up-google-sign-in). |
 | One page for each article | No | Yes |
 
 ## What happens when
@@ -51,10 +51,11 @@ One codebase makes two builds. Files ending in `.server.ts` or `.server.tsx` exi
 **An editor opens `/admin/registrations`.** The page lists students by event and can remove one or a whole list. A list stays reachable after its event is removed from the site.
 
 **A student sends a write-up.**
-1. The form on `/writeups` posts to `/api/writeups` with either a link or an article.
-2. The route checks the origin, size, fields, the hidden trap field and how much this address has sent.
-3. The write-up is saved as `waiting`. Nobody outside `/admin` can see it.
-4. An editor reads it at `/admin/writeups`, can correct any field, then publishes or rejects it. Published ones can be edited, unpublished or deleted.
+1. The student signs in with an `@iiitg.ac.in` Google account. What they typed before that stays in the browser tab.
+2. The form on `/writeups` posts to `/api/writeups` with either a link or an article.
+3. The route checks the origin, the sign-in, size, fields and the hidden trap field.
+4. One database transaction takes the account's turn and saves the write-up as `waiting`. An account gets one turn in any 72 hours. A form with mistakes takes none. Rejecting or deleting a write-up does not give the turn back.
+5. An editor reads it at `/admin/writeups`, can correct any field, then publishes or rejects it. Published ones can be edited, unpublished or deleted.
 
 **Someone writes to the board.** The letter on `/team` posts to `/api/messages` after the same checks. Links such as “Write to us” on a club page open it with the club and subject already chosen. Editors mark each message handled or delete it.
 
@@ -76,6 +77,7 @@ The server creates any missing table when it connects. Tables are only ever adde
 | `registrations` | `event`, `email`, `name`, `created_at` | One row for each event and email |
 | `messages` | `id`, `recipient`, `about`, `name`, `email`, `message`, `created_at`, `handled` | At most 5000 kept |
 | `writeups` | `id`, `status`, `title`, `author`, `email`, `topic`, `summary`, `url`, `body`, `created_at`, `published_at` | `status` is `waiting`, `published`, `rejected` or `unpublished`. At most 500 that are not published. |
+| `writeup_turns` | `account`, `writeup`, `sent_at` | One row for each account that sent a write-up in the last 72 hours. |
 
 An event takes registrations when it is set to Open, its closing time has not passed (Indian time) and its month is not over. Events with no limit stop at 5000.
 
@@ -90,6 +92,8 @@ Put these in `.env.local` for local work. Never commit it.
 | `DATABASE_AUTH_TOKEN` | With Turso | The database token. |
 | `COMPILER_URL` | For Run | Where the runner listens, such as `http://127.0.0.1:5050`. |
 | `COMPILER_KEY` | For Run | The same key as in `runner/.env`. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | For write-ups | From [Google Cloud](#set-up-google-sign-in). Changing the secret signs students out. |
+| `SITE_URL` | For write-ups | The address people use, such as `https://board.example`. HTTPS, except on `localhost`. |
 | `SITE_MODE` | On Vercel | `server`. The scripts set it for you elsewhere. |
 | `INSECURE_COOKIES` | Tests only | `1` lets sign-in work over plain HTTP. Never set it on a real site. |
 | `NEXT_PUBLIC_BASE_PATH` | GitHub Pages | The folder the site is served from. |
@@ -99,16 +103,20 @@ Put these in `.env.local` for local work. Never commit it.
 - Browsers send their origin with every write, and the routes refuse other sites.
 - The sign-in limit trusts the last address in `X-Forwarded-For`, so the server must sit behind a proxy that sets it.
 - The database and its backups hold student names and emails. Limit who can open them, delete a list when its event is over, and delete old backups too.
-- The contact and write-up forms each say what is kept and why. Emails appear only in `/admin`. The query behind the public pages never reads them.
+- The contact and write-up forms each say what is kept and why. Write-ups sent before Google sign-in was added show an email someone typed, not a verified one. Emails appear only in `/admin`. The query behind the public pages never reads them.
 - An article is plain text with a few marks. `src/board/Article.tsx` turns it into React elements, so HTML shows as text, and only http and https links become links.
-- Both forms take 30 submissions from one address in 10 minutes, because a whole campus can share one. Bots that fill the hidden field are told it worked, and nothing is saved.
+- Students sign in with the authorization code flow, with state, nonce and PKCE. The server checks the token's signature, issuer, audience, expiry and nonce. It then needs a verified email, and both the token's `hd` and the email's domain to be exactly `iiitg.ac.in`. Subdomains are refused.
+- The student cookie lasts 2 hours and has its own name and key, so it never opens `/admin`. Google's tokens are not kept. The limit uses Google's account number, which stays the same when an email changes.
+- The table behind the limit holds only that number, a write-up id and a time. Rows older than 72 hours go when the next write-up arrives.
+- The contact form takes 30 submissions from one address in 10 minutes, because a whole campus can share one. Write-ups count by account instead, so students on one Wi-Fi do not block each other. Bots that fill the hidden field are told it worked, and nothing is saved.
 - Everyone who edits shares one password, so the site cannot say who made a change.
 
 ## Where things are
 
 | Path | What |
 | --- | --- |
-| `src/app/api/*/route.server.ts` | The routes: `session`, `content`, `registrations`, `messages`, `writeups`, `run` |
+| `src/student.ts` | Google sign-in for students |
+| `src/app/api/*/route.server.ts` | The routes: `session`, `google`, `content`, `registrations`, `messages`, `writeups`, `run` |
 | `src/app/admin/` and `src/admin/` | The admin pages, form, and sign-in in `session.ts` |
 | `src/content/store.ts` | Database connection, saves and versions |
 | `src/content/registrations.ts` | Adding, listing and removing students |
@@ -121,7 +129,8 @@ Put these in `.env.local` for local work. Never commit it.
 | `src/compiler/run.ts` | How each language compiles, limits, the queue |
 | `src/clubs/Compiler.tsx` | The editor |
 | `runner/` | The runner's Docker files |
-| `tests/admin.spec.ts`, `registration.spec.ts`, `inbox.spec.ts`, `compiler.spec.ts` | Tests |
+| `tests/admin.spec.ts`, `registration.spec.ts`, `inbox.spec.ts`, `writeups.spec.ts`, `compiler.spec.ts` | Tests |
+| `tests/google.mjs` | The stand-in for Google, loaded into the test server only |
 
 ## Build and run it locally
 
@@ -163,6 +172,25 @@ pnpm test
 ```
 
 Both builds must exist first. The tests use their own ports, password and an empty temporary database, so your data is safe. To run one file, use `pnpm test tests/registration.spec.ts`. The compiler tests use a labelled stand-in for the runner. [Test the real one](#test-the-real-runner) separately.
+
+## Set up Google sign-in
+
+Without this, `/writeups` shows the form with sending off. Someone with an `@iiitg.ac.in` account does this once in the [Google Cloud console](https://console.cloud.google.com):
+
+1. Create a project, inside the institute's organization if you can.
+2. Open **Google Auth Platform** and fill in the app name and contact emails.
+3. Under **Audience**, choose **Internal** so only institute accounts can sign in. It appears only for a project in the institute's organization, so ask its Google Workspace admin if it is missing. With **External**, publish the app, because testing allows only 100 listed people. The site still refuses other accounts.
+4. Under **Data Access**, add only `openid`, `userinfo.email` and `userinfo.profile`.
+5. Under **Clients**, create a client of type **Web application**. Add these authorized redirect URIs exactly:
+   - `https://your-site/api/google/callback`
+   - `http://localhost:3001/api/google/callback` for `pnpm dev:server`
+6. Copy the client ID and secret into `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. The secret is shown once. Keep it out of Git and chat.
+7. Set `SITE_URL` to the address people use, without a path: `http://localhost:3001` locally. Restart the server.
+8. Sign in on `/writeups` with an institute account, then with a personal one. The second must be refused.
+
+If student addresses have a subdomain, such as `@students.iiitg.ac.in`, they are refused too. Change `domain` in `src/student.ts` only after checking what the institute uses.
+
+The automated tests never contact Google. `tests/google.mjs` answers in its place, and the site has no setting that turns it on.
 
 ## Back up and restore
 

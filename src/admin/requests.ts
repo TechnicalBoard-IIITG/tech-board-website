@@ -17,8 +17,8 @@ function tooMany(from: string) {
 }
 
 // Reads a form that anyone can send. `most` is its largest size in characters.
-// Answers with a response when the form is refused, or caught by the trap field.
-export async function readForm(request: Request, fields: Group, most: number, check: (value: unknown) => { value: unknown, errors: Errors }, thanks: string) {
+// `sender` is who the limit counts. Answers with a response when the form is refused, or caught by the trap field.
+export async function readForm(request: Request, fields: Group, most: number, check: (value: unknown) => { value: unknown, errors: Errors }, thanks: string, sender = address(request)) {
   if (!sameOrigin(request)) return refuse('Send this from the site.', 403)
   if (!canStore()) return refuse('No database is configured.', 503)
   if (Number(request.headers.get('content-length')) > most) return refuse('That is too long.', 413)
@@ -30,7 +30,7 @@ export async function readForm(request: Request, fields: Group, most: number, ch
   const { value, errors } = check(Object.fromEntries(Object.keys(fields.fields).map(key => [key, (form.get(key) ?? '').replace(/\r\n/g, '\n')])))
   const [problem] = Object.entries(errors)
   if (problem) return Response.json({ error: `${fields.fields[problem[0]].label}: ${problem[1]}`, errors }, { status: 422 })
-  if (tooMany(address(request))) return refuse('Many people on your network are sending things. Try again in 10 minutes.', 429)
+  if (tooMany(sender)) return refuse('Many people on your network are sending things. Try again in 10 minutes.', 429)
   return value as Record<string, string>
 }
 

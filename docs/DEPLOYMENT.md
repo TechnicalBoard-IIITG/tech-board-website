@@ -26,6 +26,7 @@ GitHub Actions tests every merge to `main`, then publishes the [public preview](
 | `ADMIN_PASSWORD` | Always | 12 characters or more. Generate one with `openssl rand -base64 18`. |
 | `DATABASE_URL` | On Vercel | `libsql://…` for Turso. A server defaults to the file `data/site.db`. |
 | `DATABASE_AUTH_TOKEN` | With Turso | The database token. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SITE_URL` | For write-ups | [Google sign-in](BACKEND.md#set-up-google-sign-in) for students. Without all three, sending write-ups stays off. |
 | `COMPILER_URL`, `COMPILER_KEY` | For Run | The address and key of the [compiler runner](BACKEND.md#start-the-runner). Without both, Run stays off. |
 
 Everyone who edits shares the one password. Keep it in the board's password manager and never in Git, chat or a pull request.
