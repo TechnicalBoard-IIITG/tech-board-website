@@ -1,10 +1,6 @@
 /* Pages are separate documents joined by one wire. Following it pushes the old
    page away and brings in the next. */
 @media (prefers-reduced-motion: no-preference) {
-  /* Set by a click on a link within the page, and only for a moment, so that opening a
-     page part way down and the browser's back button stay instant. */
-  :root.glide { scroll-behavior: smooth }
-
   @view-transition { navigation: auto }
 
   ::view-transition-group(*) { animation-duration: .75s; animation-timing-function: cubic-bezier(.7, 0, .2, 1) }

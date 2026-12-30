@@ -30,13 +30,18 @@ const topWires = [
 ]
 const wires = [
   ...topWires.map(([a, b, c, d, e]) => `M${a}Q${b} ${c}Q${d} ${e}`),
-  // Second crossarm, then the bracket.
-  'M0 172Q430 290 816 250Q1160 284 1440 222', 'M984 250Q1220 290 1440 230', 'M0 228Q500 376 890 363', 'M0 262Q470 414 890 370',
-  'M910 372Q1180 452 1440 352', 'M910 366Q1180 436 1440 340',
+  // The bracket.
+  'M0 258Q500 404 890 391', 'M0 292Q470 442 890 398', 'M910 400Q1180 440 1440 372', 'M910 394Q1180 424 1440 360',
 ]
-// Wires with links on them: far end, control and end at the pole.
-const clubWire = [[0, 188], [470, 318], [896, 279]]
-const pageWire = [[1440, 268], [1180, 352], [904, 279]]
+// The two middle wires on each side carry links, `count` of them from x = `first` on. Each wire is its
+// far end, control and end at the pole. The upper ones end on the second crossarm, the lower ones on the shaft.
+const gap = 128
+const linkWires = [
+  { wire: [[0, 172], [430, 262], [816, 250]], first: 464, count: 3 },
+  { wire: [[0, 208], [470, 352], [896, 322]], first: 656, count: 1 },
+  { wire: [[1440, 222], [1220, 268], [984, 250]], first: 1096, count: 2 },
+  { wire: [[1440, 300], [1180, 350], [904, 322]], first: 1032, count: 3 },
+]
 const curve = ([a, b, c]: number[][]) => `M${a}Q${b} ${c}`
 
 // Where a wire is at x, and the stretch of it from there to its last point.
@@ -75,13 +80,13 @@ function Street() {
       <g id="pole" transform="translate(-100)">
         <path d="M929 194L994 255M1071 194L1006 255" strokeWidth="6" />
         <path d="M1028 194V559M1045 194V559" strokeWidth="2" />
-        <path fill="var(--ink)" stroke="none" d="M993 133h14L1013 823H987zM876 185h248v9H876zM898 259h204v8H898zM970 365h60v7h-60z
+        <path fill="var(--ink)" stroke="none" d="M993 133h14L1013 823H987zM876 185h248v9H876zM898 259h204v8H898zM970 393h60v7h-60z
           M889 169h10v16h-10zM939 169h10v16h-10zM1049 169h10v16h-10zM1101 169h10v16h-10zM911 243h10v16h-10zM1079 243h10v16h-10z
           M1016 559H1056V637H1016zM1024 551h8v10h-8zM1041 551h8v10h-8z" />
       </g>
     </defs>
     <image href={street.src} y="91" width={street.width} height={street.height} clipPath="url(#rooftops)" />
-    <g strokeWidth="1.75">{[...wires, curve(clubWire), curve(pageWire)].map(d => <path key={d} d={d} />)}</g>
+    <g strokeWidth="1.75">{[...wires, ...linkWires.map(({ wire }) => curve(wire))].map(d => <path key={d} d={d} />)}</g>
     {sittingBirds.map(([x, y]) =>
       <path key={x} transform={`translate(${x} ${y})`} fill="var(--ink)" stroke="none" d="M-12 3L-4-5Q-1-12 3-12Q5-17 10-16L13-13L10-12Q11-4 3 0Q-3 2-12 3zM0-2h2v4H0z" />)}
     <use href="#pole" />
@@ -100,16 +105,19 @@ type Props = { content: Content }
 
 function Cables({ content }: Props) {
   // Clubs hang left of the pole and board pages right of it. site.css hides them on phones.
-  const rows = [
-    { wire: clubWire, first: 501, gap: 108, links: clubList(content).map(({ id, name, short }) => ({ href: '#' + id, name, short })) },
-    { wire: pageWire, first: 990, gap: 96, links: boardPages.map(id => ({ href: boardPath(id), name: undefined, short: id })) },
+  const links = [
+    ...clubList(content).map(({ id, name, short }) => ({ href: '#' + id, name, short })),
+    ...boardPages.map(id => ({ href: boardPath(id), name: undefined, short: id })),
   ]
   return <div className="cables">
-    {rows.map(({ wire, first, gap, links }) => {
-      const stops = links.map((link, i) => ({ ...link, ...along(wire, first + i * gap) }))
-      return <Fragment key={gap}>
+    {linkWires.map(({ wire, first, count }) => {
+      const stops = links.splice(0, count).map((link, i) => ({ ...link, ...along(wire, first + i * gap) }))
+      const end = wire[2][0]
+      const farthest = stops[first < end ? 0 : count - 1]
+      return <Fragment key={first}>
         <svg className="current" viewBox="0 0 1440 957" preserveAspectRatio="none" aria-hidden="true">
-          <path d={stops[wire === clubWire ? 0 : links.length - 1].route} pathLength="100" />
+          {/* The same dashes and speed on every wire. */}
+          <path d={farthest.route} pathLength={Math.abs(farthest.point[0] - end) / 4} />
         </svg>
         {stops.map(({ href, name, short, point: [x, y], route }) => <Fragment key={href}>
           <a className="connection" href={href} aria-label={name} style={{ left: x / 14.4 + '%', top: y / 9.57 + '%' }}>

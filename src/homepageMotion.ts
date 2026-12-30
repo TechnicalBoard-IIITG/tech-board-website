@@ -4,6 +4,7 @@ import { useLayoutEffect } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SplitText } from 'gsap/SplitText'
+import { followPageLinks, pagePosition } from './pageJump'
 
 gsap.registerPlugin(ScrollTrigger, SplitText)
 
@@ -154,17 +155,6 @@ function revealText(element: Element) {
   })
 }
 
-// Layout position in the page, ignoring any transform in progress.
-function pagePosition(element: HTMLElement) {
-  let x = 0
-  let y = 0
-  for (let node: Element | null = element; node instanceof HTMLElement; node = node.offsetParent) {
-    x += node.offsetLeft
-    y += node.offsetTop
-  }
-  return { x, y }
-}
-
 function splitGlyphs(art: Element) {
   // Keep literal spaces and line breaks so the monospace columns stay aligned.
   const original = art.textContent ?? ''
@@ -309,59 +299,20 @@ function holdClubReveals() {
   }
 }
 
-function animateSectionLinks(revealClubJump: (target: HTMLElement) => void) {
-  const root = document.documentElement
-  let timeout = 0
-  let repeatedJump = 0
-  let destination: HTMLElement | null = null
-
-  function resetScroll() {
-    window.clearTimeout(timeout)
-    window.cancelAnimationFrame(repeatedJump)
-    root.classList.remove('glide')
-    destination?.style.removeProperty('scroll-margin-top')
-    destination = null
-  }
-
-  function onClick(event: Event) {
-    if (!(event instanceof MouseEvent) || !(event.target instanceof Element) ||
-        event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-    const link = event.target.closest<HTMLAnchorElement>('a[href^="#"]')
-    if (!link || event.defaultPrevented) return
-    const target = document.getElementById(link.hash.slice(1))
-    if (!target) return
-    const isClubJump = target.matches('#clubs, #clubs > article')
-    const content = target.id === 'main' && link.matches('.welcome a') ? target.querySelector('.intro') :
-      isClubJump ? (target.id === 'clubs' ? target : target.querySelector(':scope > div')) : null
-    resetScroll()
-    root.classList.add('glide')
-    timeout = window.setTimeout(resetScroll, 100)
-    if (!content) return
-
-    const bounds = content.getBoundingClientRect()
-    const centerOffset = Math.max(0, (root.clientHeight - bounds.height) / 2)
-    const contentOffset = bounds.top - target.getBoundingClientRect().top
-    // Keep native fragment history and focus while positioning the actual copy.
-    destination = target
-    target.style.scrollMarginTop = `${centerOffset - contentOffset}px`
-    // Browsers can skip the scroll when the link repeats the current fragment.
-    if (window.location.hash === link.hash) {
-      repeatedJump = window.requestAnimationFrame(() => target.scrollIntoView())
-    }
-    if (isClubJump) revealClubJump(target)
-  }
-
-  document.addEventListener('click', onClick)
-  return () => {
-    document.removeEventListener('click', onClick)
-    resetScroll()
-  }
+// The entrance and the clubs come to rest with their text in the middle of the window.
+function centered(target: HTMLElement, link: Element) {
+  const content = target.id === 'main' && link.matches('.welcome a') ? target.querySelector<HTMLElement>('.intro') :
+    target.id === 'clubs' ? target : target.matches('#clubs > article') ? target.querySelector<HTMLElement>(':scope > div') : null
+  return content ? () => pagePosition(content).y - Math.max(0, (document.documentElement.clientHeight - content.offsetHeight) / 2) : undefined
 }
 
 function homepageMotion() {
   const media = gsap.matchMedia()
   let clubReveals: ReturnType<typeof holdClubReveals> | undefined
-  const resetSectionLinks = animateSectionLinks(target => clubReveals?.reveal(target))
+  const stopFollowing = followPageLinks((target, link) => {
+    if (target.matches('#clubs, #clubs > article')) clubReveals?.reveal(target)
+    return centered(target, link)
+  })
 
   media.add('(prefers-reduced-motion: no-preference)', () => {
     revealHeader()
@@ -400,7 +351,7 @@ function homepageMotion() {
   })
 
   return () => {
-    resetSectionLinks()
+    stopFollowing()
     media.revert()
   }
 }
