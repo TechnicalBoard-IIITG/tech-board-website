@@ -4,7 +4,7 @@ import '@fontsource/saira-semi-condensed/latin-500.css'
 import '@fontsource/saira-semi-condensed/latin-600.css'
 import '@fontsource/saira-semi-condensed/latin-700.css'
 import '@fontsource/saira-stencil-one/latin-400.css'
-import { Arrival, ClubNav, ClubPage, WireNode } from '../../clubs/ClubPage'
+import { ClubNav, ClubPage } from '../../clubs/ClubPage'
 import { ModelKit, PartShapes } from '../../clubs/ModelKit'
 import { host, names, orPending, upNext } from '../../content'
 import { getContent } from '../../content/store'
@@ -52,16 +52,13 @@ export default async function Technocrats() {
   return <ClubPage id="technocrats">
     <PartShapes />
     <header className="panel">
-      <ClubNav sections={[['kit', 'The kit'], ['steps', 'Steps'], ['box', 'In the box'], ['join', 'Join']]} />
+      <ClubNav sections={[['kit', 'The kit'], ['steps', 'Steps'], ['box', 'In the box'], ['join', 'Join']]} club="technocrats" />
       <div className="line">
         <svg viewBox="0 0 1440 90" aria-hidden="true">
           <g fill="none" stroke="#16285a" strokeWidth="2"><path d="M-20 34Q700 100 1360 32" /><path d="M-20 18Q700 82 1408 32" /><path d="M1360 32Q1420 52 1470 40" /><path d="M1408 32Q1440 42 1470 30" /></g>
           <path className="pulse" d="M266 55Q780 82 1360 32" pathLength="100" />
           <path d="M1380 2h9l2 2000h-13zM1346 32h77v7h-77zM1356 20h8v14h-8zM1404 20h8v14h-8z" fill="#16285a" />
         </svg>
-        <Arrival />
-        <WireNode x="55.56%" y="calc(100vw * 53.9 / 1440)" />
-        <WireNode x="76.39%" y="calc(100vw * 53.4 / 1440)" />
       </div>
       <h1>Technocrats</h1>
       <p>{club.intro}</p>

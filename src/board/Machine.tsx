@@ -1,7 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { Arrival, WireNode } from '../clubs/Arrival'
+import { useEffect, useState, type ReactNode } from 'react'
 import { host, type Resource } from '../content'
 import { drawers, kinds } from '../content/fields'
 import { Prompt } from './Prompt'
@@ -13,16 +12,18 @@ const shapes: Record<string, string> = {
   'Look it up': 'M4 8h36v52H4z',
 }
 const packs = [['A can', 'Start here'], ['A bottle', 'Go further'], ['A box', 'Look it up']]
-// Shelf letter, the club that links here, and extra search words.
-const shelves: Record<string, { code: string, club?: string, words: string }> = {
-  'Programming': { code: 'A', club: 'programming', words: 'code coding contests algorithms icpc' },
-  'Technocrats': { code: 'B', club: 'technocrats', words: 'robots robotics iot electronics hardware blockchain' },
-  'Mavericks': { code: 'C', club: 'mavericks', words: 'ml ai machine learning data' },
-  'GDG on Campus': { code: 'D', club: 'gdg', words: 'web git github tools cloud' },
-  'Made here': { code: 'E', words: 'board slides recordings' },
+// Shelf letter, the anchor its club links to, and extra search words.
+const shelves: Record<string, { code: string, id: string, words: string }> = {
+  'Programming': { code: 'A', id: 'programming', words: 'code coding contests algorithms icpc' },
+  'Technocrats': { code: 'B', id: 'technocrats', words: 'robots robotics iot electronics hardware blockchain' },
+  'Mavericks': { code: 'C', id: 'mavericks', words: 'ml ai machine learning data' },
+  'GDG on Campus': { code: 'D', id: 'gdg', words: 'web git github tools cloud' },
+  'Made here': { code: 'E', id: 'made-here', words: 'board slides recordings' },
 }
 
-export function Machine({ resources }: { resources: Resource[] }) {
+export function Machine({ resources, art, clubs }: {
+  resources: Resource[], art: Record<string, ReactNode>, clubs: Record<string, { name: string, path: string }>
+}) {
   const stock = drawers.flatMap(drawer => resources.filter(item => item.drawer === drawer)
     .map((item, i) => ({ ...item, number: shelves[drawer].code + (i + 1) })))
   const [taken, setTaken] = useState(() => Math.max(0, stock.findIndex(({ title }) => title === 'Learn Git Branching')))
@@ -39,11 +40,21 @@ export function Machine({ resources }: { resources: Resource[] }) {
     const others = stock.flatMap(({ url }, i) => url && i !== taken ? [i] : [])
     if (others.length) vend(others[Math.floor(Math.random() * others.length)])
   }
-  // Each club's page links to its own shelf and drops the first thing on it.
+  // A link to a group drops the first thing on its shelf, and lifts any search
+  // that was hiding the group.
   useEffect(() => {
-    const club = location.hash.slice(1)
-    const first = stock.findIndex(({ drawer }) => club && shelves[drawer].club === club)
-    if (first >= 0) vend(first)
+    function open() {
+      const id = location.hash.slice(1)
+      const first = stock.findIndex(({ drawer }) => id && shelves[drawer].id === id)
+      if (first < 0) return
+      vend(first)
+      setKind('')
+      setQuery('')
+      requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView())
+    }
+    open()
+    window.addEventListener('hashchange', open)
+    return () => window.removeEventListener('hashchange', open)
   }, [])
 
   const terms = query.toLowerCase().split(/[\s,]+/).filter(Boolean)
@@ -61,9 +72,6 @@ export function Machine({ resources }: { resources: Resource[] }) {
           <path className="pulse" d="M-34 60Q266 130 586 96" pathLength="100" />
           <path className="post" d="M579 70h14l5 2000h-24zM526 92h120v8h-120zM540 113h92v6h-92z" />
         </svg>
-        <Arrival />
-        <WireNode x="29.86%" y="14.5%" />
-        <WireNode x="79.86%" y="10.98%" />
       </div>
       <div className="stage">
         <div className="pitch">
@@ -80,7 +88,7 @@ export function Machine({ resources }: { resources: Resource[] }) {
           <div className="inside">
             <div className="glass">
               {drawers.map(drawer => <div key={drawer} className="shelf" role="group" aria-label={drawer}>
-                <p>{drawer}</p>
+                <p><a href={'#' + shelves[drawer].id}>{drawer}</a></p>
                 <div>{stock.map((entry, i) => entry.drawer === drawer && <button key={entry.number} type="button" aria-pressed={i === taken}
                   aria-label={`${entry.number}, ${entry.title}, ${entry.kind.toLowerCase()}`} onClick={() => vend(i)}>
                   <svg viewBox="0 0 44 60" aria-hidden="true"><path className="pack" d={shapes[entry.kind]} /><path className="wrap" data-soon={!entry.url || undefined} d="M10 28h24v13H10z" /></svg>
@@ -118,14 +126,19 @@ export function Machine({ resources }: { resources: Resource[] }) {
       </form>
       <div className="aisles">
         {drawers.map(drawer => {
+          const { id, code } = shelves[drawer]
           const items = found.filter(entry => entry.drawer === drawer)
-          return items.length > 0 && <div key={drawer}>
-            <h3>{drawer}</h3>
-            <ul>{items.map(entry => <li key={entry.number}>
-              <span>{entry.number}</span>
-              <div>{entry.url ? <a href={entry.url}>{entry.title}</a> : <strong>{entry.title}</strong>}<p>{entry.about}{!entry.url && ' Link coming soon.'}</p></div>
-            </li>)}</ul>
-          </div>
+          return <section key={drawer} id={id} className="aisle" aria-labelledby={id + '-name'}>
+            <div className="goods">
+              <h3 id={id + '-name'}><span aria-hidden="true">{code}</span> {drawer}</h3>
+              {items.length > 0 ? <ul>{items.map(entry => <li key={entry.number}>
+                <span>{entry.number}</span>
+                <div>{entry.url ? <a href={entry.url}>{entry.title}</a> : <strong>{entry.title}</strong>}<p>{entry.about}{!entry.url && ' Link coming soon.'}</p></div>
+              </li>)}</ul> : <p>Nothing here matches your search.</p>}
+              {clubs[id] && <a className="back" href={clubs[id].path}>visit the {clubs[id].name} page</a>}
+            </div>
+            {items.length > 0 && <div className="art">{art[drawer]}</div>}
+          </section>
         })}
       </div>
       {!found.length && <p className="none">Nothing by that name. The machine only hums. Try a shorter word.</p>}

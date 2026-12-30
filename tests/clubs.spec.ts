@@ -1,10 +1,11 @@
+import { languages } from '../src/compiler/languages'
 import { expect, test, type Page } from '@playwright/test'
 
 const clubs = [
   { id: 'programming', title: 'Programming Club', next: 'mavericks', external: 'https://www.iiitg.ac.in/programming-club.html' },
   { id: 'mavericks', title: 'Mavericks', next: 'technocrats', external: 'https://www.iiitg.ac.in/mavericks-the-machine-learning-society.html' },
   { id: 'technocrats', title: 'Technocrats', next: 'gdg', external: 'https://www.iiitg.ac.in/techno-crats.html' },
-  { id: 'gdg', title: 'GDG on Campus', next: '', external: 'https://gdg.community.dev/gdg-on-campus-indian-institute-of-information-technology-guwahati-india/' },
+  { id: 'gdg', title: 'GDG on Campus', next: 'entropy', external: 'https://gdg.community.dev/gdg-on-campus-indian-institute-of-information-technology-guwahati-india/' },
 ]
 
 const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name })
@@ -22,28 +23,60 @@ test('every club opens from the homepage and the terminal', async ({ page }) => 
   await expect(page).toHaveURL('/gdg')
 })
 
-test('the wire runs through all four clubs and ends with the way home', async ({ page }) => {
-  await page.goto('/programming')
-  for (const { id, title, next } of clubs) {
-    await expect(heading(page, title)).toBeVisible()
-    const wire = page.getByRole('navigation', { name: 'Clubs' })
-    await expect(wire.getByRole('link')).toHaveCount(4)
-    await expect(wire.locator('[aria-current="page"]')).toHaveAttribute('href', '/' + id)
-    if (!next) break
-    await page.getByRole('link', { name: /next on the wire/ }).click()
-    await expect(page).toHaveURL('/' + next)
-  }
-  await expect(page.getByText('next on the wire')).toHaveCount(0)
-  await expect(page.locator('.wire .route, .wire .pulse')).toHaveCount(0)
-  await page.getByRole('link', { name: 'Back to Home', exact: true }).click()
-  await expect(page).toHaveURL('/')
+const loop = ['programming', 'mavericks', 'technocrats', 'gdg', 'entropy', 'events', 'projects', 'team', 'resources']
+
+for (const width of [1440, 320]) {
+  test(`the pole strip is a window on a loop of all nine pages at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const reach = width === 320 ? 1 : 2
+    await page.goto('/programming')
+    for (const [i, id] of loop.entries()) {
+      await expect(page).toHaveURL('/' + id)
+      const wire = page.getByRole('navigation', { name: 'Along the wire' })
+      const window = Array.from({ length: reach * 2 + 1 }, (_, k) => '/' + loop[(i - reach + k + loop.length) % loop.length])
+      // Hidden poles are out of the accessibility tree and the tab order.
+      expect(await wire.getByRole('link').evaluateAll(all => all.map(el => el.getAttribute('href')))).toEqual(window)
+      await expect(wire.locator('[aria-current="page"]')).toHaveAttribute('href', '/' + id)
+      for (const link of await wire.getByRole('link').all()) {
+        const { x, width: wide } = (await link.locator('span').last().boundingBox())!
+        expect(x).toBeGreaterThan(-1)
+        expect(x + wide).toBeLessThan(width + 1)
+      }
+      const [strip, ...wires] = await wire.evaluate(nav => [nav, ...nav.querySelectorAll('svg > g > path:not(.route, .pulse)')].map(el => {
+        const { left, right } = el.getBoundingClientRect()
+        return { left, right }
+      }))
+      expect(wires).toHaveLength(3)
+      for (const { left, right } of wires) {
+        expect(left).toBeLessThan(strip.left)
+        expect(right).toBeGreaterThan(strip.right)
+      }
+      await page.getByRole('link', { name: /next on the wire/ }).click()
+    }
+    await expect(page).toHaveURL('/programming')
+  })
+}
+
+test('the pole strip rolls on from the last page', async ({ page }) => {
+  const shift = () => page.locator('.line').evaluate(el => Math.round(new DOMMatrix(getComputedStyle(el).transform).e / el.clientWidth * 9 * 100) / 100)
+  await page.goto('/gdg')
+  expect(await shift()).toBe(0)
+  await page.goto('/entropy')
+  expect(await shift()).toBe(1)
+  await page.locator('.wire nav').evaluate(el => el.scrollIntoView({ block: 'center' }))
+  await expect.poll(shift).toBe(0)
+  await expect(page.locator('.line')).not.toHaveClass(/rolling/)
+})
+
+test('a club page leads back to its place on the homepage', async ({ page }) => {
   await page.goto('/gdg')
   await page.getByRole('link', { name: /back to the Technical Board/ }).click()
   await expect(page).toHaveURL('/#gdg')
   await expect(page.locator('article#gdg')).toBeInViewport()
 })
 
-test('the signal moves between pages as a view transition', async ({ page }) => {
+test('pages push each other along as a view transition', async ({ page }) => {
   await page.addInitScript(() => {
     // Under load the browser occasionally skips the transition. Keep what the old page saw.
     addEventListener('pageswap', event => {
@@ -65,10 +98,10 @@ test('the signal moves between pages as a view transition', async ({ page }) => 
   await page.goto('/')
   await page.locator('article#mavericks .enter').click()
   await expect(page).toHaveURL('/mavericks')
-  await expect.poll(seen).toContain('::view-transition-group(signal)')
+  await expect.poll(seen).toContain('::view-transition-new(root)')
   await page.getByRole('link', { name: /next on the wire/ }).click()
   await expect(page).toHaveURL('/technocrats')
-  await expect.poll(seen).toContain('::view-transition-group(signal)')
+  await expect.poll(seen).toContain('::view-transition-new(root)')
 })
 
 for (const { id, title, external } of clubs) {
@@ -122,7 +155,7 @@ for (const { id, title, external } of clubs) {
         await page.goto('/' + id)
         await page.evaluate(() => document.fonts.ready)
         const overflowing = await page.locator('html, h1, h2, h3, p, a, button, input, li, dd').evaluateAll(elements =>
-          elements.filter(el => !el.matches('.skip') && (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline' && !el.matches('.line-in, .switches button') ||
+          elements.filter(el => !el.matches('.skip') && getComputedStyle(el).visibility === 'visible' && (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline' && !el.matches('.line-in, .switches button') ||
             el.getBoundingClientRect().right > innerWidth + 1 || el.getBoundingClientRect().left < -1))
             .map(el => `${el.tagName} ${el.textContent!.slice(0, 30)}`))
         expect(overflowing).toEqual([])
@@ -147,36 +180,59 @@ test.describe('without JavaScript', () => {
   })
 })
 
-test('the judge accepts, rejects and explains formulas', async ({ page }) => {
+test('each language keeps its draft and colors the paper', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/programming')
-  const input = page.getByLabel('creases(k) =')
-  const log = page.getByRole('log')
-  for (const [formula, result] of [
-    ['2^k - 1', 'ACCEPTED'],
-    ['2^k', 'Expected 1, got 2.'],
-    ['k^2', 'WRONG ANSWER ON TEST 2'],
-    ['2^(k', 'the formula ends too early'],
-    ['<b>1</b>', 'unexpected "<"'],
-  ]) {
-    await input.fill(formula)
-    await input.press('Enter')
-    await expect(log).toContainText(result)
+  const language = page.getByLabel('Language')
+  const code = page.getByLabel('Code')
+  await code.fill('// mine')
+  const seen = new Set<string>()
+  for (const { id, starter } of languages) {
+    await language.selectOption(id)
+    await expect(code).toHaveValue(id === 'cpp' ? '// mine' : starter)
+    const { band, tone, paper } = await page.locator('.paper').evaluate(el => {
+      const style = getComputedStyle(el)
+      return { band: style.getPropertyValue('--band'), tone: style.getPropertyValue('--tone'), paper: style.backgroundImage }
+    })
+    expect(paper).toContain(band)
+    seen.add(band + tone)
   }
-  await expect(log.locator('b')).toHaveCount(0)
+  expect(seen.size).toBe(9)
+  await language.selectOption('cpp')
+  await expect(code).toHaveValue('// mine')
+  await page.getByRole('button', { name: 'Start again' }).click()
+  await expect(code).toHaveValue(languages[0].starter)
 })
 
-test('a submission interrupts the printing example', async ({ page }) => {
+test('every language color is easy to read', () => {
+  const light = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+    return .2126 * r + .7152 * g + .0722 * b
+  }
+  const contrast = (a: string, b: string) => {
+    const [low, high] = [light(a), light(b)].sort((x, y) => x - y)
+    return (high + .05) / (low + .05)
+  }
+  for (const { name, band, tone } of languages) {
+    // Tone on both papers and under white, then ink, red, green and grey on the band.
+    for (const [a, b] of [[tone, band], [tone, '#faf9f1'], [tone, '#ffffff'], ['#141b22', band], ['#a81e1a', band], ['#1c5a2c', band], ['#56605c', band]]) {
+      expect(contrast(a, b), `${name} ${a} on ${b}`).toBeGreaterThanOrEqual(4.5)
+    }
+  }
+})
+
+test('the editor indents, lets the keyboard leave and says why it cannot run', async ({ page }) => {
   await page.goto('/programming')
-  const log = page.getByRole('log')
-  await page.locator('.sheet').evaluate(sheet => Promise.all(sheet.getAnimations().map(({ finished }) => finished)))
-  await log.scrollIntoViewIfNeeded()
-  await expect(log).toHaveAttribute('aria-busy', 'true')
-  await expect(page.locator('.busy')).toBeVisible()
-  await page.getByLabel('creases(k) =').fill('2^k-1')
-  await page.keyboard.press('Enter')
-  await expect(log).toContainText('ACCEPTED')
-  await expect(log).toHaveAttribute('aria-busy', 'false')
+  const code = page.getByLabel('Code')
+  await expect(page.getByRole('button', { name: 'Run', exact: true })).toBeDisabled()
+  await expect(page.locator('#no-run')).toBeVisible()
+  await code.fill('')
+  await code.press('Tab')
+  await expect(code).toHaveValue('    ')
+  await expect(code).toBeFocused()
+  await code.press('Escape')
+  await code.press('Tab')
+  await expect(page.getByLabel('Input')).toBeFocused()
 })
 
 test('the robot can be built and taken apart', async ({ page }) => {
@@ -328,6 +384,75 @@ test('one of the sixteen switch settings shows the Google colors', async ({ page
   await expect(page.locator('.lines [aria-pressed="true"]')).toHaveText('The shell')
 })
 
+const parts = (page: Page) => page.locator('.line-in').evaluate(el => {
+  const box = (selector: string) => {
+    const { left, right, top, bottom } = el.querySelector(selector)!.getBoundingClientRect()
+    return { left, right, x: (left + right) / 2, y: (top + bottom) / 2 }
+  }
+  return { tip: box('.tip'), ring: box('.ring'), label: box('.socket > span:last-child') }
+})
+const collar = async (page: Page) => {
+  const { tip, ring } = await parts(page)
+  return ring.left - tip.left
+}
+// Through the ring, under its near side, clear of the words.
+const threaded = async (page: Page) => {
+  const { tip, ring, label } = await parts(page)
+  const over = await page.evaluate(([x, y]) => {
+    const top = (at: number) => document.elementsFromPoint(at, y).map(el => el.closest('.ring svg + svg') ? 'near' : el.closest('.head') ? 'plug' : el.closest('.ring') ? 'far' : '').filter((name, i, all) => name && name !== all[i - 1])
+    document.querySelector<HTMLElement>('.ring svg + svg')!.style.pointerEvents = 'auto'
+    const order = top(x)
+    document.querySelector<HTMLElement>('.ring svg + svg')!.style.pointerEvents = ''
+    return order
+  }, [ring.x + (ring.right - ring.x) * .66, ring.y])
+  return tip.left < ring.left && tip.right > ring.right && tip.right < label.left && Math.abs(tip.y - ring.y) < 2 && over[0] === 'near' && over[1] === 'plug'
+}
+
+for (const touch of [false, true]) {
+  test(`the chapter plug follows a drag and only opens from the socket, ${touch ? 'touch' : 'mouse'}`, async ({ browser }) => {
+    const context = await browser.newContext({ baseURL: 'http://127.0.0.1:4173', viewport: touch ? { width: 390, height: 800 } : { width: 1440, height: 900 }, hasTouch: touch, isMobile: touch })
+    const page = await context.newPage()
+    const visits: string[] = []
+    await page.route(/^https:/, route => { visits.push(route.request().url()) })
+    await page.goto('/gdg')
+    await page.locator('.line-in').evaluate(el => el.scrollIntoView({ block: 'center' }))
+    await expect.poll(() => threaded(page)).toBe(true)
+    // The scroll has settled once two readings agree.
+    await page.waitForTimeout(600)
+    const home = (await parts(page)).tip
+    const cdp = await context.newCDPSession(page)
+    const send = (type: 'Start' | 'Move' | 'End', x = 0, y = 0) =>
+      cdp.send('Input.dispatchTouchEvent', { type: `touch${type}`, touchPoints: type === 'End' ? [] : [{ x, y }] })
+    const down = async (x: number, y: number) => touch ? send('Start', x, y) : (await page.mouse.move(x, y), page.mouse.down())
+    const move = async (x: number, y: number) => { for (let i = 1; i <= 5; i++) await (touch ? send('Move', x, y) : page.mouse.move(x, y)) }
+    const up = () => touch ? send('End') : page.mouse.up()
+    const grip = { x: home.left - 20, y: home.y }
+    const scroll = await page.evaluate(() => scrollY)
+
+    // Pulled out and let go anywhere else, it follows, returns and stays on the page.
+    await down(grip.x, grip.y)
+    await move(grip.x - 70, grip.y - 110)
+    const pulled = (await parts(page)).tip
+    expect(Math.abs(pulled.x - home.x + 70)).toBeLessThan(2)
+    expect(Math.abs(pulled.y - home.y + 110)).toBeLessThan(2)
+    await up()
+    await expect.poll(async () => Math.abs((await parts(page)).tip.x - home.x)).toBeLessThan(1)
+    await page.waitForTimeout(800)
+    expect(visits).toEqual([])
+    expect(await page.evaluate(() => scrollY)).toBe(scroll)
+
+    // Put back in the socket, it connects once.
+    await down(grip.x, grip.y)
+    await move(grip.x - 70, grip.y - 110)
+    await move(grip.x + 6, grip.y + 4)
+    await up()
+    await expect.poll(() => visits.length).toBe(1)
+    await page.waitForTimeout(900)
+    expect(visits).toEqual([clubs[3].external])
+    await context.close()
+  })
+}
+
 for (const reducedMotion of ['no-preference', 'reduce'] as const) {
   test(`the chapter link seats the plug and leaves once, motion ${reducedMotion}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion })
@@ -342,18 +467,17 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
       await expect.poll(() => visits.length).toBe(1)
     } else {
       await expect.poll(() => page.locator('.plug').evaluate(el => new DOMMatrix(getComputedStyle(el).transform).e)).toBe(0)
-      const gap = () => link.evaluate(el => {
-        const [tip, hole] = ['.tip', '.hole'].map(selector => el.querySelector(selector)!.getBoundingClientRect())
-        return Math.hypot(tip.right - hole.left - hole.width / 2, tip.top + tip.height / 2 - hole.top - hole.height / 2)
-      })
-      expect(await gap()).toBeGreaterThan(30)
+      // The tip already shows past the ring. Connecting takes it up to the collar.
+      expect(await collar(page)).toBeGreaterThan(30)
+      expect(await threaded(page)).toBe(true)
       const left = await link.evaluate(async (el: HTMLElement) => {
         for (let i = 0; i < 3; i++) el.click()
-        await new Promise(resolve => setTimeout(resolve, 540))
-        const [tip, hole] = ['.tip', '.hole'].map(selector => el.querySelector(selector)!.getBoundingClientRect())
-        return Math.hypot(tip.right - hole.left - hole.width / 2, tip.top + tip.height / 2 - hole.top - hole.height / 2)
+        await new Promise(resolve => setTimeout(resolve, 560))
+        const [tip, ring] = ['.tip', '.ring'].map(selector => el.querySelector(selector)!.getBoundingClientRect())
+        return ring.left - tip.left
       })
-      expect(left).toBeLessThan(4)
+      expect(left).toBeGreaterThan(9)
+      expect(left).toBeLessThan(15)
       await expect.poll(() => visits.length).toBe(1)
     }
     await page.waitForTimeout(900)

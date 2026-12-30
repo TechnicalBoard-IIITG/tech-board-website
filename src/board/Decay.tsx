@@ -1,7 +1,6 @@
 'use client'
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Arrival, WireNode } from '../clubs/Arrival'
 import { prefersStill } from '../clubs/still'
 import type { Entry } from '../content'
 
@@ -112,9 +111,6 @@ export function Word({ about }: { about: string }) {
         <path className="pulse" d="M332 71Q700 111 1180 46" pathLength="100" />
         <path className="post" d="M1176 20h10l3 90h-16zM1130 42h102v6h-102zM1144 70h74v5h-74z" />
       </svg>
-      <Arrival />
-      <WireNode x="55.56%" y="95.33%" />
-      <WireNode x="92.36%" y="50.58%" />
     </div>
     <h1 aria-label="Entropy"><svg viewBox="0 100 1440 400" aria-hidden="true"><path d={dust(levels)} /></svg></h1>
     <div className="controls">

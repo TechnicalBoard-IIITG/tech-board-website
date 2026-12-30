@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import '@fontsource/ibm-plex-mono/latin-700.css'
-import { Arrival, ClubNav, ClubPage, WireNode } from '../../clubs/ClubPage'
-import { Judge } from '../../clubs/Judge'
+import { ClubNav, ClubPage } from '../../clubs/ClubPage'
+import { Compiler } from '../../clubs/Compiler'
 import { host, names, orPending, upNext } from '../../content'
 import { getContent } from '../../content/store'
 import '../../clubs/programming.css'
@@ -37,18 +37,6 @@ const weave = Array.from({ length: 18 }, (_, row) => Array.from({ length: 190 },
   return on ? 'X' : ' '
 }).join('')).join('\n')
 
-// Panels hinge on their creases, so clubMotion can open each strip fold by fold.
-function Strip({ k, y }: { k: number, y: number }) {
-  const count = 2 ** k
-  const width = 350 / count
-  return <g className="strip" data-folds={k}>
-    {Array.from({ length: count }, (_, i) => <rect key={i} className="panel" x={70 + i * width} y={y} width={width} height="28" />)}
-    <path className="outline" d={`M70 ${y}h350v28H70z`} />
-    {Array.from({ length: count - 1 }, (_, i) => <path key={i} className="crease" d={`M${70 + (i + 1) * width} ${y}v28`} />)}
-    <text x="0" y={y + 20}>k = {k}</text>
-  </g>
-}
-
 export default async function Programming() {
   const { clubs, contact: { email } } = await getContent()
   const club = clubs.programming
@@ -59,11 +47,9 @@ export default async function Programming() {
         <path className="pulse" d="M578 84Q610 78 640 70Q700 60 716 122" pathLength="100" />
         <path className="post" d="M634 60h12v34h-12zM-26 16h12v44h-12z" />
       </svg>
-      <Arrival />
-      <WireNode x="calc(50% - 433.1px)" y="96.3px" />
       <div className="case">
         <span className="status"><span className="lamp" aria-hidden="true" /><span className="ready">READY</span><span className="busy">PRINTING</span></span>
-        <ClubNav sections={[['problem', 'Problem'], ['jobs', 'What we run'], ['queue', 'Queue'], ['join', 'Join']]} />
+        <ClubNav sections={[['compiler', 'Compiler'], ['jobs', 'What we run'], ['queue', 'Queue'], ['join', 'Join']]} club="programming" />
         <div className="slot" />
       </div>
     </div>
@@ -86,18 +72,10 @@ SKILL ..... ANY`}</pre>
             </div>
           </header>
 
-          <section id="problem" className="panel">
-            <h2>A. Paper folding</h2>
-            <div className="pair">
-              <div className="statement">
-                <p>Take a long strip of paper. Fold it in half <strong>k</strong> times, always the same way, then open it flat. How many creases does it have?</p>
-                <p>Answer with a formula in <strong>k</strong>. You can use + - * / ^ and brackets.</p>
-                <svg viewBox="0 0 440 168" role="img" aria-label="One fold leaves 1 crease, two folds leave 3">
-                  <Strip k={0} y={14} /><Strip k={1} y={70} /><Strip k={2} y={126} />
-                </svg>
-              </div>
-              <Judge />
-            </div>
+          <section id="compiler" className="panel">
+            <h2>Write it, run it</h2>
+            <p>Pick a language and the paper changes with it. Each language keeps its own draft until you leave the page.</p>
+            <Compiler server={process.env.SITE_MODE === 'server'} />
           </section>
 
           <section id="jobs" className="panel">

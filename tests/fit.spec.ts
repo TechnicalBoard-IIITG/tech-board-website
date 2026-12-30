@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test'
 // to stay inside short windows, so only a limit applies to them.
 const pages: Record<string, { fixed: string[], scaled: string[] }> = {
   '/': { fixed: ['.intro', '#clubs', '#entropy', '#gymkhana', '#contact'], scaled: ['.campus'] },
-  '/programming': { fixed: ['.printer', '.paper > header', '#problem', '#jobs', '#queue', '#join', '.wire'], scaled: [] },
+  '/programming': { fixed: ['.printer', '.paper > header', '#compiler', '#jobs', '#queue', '#join', '.wire'], scaled: [] },
   '/technocrats': { fixed: ['.technocrats > header', '#steps', '.cautions', '#box', '#join', '.wire'], scaled: ['#kit'] },
   '/mavericks': { fixed: ['.marble-controls', '#key', '#route', '#join', '.wire'], scaled: ['#map'] },
   '/gdg': { fixed: ['.gdg > header', '#directory', '#join', '.wire'], scaled: ['#exchange'] },
@@ -43,17 +43,18 @@ for (const [width, height, taller] of [[1440, 900, 1800], [390, 844, 1500]]) {
 test('club poles keep wires clear of the names at every width', async ({ page }) => {
   for (const width of [320, 390, 820, 1366, 1920]) {
     await page.setViewportSize({ width, height: 900 })
-    for (const [path, stops] of [['/programming', 4], ['/gdg', 4], ['/entropy', 5], ['/team', 5], ['/resources', 5]] as const) {
+    for (const path of ['/programming', '/gdg', '/entropy', '/team', '/resources']) {
       await page.goto(path)
       await page.evaluate(() => document.fonts.ready)
-      const { drawing, links, poles, labels, tips } = await page.locator('.wire nav').evaluate(nav => {
+      const { drawing, links, poles, labels, names, tips } = await page.locator('.wire nav').evaluate(nav => {
         const box = (el: Element) => { const { left, right, top, bottom } = el.getBoundingClientRect(); return { left, right, top, bottom } }
         const all = (selector: string) => [...nav.querySelectorAll(selector)].map(box)
         return { drawing: box(nav.querySelector('svg')!), links: all('.node'), poles: all('use'), labels: all('li a > span:last-child'),
+          names: [...nav.querySelectorAll('li')].map(el => el.textContent!),
           // How far the outlined corner rises above the box around the turned square.
           tips: [...nav.querySelectorAll('.node')].map(el => { const s = getComputedStyle(el); return (parseFloat(s.outlineWidth) + parseFloat(s.outlineOffset)) * Math.SQRT2 }) }
       })
-      expect(poles).toHaveLength(stops)
+      expect(poles).toHaveLength(9)
       labels.forEach((label, i) => {
         // The top corner touches the foot of the pole, and the pole stops there.
         const gap = links[i].top - tips[i] - drawing.bottom
@@ -62,50 +63,27 @@ test('club poles keep wires clear of the names at every width', async ({ page })
         expect(label.top).toBeGreaterThan(links[i].bottom)
         expect(Math.abs((poles[i].left + poles[i].right) / 2 - (links[i].left + links[i].right) / 2)).toBeLessThan(1.5)
         // Only "GDG on Campus" has a space to wrap at.
-        if (stops === 5 || i < 3) expect(label.bottom - label.top).toBeLessThan(36)
+        if (!names[i].includes(' ')) expect(label.bottom - label.top).toBeLessThan(36)
         if (i) expect(label.left).toBeGreaterThan(labels[i - 1].right)
       })
-      expect(labels.at(-1)!.right).toBeLessThanOrEqual(width)
     }
   }
 })
 
 for (const [width, height] of [[1440, 900], [390, 844]]) {
-  test(`diamonds rest on wires and signals pass behind poles at ${width}px`, async ({ page }) => {
+  test(`every wire diamond is a link and signals pass behind poles at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height })
-    for (const path of Object.keys(pages).filter(path => path !== '/')) {
+    for (const path of Object.keys(pages)) {
       await page.goto(path)
-      const { gaps, over } = await page.evaluate(() => {
-        const shown = (el: Element) => el.getClientRects().length > 0
-        const nodes = [...document.querySelectorAll('.arrival, .on-wire')].filter(shown)
-        const wires = [...document.querySelectorAll<SVGPathElement>('main svg path, header svg path, .hero svg path, .printer svg path, .roof svg path, .wires svg path, .terrain svg path')]
-          .filter(el => shown(el) && getComputedStyle(el).fill === 'none' && !el.matches('.pulse'))
-        const gaps = nodes.map(node => {
-          const { left, top, width, height } = node.getBoundingClientRect()
-          let gap = Infinity
-          for (const wire of wires) {
-            const box = wire.getBoundingClientRect()
-            if (box.width < 40 || top > box.bottom + 20 || top < box.top - 40) continue
-            const matrix = wire.getScreenCTM()!
-            const length = wire.getTotalLength()
-            for (let i = 0; i <= 1500; i++) {
-              const point = wire.getPointAtLength(length * i / 1500).matrixTransform(matrix)
-              gap = Math.min(gap, Math.hypot(point.x - left - width / 2, point.y - top - height / 2))
-            }
-          }
-          return Math.round(gap * 10) / 10
-        })
+      const { loose, over } = await page.evaluate(() => ({
+        loose: [...document.querySelectorAll('.node')].filter(node => !node.closest('a[href]')).length,
         // A pole is a filled shape or mast later in the same drawing.
-        const over = [...document.querySelectorAll('.pulse')].filter(pulse => {
-          const drawing = pulse.closest('svg')!
-          const poles = drawing.querySelectorAll('.post, use')
+        over: [...document.querySelectorAll('.pulse')].filter(pulse => {
+          const poles = pulse.closest('svg')!.querySelectorAll('.post, use')
           return [...poles].some(pole => pulse.compareDocumentPosition(pole) & Node.DOCUMENT_POSITION_PRECEDING)
-        }).length
-        return { gaps, over }
-      })
-      // Team and Resources drop their wires on narrow screens.
-      if (width === 1440 || !['/team', '/resources'].includes(path)) expect(gaps.length, path).toBeGreaterThan(0)
-      for (const gap of gaps) expect(gap, path).toBeLessThan(1.5)
+        }).length,
+      }))
+      expect(loose, path).toBe(0)
       expect(over, path).toBe(0)
     }
   })

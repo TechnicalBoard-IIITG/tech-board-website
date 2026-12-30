@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/TechnicalBoard-IIITG/tech-board-website/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TechnicalBoard-IIITG/tech-board-website/actions/workflows/ci.yml)
 
-Explore the four technical clubs, Entropy festival and Students’ Gymkhana directory. Use the navigation links or try `help`, `events`, `cat mavericks` and `tree` in the terminal. Commands read local data in the browser.
+Explore the four technical clubs, Entropy festival and Students’ Gymkhana directory. Use the navigation links or try `help`, `events`, `cat mavericks` and `tree` in the terminal. Commands read local data in the browser. Every page links to the next along one wire.
 
 ![Homepage skyline, woven border and interactive club terminal](docs/home-preview.png)
 
@@ -33,6 +33,12 @@ Open `http://localhost:3001/admin`. Saves appear on the next page load, and earl
 
 In `/admin`, open Events and set an event's Registration to Open. You can also set the number of places and a closing time. The events page then shows a form asking for a name and an `@iiitg.ac.in` email. Signed-in editors see and remove registrations at `/admin/registrations`. The static preview has no registration. See the [API notes](docs/API.md) for the rules and limits.
 
+## Run code
+
+The editor on `/programming` takes nine languages. Run works only on the server build with the [compiler runner](docs/BACKEND.md#the-compiler) started.
+
+The [backend guide](docs/BACKEND.md) covers how everything connects, and how to build and test it.
+
 ## Verify changes
 
 ```sh
@@ -49,5 +55,5 @@ pnpm test
 - Change text in `/admin`, or edit the [built-in content](src/content/defaults.ts). To add an editable field, update its [type](src/content/index.ts), default and [form field](src/content/fields.ts). Edit [homepage sections](src/app/page.tsx) in code. Confirm dates and role holders with the board before replacing pending announcements.
 - Edit the club and board pages in [src/app](src/app). Their drawings, controls and styles are in [src/clubs](src/clubs) and [src/board](src/board).
 - Keep [terminal commands](src/Terminal.tsx) and their help text in sync. Cover new behavior in [browser tests](tests).
-- Open [Home.fig](docs/Home.fig) in OpenPencil with Workbench and IBM Plex Mono installed. The 1440 × 5477 desktop frame has six sections with editable text over artwork extracted from the supplied PDF. Add a named frame for each new page.
+- Open [Home.fig](docs/Home.fig) in OpenPencil with Workbench and IBM Plex Mono installed. The 1440 × 5141 desktop frame has six sections with editable text over artwork extracted from the supplied PDF. Add a named frame for each new page.
 - Follow the [plan](docs/PLAN.md) and [agent guide](docs/AGENTS.md). Open a PR for substantial changes. GitHub Actions checks PRs and main. The [deployment guide](docs/DEPLOYMENT.md) covers college-owned Vercel previews, releases and rollback.

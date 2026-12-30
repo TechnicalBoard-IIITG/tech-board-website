@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Arrival, WireNode } from '../clubs/Arrival'
 import { prefersStill } from '../clubs/still'
 import { months, type BoardEvent } from '../content'
 import { Prompt } from './Prompt'
@@ -82,8 +81,6 @@ export function Television({ events, first, register, children }: { events: Boar
           <path className="pulse" d="M122 34Q400 96 760 60" pathLength="100" />
           <path className="post" d="M118 10h9l4 230h-17zM74 32h96v6h-96zM86 50h72v5h-72zM0 240V176L82 140 170 176V196H250V160H372V198L470 160 570 200V210H1440V240z" />
         </svg>
-        <Arrival />
-        <WireNode x="34.72%" y="40.17%" />
       </div>
       <div className="stage">
         <div className="pitch">

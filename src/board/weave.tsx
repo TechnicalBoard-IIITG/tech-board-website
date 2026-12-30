@@ -1,5 +1,5 @@
 // A gamosa repeat grown from a word, so every choice weaves its own border.
-function pattern(seed: string) {
+export function pattern(seed: string) {
   let h = 2166136261
   for (const char of seed) { h ^= char.charCodeAt(0); h = Math.imul(h, 16777619) }
   const bits = Array.from({ length: 24 }, () => {

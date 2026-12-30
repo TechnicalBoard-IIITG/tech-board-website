@@ -46,7 +46,7 @@ function revealHeader() {
     scrollTrigger: { trigger: 'header', start: 'top bottom', toggleActions: 'play none restart none' },
   })
   entrance
-    .from('.connection', { opacity: 0, stagger: 0.12, clearProps: 'opacity' }, 0.15)
+    .from('.connection', { opacity: 0, stagger: 0.07, clearProps: 'opacity' }, 0.15)
     .from('.welcome p', { y: 18, opacity: 0 }, 0)
     .from('h1', { opacity: 0.15, duration: 0.6 }, 0)
     .from(title.chars, { yPercent: 70, opacity: 0, stagger: 0.035 }, 0.05)
@@ -62,7 +62,7 @@ function moveCampus() {
     duration: 1.4,
     ease: 'power3.out',
   })
-  gsap.from(layer('birds'), { xPercent: -160, yPercent: 120, opacity: 0, duration: 2.4, ease: 'power1.out' })
+  gsap.from(layer('birds'), { xPercent: -8, yPercent: 4, opacity: 0, duration: 2.4, ease: 'power1.out' })
 
   const stage = document.querySelector<HTMLElement>('.stage')!
   const scroll = gsap.timeline({
@@ -79,7 +79,7 @@ function moveCampus() {
     scroll.to(layer(name), { y: () => stage.offsetHeight * depth }, 0)
   }
   scroll
-    .to(layer('birds'), { x: () => stage.offsetWidth * 0.12, y: () => stage.offsetHeight * -0.1 }, 0)
+    .to(layer('birds'), { x: () => stage.offsetWidth * 0.06, y: () => stage.offsetHeight * -0.05 }, 0)
     // Exactly one repeat of the woven pattern.
     .to('.textile', { xPercent: -19.463 }, 0)
     .to('.welcome', { y: 60, opacity: 0, duration: 0.55 }, 0.1)
@@ -105,10 +105,10 @@ function revealRows() {
     })
   }
 
-  for (const row of document.querySelectorAll('h3, .links, .shortcuts, #entropy h2, #entropy strong, footer a, address')) {
+  for (const row of document.querySelectorAll('h3, .links, .pages li, .shortcuts, #entropy h2, #entropy strong, footer a, address')) {
     gsap.from(row, {
       opacity: 0,
-      y: row.matches('a, .links, .shortcuts') ? 0 : 32,
+      y: row.matches('a, .links, .pages li, .shortcuts') ? 0 : 32,
       ease: 'power3.out',
       duration: 0.8 * pace(row),
       clearProps: 'opacity,transform',
@@ -371,12 +371,11 @@ function homepageMotion() {
     document.querySelectorAll('h2:not(#entropy h2), main p, footer p').forEach(revealText)
     const restoreArtwork = flowArtwork()
 
-    gsap.fromTo('.terminal', { '--terminal-opacity': 0.15, y: 36 }, {
+    // It fades in place. A link that moves between press and release loses the click.
+    gsap.fromTo('.terminal', { '--terminal-opacity': 0.15 }, {
       '--terminal-opacity': 1,
-      y: 0,
       duration: 0.8,
       ease: 'power3.out',
-      clearProps: 'transform',
       scrollTrigger: onEnter(document.querySelector('.terminal')!, 0.88),
     })
 

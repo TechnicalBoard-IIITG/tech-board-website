@@ -17,7 +17,6 @@ body { background: #f1f0ea }
 .technocrats nav { gap: 0 28px; font-weight: 600 }
 .technocrats .line { position: relative; height: 0; margin-inline: calc(var(--edge) * -1); pointer-events: none }
 .line svg { display: block; width: 100%; height: auto; overflow: visible }
-.technocrats .arrival { --x: 18.47%; --y: calc(100vw * 55 / 1440) }
 .technocrats h1 { position: relative; margin-top: clamp(44px, 7vw, 140px); font: 400 clamp(38px, 12.6vw, 186px)/.9 var(--stencil); text-transform: uppercase }
 .technocrats header p { position: relative; max-width: 46ch; margin-top: 20px; font-size: 22px; line-height: 1.4 }
 .technocrats h2 { font: 400 clamp(40px, 5vw, 68px)/1 var(--stencil); margin-bottom: 24px }

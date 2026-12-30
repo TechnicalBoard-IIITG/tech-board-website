@@ -108,5 +108,21 @@
 - [ ] Complete independent review.
 - [ ] Check dragging on a physical phone.
 
+## 18. Wires, footer loop, compiler and resources
+- [x] Link nine pages from the homepage wires, move the pole left and the sun right, add birds and list the pages in the intro.
+- [x] Remove every wire diamond that is not a link. Close the printer casing. Thread the GDG plug through its ring and let visitors drag it.
+- [x] Keep the homepage terminal still while it fades in, which lost clicks on a slow computer.
+- [x] Roll the footer poles through one loop of all nine pages.
+- [x] Replace the paper folding problem with an editor for nine languages, each with its own draft and paper color.
+- [x] Choose and build a self-hosted [compiler runner](BACKEND.md#the-compiler).
+- [x] Stack the resources by club, link each club to its group and back, and deliver each group's items down the wire.
+- [x] Write the [backend guide](BACKEND.md).
+- [x] Verify both builds and all 141 browser tests, which use a labelled stand-in for the runner.
+- [x] Check the real runner on Docker Desktop with `runner/check.ts`. All nine languages ran, reported compile errors and reported crashes. It held against endless loops, memory and process bombs, floods of output, network access, reading secrets and 40 runs at once. Then ran all nine from the page in a browser.
+- [x] Follow the backend guide on Windows from a clean copy, up to registering, a full event, a closed event and a backup.
+- [x] Update every frame in Home.fig, including the new footer, editor and Resources groups. Compared all 12 page frames with the built pages, then saved and reopened the file.
+- [ ] Choose a separate virtual machine for the runner, and check it on Linux.
+- [ ] Complete independent review.
+
 ## Later
 Tahoor can extend the motion with the optional network diagram or ambient sound. Replace pending announcements and role contacts when supplied. Add future pages to the design and test plan in the same PR.

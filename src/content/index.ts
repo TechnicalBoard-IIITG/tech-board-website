@@ -62,6 +62,11 @@ export const isOpen = (event: BoardEvent) =>
   Boolean(event.id) && event.signup === 'Open' && !isPast(event) && (!event.closes || indianTime() < event.closes)
 export const newestFirst = (events: BoardEvent[]) => events.toSorted((a, b) => position(b) - position(a))
 export const clubList = (content: Content) => clubIds.map(id => ({ id, ...content.clubs[id] }))
+// Every page along the wire. It is a loop, so the last one leads back to the first.
+export const wireStops = (content: Content): { id: ClubId | BoardPageId, name: string, path: string }[] => [
+  ...clubList(content).map(({ id, short }) => ({ id, name: short, path: clubPath(id) })),
+  ...boardPages.map(id => ({ id, name: id[0].toUpperCase() + id.slice(1), path: boardPath(id) })),
+]
 export const boards = (content: Content) => ({
   technical: clubList(content).map(club => club.short),
   ...content.directory,

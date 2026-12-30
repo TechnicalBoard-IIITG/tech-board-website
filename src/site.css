@@ -52,9 +52,12 @@ main > *::before, footer::before {
 .split, article { display: grid; grid-template-columns: 49.25% 50.75% }
 .split > *, article > * { min-width: 0 }
 h1 { line-height: 1.2 }
-.intro p { max-width: 35ch; margin-top: 1.5rem; font-size: 1.125rem }
+.intro p { max-width: 38ch; margin-top: 1.25rem; font-size: 1.25rem }
+.intro p + p { margin-top: .75rem; color: var(--muted); font-size: 1.125rem }
 
 .terminal {
+  display: flex;
+  flex-direction: column;
   max-width: 48rem;
   border: 1px solid var(--rule);
   background: #100d17;
@@ -89,11 +92,15 @@ h1 { line-height: 1.2 }
 }
 .screen {
   background: repeating-linear-gradient(#ffffff06 0 1px, transparent 1px 4px);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   padding: 1.25rem 1.5rem 1rem;
 }
 .output {
   position: relative;
-  height: 18.875rem;
+  flex: 1 0 18.875rem;
+  height: 0;
   overflow: auto;
   overflow-wrap: anywhere;
   padding-right: 1rem;
@@ -140,10 +147,8 @@ article pre { position: relative; z-index: -1 }
 .flowing { color: var(--accent) }
 article p { color: #cdc6d8; max-width: 58ch; margin: .625rem 0 1.125rem }
 
-/* The crimson diamond flies from here to the club's own page. */
 .enter { display: inline-flex; align-items: center; gap: .75rem; font-weight: 600 }
 .enter .node { width: .625rem; height: .625rem; background: var(--accent); transform: rotate(45deg) }
-article:target .enter .node { view-transition-name: signal }
 
 #entropy, #gymkhana {
   --wire: var(--ink);
@@ -203,7 +208,7 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
 
 @media (max-width: 75rem) {
   .intro { gap: 4vw; grid-template-columns: 38% 1fr }
-  .intro p { font-size: 1rem }
+  .intro p, .intro p + p { font-size: 1rem }
   article { grid-template-columns: minmax(16rem, 31%) 1fr }
   footer .split { grid-template-columns: 1fr 1fr; gap: 3rem }
   .directory li { font-size: .9375rem }
@@ -226,7 +231,7 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
 @media (max-width: 42rem) {
   .titlebar { padding-inline: 1rem }
   .screen { padding: 1rem }
-  .output { height: 16rem; padding-right: 0; font-size: .875rem }
+  .output { flex-basis: 16rem; padding-right: 0; font-size: .875rem }
   .output a { white-space: normal; margin-block: .375rem }
   .shortcuts { padding-inline: .375rem }
   .shortcuts button { padding-inline: .625rem }
@@ -255,21 +260,20 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
   height: var(--art-height);
 }
 .stage img { position: absolute }
-[data-layer="sun"] { left: 61.11%; top: 45.35%; width: 12.64%; height: 19.02% }
-[data-layer="birds"] { left: 62.08%; top: 48.48%; width: 4.58%; height: 2.93% }
+[data-layer="sun"] { left: 76.4%; top: 45.35%; width: 12.64%; height: 19.02% }
 [data-layer="hills-far"] { left: 0; top: 60.71%; width: 100%; height: 29.47% }
 [data-layer="hills-near"] { left: 0; top: 63.74%; width: 100%; height: 26.44% }
 [data-layer="city"] { left: 0; top: 68.13%; width: 100%; height: 22.05% }
-[data-layer="street"], [data-layer="pole"] {
+[data-layer="birds"], [data-layer="street"], [data-layer="pole"] {
   position: absolute;
-  left: 0;
-  top: 9.51%;
+  inset: 0;
   width: 100%;
-  height: 80.67%;
+  height: 100%;
   fill: none;
   stroke: var(--ink);
   pointer-events: none;
 }
+[data-layer="birds"] { fill: var(--ink); stroke: none }
 /* One 348px repeat wider than the artwork, so it can slide without a gap. */
 .textile {
   position: absolute;
@@ -288,14 +292,17 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
 }
 .welcome {
   position: absolute;
-  top: calc(var(--art-height) * .39 - var(--top-crop));
+  top: calc(var(--art-height) * .425 - var(--top-crop));
   left: 8%;
 }
 .welcome p:first-child {
   color: var(--red);
-  font-size: .875rem;
+  /* Lines the I up with the dots of the title. */
+  margin-left: -.06em;
+  font-size: min(2.5vw, 2.5rem);
   font-weight: 600;
-  letter-spacing: .18em;
+  line-height: 1.3;
+  letter-spacing: .1em;
 }
 .welcome h1 {
   font-size: min(5.4vw, 5.5rem);
@@ -318,8 +325,7 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
 .cables, .cables svg { pointer-events: none }
 .connection {
   position: absolute;
-  left: calc(var(--x) - 22px);
-  top: calc(var(--y) - 22px);
+  margin: -22px 0 0 -22px;
   width: 44px;
   height: 44px;
   pointer-events: auto;
@@ -339,44 +345,35 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
   transform: rotate(45deg);
 }
 .connection:is(:hover, :focus-visible)::before { scale: 1.3 }
-/* Names appear on hover or keyboard focus, and never on touch screens. */
 .connection span {
-  display: none;
   position: absolute;
-  z-index: 1;
-  bottom: calc(50% + 16px);
+  top: calc(50% + 13px);
   left: 50%;
   translate: -50%;
   width: max-content;
-  padding: .15rem .5rem;
-  background: var(--red);
-  color: var(--paper);
-  font-size: .875rem;
+  /* "GDG on Campus" takes two lines, so four clubs fit on a phone. */
+  max-width: 7.2em;
+  color: var(--ink);
+  font-size: clamp(.75rem, 1.2vw, .875rem);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-shadow: 0 0 3px var(--paper), 0 0 3px var(--paper), 0 0 3px var(--paper);
 }
-@media (hover: hover) {
-  .connection:is(:hover, :focus-visible) { z-index: 1 }
-  .connection:is(:hover, :focus-visible) span { display: block }
-}
+.connection:not([href^="#"]) span { text-transform: capitalize }
+.connection:is(:hover, :focus-visible) span { color: var(--red); text-decoration: underline; text-underline-offset: .2em }
 .cables svg {
   fill: none;
   stroke: var(--red);
   stroke-width: 4;
   opacity: 0;
 }
-.cables svg:first-child {
-  stroke: var(--ink);
-  stroke-width: 1.75;
-  opacity: 1;
-}
 .connection:is(:hover, :focus-visible) + svg { opacity: 1 }
-.cables .phone { display: none }
 @media (prefers-reduced-motion: no-preference) {
   :root.campus-scroll { scroll-behavior: smooth }
-  /* Current always runs from each dot to the pole. Hover lights the whole cable. */
-  .connection + svg { opacity: 1 }
-  .connection + svg path { stroke-dasharray: 6 44; animation: signal 1.8s linear infinite }
-  .connection:nth-of-type(even) + svg path { animation-delay: -.9s }
-  .connection:is(:hover, :focus-visible) + svg path { stroke-dasharray: none }
+  /* Current always runs along both wires to the pole. Hover lights the wire from there on. */
+  .current { opacity: 1 !important }
+  .current path { stroke-dasharray: 4 21; animation: signal 1.8s linear infinite }
   article:target h3 { animation: arrival .65s ease-out }
   article:target::before {
     content: "";
@@ -398,31 +395,28 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
     40% { opacity: 1 }
     to { transform: translateX(5vw); opacity: 0 }
   }
-  .connection span { animation: name-dot .2s ease-out }
-  @keyframes name-dot { from { opacity: 0; transform: translateY(6px) } }
   @keyframes signal {
-    to { stroke-dashoffset: -50 }
+    to { stroke-dashoffset: -25 }
   }
   @keyframes arrival {
     from { color: var(--accent); transform: translateX(6px) }
   }
 }
 @media (max-width: 56rem) {
-  .welcome { left: 6%; width: 56% }
+  .welcome { top: calc(var(--art-height) * .445 - var(--top-crop)); left: 6%; width: 56% }
   .welcome h1 { font-size: 5.6vw }
 }
 @media (max-width: 42rem) {
   .campus {
     --art-height: min(156vw, 680px);
-    --top-crop: clamp(2rem, 10vw, 3.5rem);
+    --top-crop: clamp(2rem, 13vw, 3.5rem);
   }
-  /* Clear of the two-line title. */
-  [data-layer="sun"] { left: 69.44% }
-  [data-layer="birds"] { left: 70.42% }
-  .cables .phone { display: inline }
-  .cables .wide { display: none }
-  .connection { left: calc(var(--phone-x) - 22px); top: calc(var(--phone-y) - 22px) }
-  .welcome { width: 60% }
+  .stage { right: max(100% - var(--width), var(--width) * -.233) }
+  /* Close behind the pole, where the cropped view can still show it. */
+  [data-layer="sun"] { left: 70.4% }
+  .welcome { top: calc(var(--art-height) * .467 - var(--top-crop)); width: 60% }
+  .welcome p:first-child { font-size: 4.9vw; line-height: 1.2 }
+  .connection span { font-size: clamp(.625rem, 2.9vw, .75rem) }
   .welcome h1 { font-size: min(9.2vw, 3.45rem) }
   .welcome a { margin-top: 0 }
 }
@@ -432,7 +426,11 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
   .directory li:has(a) { margin-bottom: 0 }
 }
 address { white-space: pre-line }
-.intro .links { margin-top: 1.5rem }
+.pages { margin: 1.25rem 3rem 0 0 }
+.pages a { display: block; padding: .4375rem 0; border-top: 1px solid var(--rule); text-decoration: none }
+.pages strong { display: block; font-size: 1.5rem; font-weight: 600; line-height: 1.2; text-transform: capitalize }
+.pages span { color: #cdc6d8 }
+.pages a:hover strong { text-decoration: underline; text-underline-offset: .2em }
 /* Text scales a little with short wide windows. */
 @media (min-width: 56.0625rem) {
   :root { font-size: clamp(.8125rem, 1.778svh, 1rem) }
@@ -449,7 +447,7 @@ address { white-space: pre-line }
   main > *, footer, #clubs { padding-block: 3rem }
   .intro { padding-block: 2rem; gap: 1.5rem }
   .intro p { margin-top: 1rem; font-size: 1rem }
-  .output { height: 13rem }
+  .output { flex-basis: 13rem }
   #entropy .split { gap: 1.5rem }
   #entropy h2 { font-size: min(11vw, 4rem) }
   #entropy ul { display: grid; grid-template-columns: 1fr 1fr; font-size: .8125rem }

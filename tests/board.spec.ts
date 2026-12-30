@@ -5,25 +5,13 @@ const pages = [
   ['team', 'who’s on the wire'], ['resources', 'take what you need'],
 ] as const
 
-test('the homepage opens every board page and the wire joins them in order', async ({ page }) => {
+test('the homepage opens every board page', async ({ page }) => {
   for (const [id, title] of pages) {
     await page.goto('/')
     await page.locator('.intro').getByRole('link', { name: id }).click()
     await expect(page).toHaveURL('/' + id)
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
   }
-  await page.goto('/entropy')
-  for (const [i, [id]] of pages.entries()) {
-    await expect(page).toHaveURL('/' + id)
-    const wire = page.getByRole('navigation', { name: 'Board pages' })
-    expect(await wire.getByRole('link').evaluateAll(all => all.map(el => el.getAttribute('href')))).toEqual(pages.map(([id]) => '/' + id))
-    await expect(wire.locator('[aria-current="page"]')).toHaveAttribute('href', '/' + id)
-    // The lit wire runs from this pole to the next one.
-    await expect(wire.locator('.route')).toHaveCount(i < 4 ? 1 : 0)
-    if (i < 4) await page.getByRole('link', { name: /next on the wire/ }).click()
-  }
-  await page.getByRole('link', { name: 'Back to Home', exact: true }).click()
-  await expect(page).toHaveURL('/')
 })
 
 test('the basement door opens on scroll and stands open without motion', async ({ page }) => {
@@ -135,10 +123,38 @@ test('the machine vends, surprises and searches its stock', async ({ page }) => 
   await expect(page.getByText('Nothing by that name.')).toBeVisible()
 })
 
-test('club pages drop something from their own shelf', async ({ page }) => {
-  await page.goto('/technocrats')
-  await page.getByRole('link', { name: 'open resources' }).click()
-  await expect(page.locator('.hatch [role="status"]')).toContainText('Tinkercad Circuits')
+test('each club and its resources link to each other', async ({ page }) => {
+  for (const [id, item] of [['programming', 'USACO Guide'], ['technocrats', 'Tinkercad Circuits'], ['mavericks', 'Kaggle Learn'], ['gdg', 'Learn Git Branching']]) {
+    await page.goto('/' + id)
+    await expect(page.getByRole('link', { name: 'Resources', exact: true }).first()).toHaveAttribute('href', '/resources#' + id)
+    await page.locator('.ways a').last().click()
+    await expect(page.locator('.hatch [role="status"]')).toContainText(item)
+    const group = page.locator('#' + id)
+    await expect(group.getByRole('heading')).toBeInViewport()
+    await expect(group.locator('.back')).toHaveAttribute('href', '/' + id)
+  }
+})
+
+test('a link to a group lifts the search that hides it', async ({ page }) => {
+  await page.goto('/resources')
+  await page.getByLabel('~ $ grep').fill('robots')
+  await expect(page.locator('#gdg li')).toHaveCount(0)
+  await page.locator('.shelf').getByRole('link', { name: 'GDG on Campus' }).click()
+  await expect(page.locator('#gdg li')).toHaveCount(5)
+  await expect(page.locator('#gdg').getByRole('heading')).toBeInViewport()
+})
+
+test('resources arrive down the wire once and can be used at once', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 700 })
+  await page.goto('/resources')
+  const group = page.locator('#technocrats')
+  const cover = () => group.locator('li').first().evaluate(row => Number(getComputedStyle(row).getPropertyValue('--cover')))
+  expect(await cover()).toBe(1)
+  const height = (await group.boundingBox())!.height
+  await group.scrollIntoViewIfNeeded()
+  await group.getByRole('link', { name: 'Tinkercad Circuits' }).click({ trial: true })
+  await expect.poll(cover).toBe(0)
+  expect((await group.boundingBox())!.height).toBe(height)
 })
 
 for (const width of [320, 390, 768, 1440]) {

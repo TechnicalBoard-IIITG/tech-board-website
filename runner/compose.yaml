@@ -1,0 +1,29 @@
+# The compiler runner. docs/BACKEND.md explains every line here.
+name: tech-board-runner
+services:
+  runner:
+    build: .
+    image: tech-board-runner
+    platform: linux/amd64
+    restart: unless-stopped
+    init: false
+    # Reachable from this machine only.
+    ports: ["127.0.0.1:${COMPILER_PORT:-5050}:5050"]
+    environment:
+      ES_AUTH_TOKEN: ${COMPILER_KEY:?Set COMPILER_KEY in runner/.env}
+    command: [
+      -http-addr=:5050, -parallelism=4, -no-fallback, -release,
+      -output-limit=32m, -copy-out-limit=32m, -file-timeout=5m, -container-cred-start=10000, -open-file-limit=256,
+    ]
+    # Boxing programs in needs these. It avoids --privileged, but SYS_ADMIN is still strong.
+    cap_drop: [ALL]
+    cap_add: [SYS_ADMIN, SETUID, SETGID, CHOWN, DAC_OVERRIDE, KILL, SETFCAP]
+    security_opt: [seccomp=unconfined, apparmor=unconfined, systempaths=unconfined]
+    read_only: true
+    tmpfs: ["/tmp:size=16m"]
+    shm_size: 256m
+    mem_limit: 2560m
+    memswap_limit: 2560m
+    cpus: 4
+    pids_limit: 512
+    logging: { driver: json-file, options: { max-size: 5m, max-file: "2" } }

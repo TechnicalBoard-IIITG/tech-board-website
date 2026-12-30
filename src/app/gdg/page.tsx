@@ -30,7 +30,7 @@ export default async function Gdg() {
   ]
   return <ClubPage id="gdg">
     <header className="panel">
-      <ClubNav sections={[['exchange', 'Exchange'], ['directory', 'Directory'], ['join', 'Join']]} />
+      <ClubNav sections={[['exchange', 'Exchange'], ['directory', 'Directory'], ['join', 'Join']]} club="gdg" />
       <h1>GDG on Campus</h1>
       <p>{club.intro}</p>
     </header>
@@ -53,18 +53,27 @@ export default async function Gdg() {
         <p>{club.join}</p>
         <LineIn href={club.links[0].url}>
           <span className="plug" aria-hidden="true">
-            <svg viewBox="0 0 900 130" preserveAspectRatio="xMaxYMid slice">
-              <defs><pattern id="braid" width="88" height="72" patternUnits="userSpaceOnUse">
+            <svg viewBox="0 0 900 130">
+              <defs><pattern id="braid" width="88" height="72" patternUnits="userSpaceOnUse" patternTransform="translate(0 29)">
                 <path d="M44 4L84 36L44 68L4 36zM44 20L24 36L44 52L64 36z" fill="#bd2230" fillRule="evenodd" /><path d="M44 29L53 36L44 43L35 36zM0 0H14L0 11zM88 0V11L74 0zM0 72V61L14 72zM88 72H74L88 61z" fill="#bd2230" />
               </pattern></defs>
-              <path d="M-300 29H650V101H-300z" fill="#fff" /><g transform="translate(0 29)"><path d="M-300 0H650V72H-300z" fill="url(#braid)" /></g>
-              <g stroke="#1f1f1f" strokeWidth="4" strokeLinejoin="round">
-                <path d="M-300 29H650M-300 101H650" /><path d="M650 17H752Q766 17 766 31V99Q766 113 752 113H650z" fill="#4285f4" /><path d="M676 17V113M700 17V113M724 17V113" />
+              <g className="braided" fill="none">
+                <path d="M-2000 65H652" stroke="#1f1f1f" strokeWidth="76" /><path d="M-2000 65H652" stroke="#fff" strokeWidth="68" /><path d="M-2000 65H652" stroke="url(#braid)" strokeWidth="68" />
+              </g>
+              <g className="head" stroke="#1f1f1f" strokeWidth="4" strokeLinejoin="round">
+                <path d="M650 17H752Q766 17 766 31V99Q766 113 752 113H650z" fill="#4285f4" /><path d="M676 17V113M700 17V113M724 17V113" />
                 <path className="tip" d="M766 45H846V52H866Q888 52 892 65Q888 78 866 78H846V85H766z" fill="#f9ab00" /><path d="M812 45V85M828 45V85" />
               </g>
             </svg>
           </span>
-          <span className="socket"><span aria-hidden="true"><span className="hole" /><span className="ring" /></span>Join the chapter</span>
+          <span className="socket">
+            {/* The plug goes over the far side of the ring and under the near side. */}
+            <span className="ring" aria-hidden="true">
+              <svg viewBox="0 0 36 96"><ellipse cx="18" cy="48" rx="12" ry="42" fill="#fff" stroke="#1f1f1f" strokeWidth="11" /></svg>
+              <svg viewBox="0 0 36 96"><path d="M18 6A12 42 0 0 1 18 90" fill="none" stroke="#1f1f1f" strokeWidth="11" /></svg>
+            </span>
+            <span>Join the chapter</span>
+          </span>
         </LineIn>
         <p className="notice">We’re an independent group. Our activities and opinions aren’t linked to Google, the corporation. Formerly the Google Developer Student Club.</p>
       </section>

@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
-import { Arrival, WireNode } from './Arrival'
 import type { Content } from '../content'
 import { holdStill, pointIn } from './drag'
 import { prefersStill } from './still'
@@ -162,8 +161,6 @@ export function Switchboard({ members, lines: events }: Content['exchange']) {
         <path d={`M${me.x - 32} ${me.y - 64}h64v34h-22l-10 10l-10-10h-22z`} fill="#fff" stroke="#1f1f1f" strokeWidth="3" strokeLinejoin="round" />
         <text x={me.x} y={me.y - 40} textAnchor="middle" fontSize="22" fontWeight="700">You</text>
       </svg>
-      <Arrival />
-      <WireNode x="95.14%" y="6.57%" />
       <div className="switches" role="group" aria-label="Colors of the member sockets">
         {switches.map(([name, x], i) => <button key={name} type="button" role="switch" aria-label={name} aria-checked={on[i]}
           style={{ left: x / 14.4 + '%' }} onClick={() => setOn(on.with(i, !on[i]))}>

@@ -9,10 +9,11 @@ const server = 'http://127.0.0.1:4174'
 export default defineConfig({
   testDir: 'tests',
   projects: [
-    { name: 'site', testIgnore: ['admin.spec.ts', 'registration.spec.ts'], use: { baseURL: site } },
+    { name: 'site', testIgnore: ['admin.spec.ts', 'registration.spec.ts', 'compiler.spec.ts'], use: { baseURL: site } },
     { name: 'admin', testMatch: 'admin.spec.ts', use: { baseURL: server } },
     // Shares the admin database, so it waits its turn.
     { name: 'registration', testMatch: 'registration.spec.ts', dependencies: ['admin'], use: { baseURL: server } },
+    { name: 'compiler', testMatch: 'compiler.spec.ts', use: { baseURL: server } },
   ],
   webServer: [
     { command: 'pnpm preview', url: site },
@@ -23,6 +24,9 @@ export default defineConfig({
         ADMIN_PASSWORD: 'correct horse battery',
         DATABASE_URL: `file:${join(tmpdir(), `board-test-${process.pid}-${Date.now()}`, 'site.db')}`,
         INSECURE_COOKIES: '1',
+        // The stand-in runner inside compiler.spec.ts.
+        COMPILER_URL: 'http://127.0.0.1:4175',
+        COMPILER_KEY: 'test-runner-key',
       },
     },
   ],

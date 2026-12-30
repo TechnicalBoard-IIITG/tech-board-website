@@ -18,7 +18,6 @@ body { background: #fff }
 .board { position: relative; width: min(100%, (100svh - 240px) * 1.8); margin: auto }
 .board svg { display: block; width: 100%; height: auto; overflow: visible }
 .board text { fill: var(--ink) }
-.gdg .arrival { --x: 89.58%; --y: 13.4% }
 /* The four switches on the desk. Their targets are taller than the drawing. */
 .switches button { position: absolute; top: 84.5%; width: 9.03%; height: 8%; padding: 0; border: 0; background: none }
 .switches button::before { content: ""; position: absolute; inset: -15px -3px }
@@ -58,24 +57,21 @@ body { background: #fff }
 .gdg #join h2 { font-size: clamp(46px, 7.6vw, 112px); line-height: .98 }
 .gdg #join p { max-width: 46ch; margin-top: 18px; font-size: 22px; line-height: 1.4 }
 .gdg #join .notice { max-width: 84ch; margin-top: 40px; font-size: 17px }
-.gdg .line-in { display: flex; flex-wrap: wrap; align-items: center; margin-top: 36px; color: var(--ink); text-decoration: none }
-.plug { position: relative; z-index: 1; flex: 999 1 300px; min-width: 0; height: 130px; margin-left: -30px }
-/* The cord runs on past the left edge, so sliding it leaves no gap. */
-.plug svg { display: block; width: 100%; height: 100%; overflow: visible }
-/* On the drawing, because the scroll animation owns the transforms of .plug. */
-.line-in:hover .plug svg { translate: 26px }
-.line-in.seated .plug svg { translate: var(--dx) var(--dy) }
-.socket { position: relative; flex: 1 1 330px; display: flex; align-items: center; justify-content: center; gap: 20px; min-height: 130px; padding: 16px 32px; border: 4px solid var(--ink); border-right: 0; border-radius: 65px 0 0 65px; background: #ffd427; font-size: 28px; font-weight: 600; line-height: 1.2 }
-/* The tip passes over the hole and under the ring. */
-.socket > span { position: relative; flex: none; width: 62px; height: 62px }
-.socket > span > span { position: absolute; inset: 0; border: 15px solid transparent; border-radius: 50% }
-.hole { background: #fff content-box }
-.ring { z-index: 2; border-color: var(--ink) !important }
+/* --u is one unit of the plug drawing. */
+.gdg .line-in { --u: 1px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; margin-top: 36px; color: var(--ink); text-decoration: none; -webkit-touch-callout: none; user-select: none }
+.plug { position: relative; z-index: 1; height: calc(130 * var(--u)) }
+/* The tip starts 34 units past the ring. The cord runs on past the left edge. */
+.plug svg { position: absolute; top: 0; right: calc(-112 * var(--u)); width: calc(900 * var(--u)); height: 100%; overflow: visible }
+.head { cursor: grab }
+.line-in:active .head { cursor: grabbing }
+.socket { display: flex; align-items: center; gap: calc(100 * var(--u)); min-height: calc(130 * var(--u)); padding: 12px clamp(16px, 4vw, 56px) 12px calc(34 * var(--u) - 4px); border: 4px solid var(--ink); border-right: 0; border-radius: 65px 0 0 65px; background: #ffd427; font-size: clamp(20px, 3vw, 28px); font-weight: 600; line-height: 1.2 }
+.ring { position: relative; flex: none; width: calc(36 * var(--u)); height: calc(96 * var(--u)) }
+.ring svg { position: absolute; inset: 0; width: 100%; height: 100% }
+.ring svg + svg { z-index: 2; pointer-events: none }
+.line-in:hover .socket { text-decoration: underline; text-underline-offset: .2em }
 .gdg .line-in:focus-visible { outline-offset: -6px }
 
 @media (prefers-reduced-motion: no-preference) {
-  .plug svg { transition: translate .3s }
-  .seated .plug svg { transition: translate .5s cubic-bezier(.5, 0, .3, 1) }
   .cabinet rect, .call { transition: fill .4s, background .4s }
   .bulb { transition: fill .15s }
   .gdg h1 { animation: connect .8s cubic-bezier(.2, .8, .2, 1) .25s backwards }
@@ -97,7 +93,7 @@ body { background: #fff }
 
 @media (max-width: 56rem) { .board { width: 100% } }
 @media (max-width: 42rem) {
-  .gdg .on-wire { display: none }
+  .gdg .line-in { --u: .62px }
   .cards > div { padding: 22px 24px 8px }
   .cards dl > div { padding-block: 10px }
 }

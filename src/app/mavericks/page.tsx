@@ -31,7 +31,7 @@ export default async function Mavericks() {
   const club = clubs.mavericks
   return <ClubPage id="mavericks">
     <header>
-      <ClubNav sections={[['map', 'Map'], ['key', 'Key'], ['route', 'Route card'], ['join', 'Join']]} />
+      <ClubNav sections={[['map', 'Map'], ['key', 'Key'], ['route', 'Route card'], ['join', 'Join']]} club="mavericks" />
       <span>Sheet ML, Guwahati</span>
     </header>
 
