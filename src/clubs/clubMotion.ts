@@ -136,7 +136,7 @@ function shared() {
   ScrollTrigger.create({ trigger: nav, start: 'clamp(top 95%)', onEnter: carry(true), onLeaveBack: carry(false) })
 }
 
-// The five board pages share one vocabulary: prompts type, headings rise and
+// The board pages share one vocabulary: prompts type, headings rise and
 // anything marked data-stagger arrives in order.
 function board() {
   for (const prompt of all('.prompt')) {
