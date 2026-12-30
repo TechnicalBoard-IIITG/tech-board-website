@@ -145,3 +145,31 @@ On `fix/jump-and-hero-wires`. **Status: done.**
 - [x] Open each club's page from its homepage pole link instead of scrolling to its section, on `fix/hero-links-open-pages`.
 - [x] Push the GDG plug fully in, so the collar covers a whole oval hole.
 - [x] Keep only the footer's woven band at the end of Team.
+
+## 21. Write-ups, contact inbox and editable text
+
+On `feat/writeups-contact-content`, on top of `fix/hero-links-open-pages`. **Status: in progress.** Not merged.
+
+GitHub Pages only previews the frontend, and hosting is decided later. There the forms show in full with sending turned off and the reason beside the button. The backend is built and tested locally, with nothing tied to one host.
+
+**Write-ups**
+- [ ] Table `writeups`. A student sends a title, name, email, topic, summary and either a link or an article. It waits until an editor publishes it.
+- [ ] Article text is plain text with a few marks: headings, lists, bold, code and links. React draws it, so HTML in it shows as text. Only http and https links work.
+- [ ] `/writeups` in the board's style: sheets pegged to a wire. An empty wire says so. `/writeups/<id>` shows one article, in the server build only.
+- [ ] A tenth stop on the wire after Resources, plus the board menu, the homepage list and the terminal. The homepage pole keeps its nine links, because its wires are full.
+- [ ] `/admin/writeups`: edit, publish, reject, unpublish, delete.
+
+**Contact**
+- [ ] Table `messages`: who it is for, what it is about, name, email, message, time, handled.
+- [ ] The letter on Team becomes the one contact form. Every mail link on the site opens it with the club or subject filled in. No address is shown or stored in the text.
+- [ ] `/admin/messages`: read, mark handled, delete. The site sends no email.
+
+**Both forms**
+- [ ] Checks on the server, length limits, a limit per network address, a ceiling on what waits, a hidden trap field for bots, and a note on what is stored. Emails appear only in `/admin`.
+
+**Text**
+- [ ] Add the headings and paragraphs still in code to the editor under one section per page, with today's words as the defaults. Older saves keep working and gain the new fields.
+- Stays in code: buttons, form labels, status messages, terminal commands and prompts, drawings and the words inside them, and the toys' own lines (marble, robot, television, eye, faders).
+
+**Finish**
+- [ ] Tests for sending, publishing, rejecting, permissions, unsafe text, limits and the inbox. Update BACKEND, API, ANIMATIONS and the README. One full run at the end.
