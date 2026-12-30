@@ -27,7 +27,7 @@ export default async function Writeups() {
           <a className="button" href="#join">hang one up</a>
         </div>
         <svg className="drying" viewBox="0 0 760 470" aria-hidden="true">
-          <path d="M-1500 20Q-700 70 -20 44Q380 92 790 34Q1500 90 2300 10" stroke="#17131f" strokeWidth="2.4" />
+          <path d="M-1500 -70Q-700 -38 -20 44Q380 92 790 34Q1500 -66 2300 -90" stroke="#17131f" strokeWidth="2.4" />
           <g style={{ '--sway': 0 } as CSSProperties}>
             <path d="M34 62H226V330H34z" fill="#f4f1f5" /><path d="M124 46h12v34h-12z" fill="#7d1029" />
             <path d="M58 110H168M58 138H202M58 156H196M58 174H202M58 192H150M58 286H202M58 304H176" stroke="#17131f" strokeWidth="5" />

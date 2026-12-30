@@ -9,10 +9,11 @@ const server = 'http://127.0.0.1:4174'
 export default defineConfig({
   testDir: 'tests',
   projects: [
-    { name: 'site', testIgnore: ['admin.spec.ts', 'registration.spec.ts', 'compiler.spec.ts'], use: { baseURL: site } },
+    { name: 'site', testIgnore: ['admin.spec.ts', 'registration.spec.ts', 'inbox.spec.ts', 'compiler.spec.ts'], use: { baseURL: site } },
     { name: 'admin', testMatch: 'admin.spec.ts', use: { baseURL: server } },
     // Shares the admin database, so it waits its turn.
     { name: 'registration', testMatch: 'registration.spec.ts', dependencies: ['admin'], use: { baseURL: server } },
+    { name: 'inbox', testMatch: 'inbox.spec.ts', dependencies: ['registration'], use: { baseURL: server } },
     { name: 'compiler', testMatch: 'compiler.spec.ts', use: { baseURL: server } },
   ],
   webServer: [

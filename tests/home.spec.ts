@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 
+// Write-ups are linked everywhere but the full homepage wires.
 const boardIds = ['entropy', 'events', 'projects', 'team', 'resources']
 
 test.beforeEach(async ({ page }) => {
@@ -100,7 +101,7 @@ for (const width of [390, 1440]) {
         // No room for them here. The list and the club sections have every page.
         for (const dot of await dots.all()) await expect(dot).toBeHidden()
         const ways = await page.locator('.pages a, #clubs .enter').evaluateAll(all => all.map(el => el.checkVisibility() && el.getAttribute('href')))
-        expect(ways.sort()).toEqual(['programming', 'mavericks', 'technocrats', 'gdg', ...boardIds].map(id => '/' + id).sort())
+        expect(ways.sort()).toEqual(['programming', 'mavericks', 'technocrats', 'gdg', ...boardIds, 'writeups'].map(id => '/' + id).sort())
         return
       }
       const shaft = (await page.locator('[data-layer="street"]').boundingBox())!
@@ -242,7 +243,7 @@ test('nothing in the campus sky collides at any width', async ({ page }) => {
   }
 })
 
-test('campus entrance centers content immediately with reduced motion', async ({ page }) => {
+test('campus entrance shows content immediately with reduced motion', async ({ page }) => {
   const titleGlyphs = page.locator('h1 span')
   await expect(titleGlyphs.first()).toBeAttached()
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -251,7 +252,8 @@ test('campus entrance centers content immediately with reduced motion', async ({
     const anchor = link as HTMLAnchorElement
     anchor.click()
     const { top, height } = document.querySelector('#main .intro')!.getBoundingClientRect()
-    return Math.abs(top + height / 2 - innerHeight / 2)
+    // Centred, or from its top when it is taller than the window.
+    return Math.abs(top - Math.max(0, (innerHeight - height) / 2))
   })
   expect(distance).toBeLessThan(4)
 })
@@ -318,11 +320,11 @@ test('club directories and all nine supplied destinations are available', async 
     'https://gdg.community.dev/gdg-on-campus-indian-institute-of-information-technology-guwahati-india/',
     'https://x.com/entropy_iiitg',
     'https://in.linkedin.com/company/entropy-iiit-guwahati',
-    'mailto:gymkhana@iiitg.ac.in',
     'https://www.iiitg.ac.in/',
   ]) {
     await expect(page.locator(`a[href="${href}"]`)).toBeVisible()
   }
+  await expect(page.locator('#contact').getByRole('link', { name: 'write to the board' })).toHaveAttribute('href', '/team?to=Anyone+kind&about=A+question#join')
 })
 
 test('a link to the section already in the address scrolls there again, even right after a scroll', async ({ page }) => {
@@ -682,7 +684,7 @@ test('terminal handles typed commands, literal markup and clearing history', asy
   for (const [command, result] of [
     ['  CAT   clubs/*  ', 'competitive programming'],
     ['events', 'From Boot to Shell'],
-    ['contact', 'gymkhana@iiitg.ac.in'],
+    ['contact', 'write to the board'],
     ['<b>hello</b>', 'Unknown command'],
   ]) {
     await input.fill(command)

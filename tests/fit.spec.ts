@@ -12,6 +12,7 @@ const pages: Record<string, { fixed: string[], scaled: string[] }> = {
   '/events': { fixed: ['.schedule', '#join', '.wire'], scaled: ['.hero'] },
   '/projects': { fixed: ['.hero', '#floor-4', '#floor-3', '#floor-2', '#floor-1', '#join', '.wire'], scaled: [] },
   '/team': { fixed: ['#people', '#join', '.wire'], scaled: ['.hero'] },
+  '/writeups': { fixed: ['#sheets', '#join', '.wire'], scaled: ['.hero'] },
   '/resources': { fixed: ['#join', '.wire'], scaled: ['.hero', '#stock'] },
 }
 

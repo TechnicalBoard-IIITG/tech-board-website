@@ -23,10 +23,10 @@ test('every club opens from the homepage and the terminal', async ({ page }) => 
   await expect(page).toHaveURL('/gdg')
 })
 
-const loop = ['programming', 'mavericks', 'technocrats', 'gdg', 'entropy', 'events', 'projects', 'team', 'resources']
+const loop = ['programming', 'mavericks', 'technocrats', 'gdg', 'entropy', 'events', 'projects', 'team', 'resources', 'writeups']
 
 for (const width of [1440, 320]) {
-  test(`the pole strip is a window on a loop of all nine pages at ${width}px`, async ({ page }) => {
+  test(`the pole strip is a window on a loop of all ten pages at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
     const reach = width === 320 ? 1 : 2
