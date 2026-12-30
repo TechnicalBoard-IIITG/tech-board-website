@@ -20,7 +20,7 @@ const place = ([x, y]: number[]) => `translate(${x}px, ${y}px)`
 export function PartShapes() {
   const paper = '#f1f0ea'
   const ink = '#16285a'
-  return <svg className="shapes" width="0" height="0" aria-hidden="true"><defs>
+  return <svg style={{ position: 'absolute' }} width="0" height="0" aria-hidden="true"><defs>
     <g id="p-head" stroke={ink} strokeWidth="4" strokeLinejoin="round" fill="currentColor"><path d="M34 -50V-86" fill="none" /><circle cx="34" cy="-92" r="8" /><rect x="-94" y="-22" width="18" height="44" rx="6" /><rect x="76" y="-22" width="18" height="44" rx="6" /><path d="M-78 -30Q-78 -54 -54 -54H54Q78 -54 78 -30V30Q78 52 56 52H-56Q-78 52 -78 30z" /><rect x="-58" y="-26" width="116" height="48" rx="24" fill={ink} /></g>
     <g id="p-core" stroke={ink} strokeWidth="4" strokeLinejoin="round" fill="currentColor"><rect x="-24" y="-98" width="48" height="24" /><path d="M-92 -62Q-92 -80 -74 -80H74Q92 -80 92 -62L80 78H-80z" /><circle r="40" cy="4" fill={paper} /><circle r="7" cy="18" fill={ink} /><path d="M-14 6Q0 -8 14 6M-25 -5Q0 -28 25 -5" fill="none" strokeWidth="5" strokeLinecap="round" /><path d="M-76 -60h20M56 -60h20" strokeLinecap="round" /></g>
     <g id="p-chain" stroke={ink} strokeWidth="4" fill="currentColor"><rect x="-92" y="-17" width="50" height="34" rx="17" /><rect x="-80" y="-6" width="26" height="12" rx="6" fill={paper} /><rect x="-25" y="-17" width="50" height="34" rx="17" /><rect x="-13" y="-6" width="26" height="12" rx="6" fill={paper} /><rect x="42" y="-17" width="50" height="34" rx="17" /><rect x="54" y="-6" width="26" height="12" rx="6" fill={paper} /><rect x="-49" y="-6" width="32" height="12" rx="6" /><rect x="17" y="-6" width="32" height="12" rx="6" /></g>

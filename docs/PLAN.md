@@ -24,7 +24,7 @@
 - [x] Remove the hero tagline and refresh the design and previews.
 
 ## 6. Site identity
-- [x] Add a Technical Board monogram to the home link and browser tab. Check both layouts and update the editable design.
+- [x] Add a Technical Board monogram to the home link and browser tab. Check both layouts.
 
 ## 7. Scroll motion
 - [x] Remove the event section and its navigation link. Keep event history in the terminal. Give each club its own cable and update the design.
@@ -124,7 +124,7 @@ Tahoor can extend the motion with the optional network diagram or ambient sound.
 [Issue 17](https://github.com/TechnicalBoard-IIITG/tech-board-website/issues/17) on `feat/hero-plug-resources`. **Status: untested.** Tests and the README screenshot come last. No PR yet.
 
 - [x] Remove OpenPencil: the design file and every mention of it. Git history is unchanged.
-- [ ] Remove the dark strip across the top of Resources. Next: open it with motion on at 1911px and find what shows through.
+- [x] Remove the dark strip across the top of Resources. An empty drawing shared with Technocrats took up a line above the page. Only Resources had it.
 - [ ] Remove the stray wires on Team. Next: delete `#people .line` and check the other pages.
 - [ ] Homepage pole further left, clubs on its left wire, board pages on its right wire, no link nodes on phones. Next: move the pole to x = 900 in `src/app/page.tsx`.
 - [ ] Smooth scroll for jump links on every page. Next: `scroll-behavior` in `src/clubs/club.css`.
