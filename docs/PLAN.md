@@ -80,7 +80,8 @@
 - [x] Rename `judge.ts`, which clashed with `Judge.tsx` and broke the build on Windows.
 - [x] Verify both builds and the browser tests. 114 of 115 passed in the full run. The homepage reveal test missed its two-second animation window once, then passed six repeats. Two servers sharing one database took 300 simultaneous requests and filled exactly 20 of 20 places. Checked the form by keyboard, on desktop and at 390px and 320px.
 - [ ] Check registration against a hosted Turso database and complete independent review.
-- [ ] Decide whether registration needs verified institute sign-in, and how long to keep student lists.
+- [x] Registration needs verified institute sign-in. See section 25.
+- [ ] Decide how long to keep student lists.
 
 ## 16. Section heights and club poles
 - [x] Size every section by its content. This replaces the one-screen sections from step 12. Drawings that must stay in view keep a limit, listed in the [animation guide](ANIMATIONS.md#section-sizing).
@@ -206,4 +207,4 @@ GitHub Pages only previews the frontend, and hosting is decided later. There the
 
 - [x] A login at the top right of the homepage and every board page, using the Google sign-in from section 22. It returns to the page it was pressed on.
 - [x] Signed in, it shows the student's name, email and a sign-out.
-- [ ] Decide whether event registration should use it too.
+- [x] Event registration only through a logged-in account. The email comes from Google, never from the form.

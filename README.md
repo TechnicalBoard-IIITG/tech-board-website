@@ -31,7 +31,7 @@ Open `http://localhost:3001/admin`. Saves appear on the next page load, and earl
 
 ## Event registration
 
-In `/admin`, open Events and set an event's Registration to Open. You can also set the number of places and a closing time. The events page then shows a form asking for a name and an `@iiitg.ac.in` email. Signed-in editors see and remove registrations at `/admin/registrations`. The static preview has no registration. See the [API notes](docs/API.md) for the rules and limits.
+In `/admin`, open Events and set an event's Registration to Open. You can also set the number of places and a closing time. The events page then shows a form to students logged in with an `@iiitg.ac.in` Google account, which needs [Google sign-in](docs/BACKEND.md#set-up-google-sign-in). Signed-in editors see and remove registrations at `/admin/registrations`. The static preview has no registration. See the [API notes](docs/API.md) for the rules and limits.
 
 ## Write-ups and messages
 

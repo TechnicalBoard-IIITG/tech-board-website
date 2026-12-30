@@ -6,8 +6,8 @@ The site runs in one of two ways. The [backend guide](BACKEND.md) explains the p
 | --- | --- | --- |
 | Pages | All | All |
 | `/admin` editing | No | Yes |
-| Event registration, messages | No | Yes |
-| Student login, write-ups | No | With [Google sign-in](#turn-on-student-login) |
+| Messages to the board | No | Yes |
+| Student login, event registration, write-ups | No | With [Google sign-in](#turn-on-student-login) |
 | Run in the code editor | No | With a [runner](BACKEND.md#start-the-runner) |
 | Content | [Built-in defaults](../src/content/defaults.ts) | Database |
 | Build | `pnpm build` | `pnpm build:server` |
@@ -39,7 +39,7 @@ GitHub Actions tests every merge to `main`, then publishes the [public preview](
 | `ADMIN_PASSWORD` | Always | 12 characters or more. Generate one with `openssl rand -base64 18`. |
 | `DATABASE_URL` | On Vercel | `libsql://…` for Turso. A server defaults to the file `data/site.db`. |
 | `DATABASE_AUTH_TOKEN` | With Turso | The database token. |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SITE_URL` | For student login | See [Turn on student login](#turn-on-student-login). Without all three, the login button is hidden and sending write-ups stays off. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SITE_URL` | For student login | See [Turn on student login](#turn-on-student-login). Without all three, the login button is hidden, and event registration and sending write-ups stay off. |
 | `COMPILER_URL`, `COMPILER_KEY` | For Run | The address and key of the [compiler runner](BACKEND.md#start-the-runner). Without both, Run stays off. |
 
 Everyone who edits shares the one password. Keep it in the board's password manager and never in Git, chat or a pull request.
@@ -177,7 +177,7 @@ sudo systemctl restart techboard
 
 ## Turn on student login
 
-The same for both options. It gives students the login button and lets them send write-ups. Only `@iiitg.ac.in` accounts get in.
+The same for both options. It gives students the login button and lets them register for events and send write-ups. Only `@iiitg.ac.in` accounts get in.
 
 1. Make sure the site already opens over HTTPS at its final address.
 2. Create a Google client with the steps in the [backend guide](BACKEND.md#set-up-google-sign-in). The redirect address must match exactly, with no slash at the end:
@@ -193,7 +193,7 @@ The same for both options. It gives students the login button and lets them send
 4. Redeploy on Vercel, or run `sudo systemctl restart techboard`.
 5. Open the homepage. The student login button is at the top. Log in with an institute account, then try a personal one, which must be refused.
 
-If the address changes later, update `SITE_URL` and the redirect address in Google together. A login lasts 2 hours. Event registration does not need it, so an email there is not proof of who registered.
+If the address changes later, update `SITE_URL` and the redirect address in Google together. A login lasts 2 hours. Do this before opening registration for a real event, because nobody can register without it.
 
 ## Compiler runner
 
@@ -203,7 +203,7 @@ Optional for both options. Vercel cannot host it, because it needs Docker. Use a
 
 - [ ] Sign in at `/admin`, change one line, save, and see it on the site.
 - [ ] Restore the earlier version from “Earlier versions”.
-- [ ] Open registration for a test event, register from a phone, then delete the list at `/admin/registrations`.
+- [ ] Open registration for a test event, log in and register from a phone, then delete the list at `/admin/registrations`.
 - [ ] Replace “To be announced” with confirmed names, dates and links. Fill in projects and photos.
 - [ ] Open every page on a phone and a laptop.
 - [ ] Send a test message from `/team` and find it at `/admin/messages`.

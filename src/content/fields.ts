@@ -2,7 +2,7 @@ import { months, subjects, topics } from './index'
 
 // One description of the content drives both the admin form and validation.
 
-export type Text = { type: 'text', label: string, hint?: string, long?: boolean, optional?: boolean, max?: number, hidden?: boolean, format?: 'url' | 'email' | 'student' | 'year' | 'count' | 'time' }
+export type Text = { type: 'text', label: string, hint?: string, long?: boolean, optional?: boolean, max?: number, hidden?: boolean, format?: 'url' | 'email' | 'year' | 'count' | 'time' }
 export type Choice = { type: 'choice', label: string, options: readonly string[] }
 export type List = { type: 'list', label: string, hint?: string, item: string, of: Field, min?: number, max: number }
 export type Group = { type: 'group', label: string, hint?: string, fields: Record<string, Field> }
@@ -164,7 +164,6 @@ export const contentFields = group('Website content', {
 export const registrationFields = group('Registration', {
   event: text('Event'),
   name: text('Name'),
-  email: text('Institute email', { format: 'student' }),
 })
 
 // What visitors can send. The labels and hints appear in /admin too.
@@ -214,7 +213,6 @@ function checkText(field: Text, value: string) {
   if (field.format === 'year' && !/^20\d\d$/.test(value)) return 'Enter a year such as 2027.'
   if (field.format === 'count' && !/^[1-9]\d{0,3}$/.test(value)) return 'Enter a number from 1 to 9999.'
   if (field.format === 'time' && !(/^20\d\d-\d\d-\d\dT\d\d:\d\d$/.test(value) && Date.parse(value))) return 'Enter a date and time.'
-  if (field.format === 'student' && !/^[a-z0-9._-]+@iiitg\.ac\.in$/.test(value)) return 'Use your institute email, ending in @iiitg.ac.in.'
   if (field.format === 'email' && !/^[^\s@<>"?&]+@[^\s@<>"?&]+\.[^\s@<>"?&]+$/.test(value)) return 'Enter an email address.'
   if (field.format === 'url' && !isWeb(value)) return 'Enter a full address starting with https://'
   return ''

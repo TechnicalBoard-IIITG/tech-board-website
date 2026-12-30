@@ -10,7 +10,7 @@ How the server side works, how to run it on your own machine, and how to test it
 - Keeps the messages people send to the board or a club, for editors to read at `/admin/messages`.
 - Runs programs written in the editor on `/programming`, inside a separate locked-down container.
 
-It does not send email, so editors answer messages from their own. It also does not verify that an email belongs to its sender, have separate editor accounts, or store any code people run.
+It does not send email, so editors answer messages from their own. It also does not verify the email on a message to the board, have separate editor accounts, or store any code people run.
 
 ## How it connects
 
@@ -30,7 +30,7 @@ One codebase makes two builds. Files ending in `.server.ts` or `.server.tsx` exi
 | --- | --- | --- |
 | Result | Plain files in `out/`, for GitHub Pages | A Node server in `.next-server/` |
 | Text | Built in, from `src/content/defaults.ts` | Latest save in the database |
-| `/admin`, registration, Run | No | Yes. Run also needs a runner. |
+| `/admin`, registration, Run | No | Yes. Registration also needs [Google sign-in](#set-up-google-sign-in), and Run needs a runner. |
 | Contact and write-up forms | Shown, with sending off and the reason beside the button | Yes. Write-ups also need [Google sign-in](#set-up-google-sign-in). |
 | One page for each article | No | Yes |
 
@@ -39,8 +39,8 @@ One codebase makes two builds. Files ending in `.server.ts` or `.server.tsx` exi
 **Someone opens a page.** `getContent()` reads the newest save. If the database cannot be reached, the page shows the built-in text and the server logs “Could not read saved content”.
 
 **A student registers.**
-1. The form on `/events` posts `event`, `name` and `email` to `/api/registrations`.
-2. The route checks that the request came from this site, the fields are valid and the event is open.
+1. The student logs in with an `@iiitg.ac.in` Google account. The form on `/events` then posts `event` and `name` to `/api/registrations`.
+2. The route checks that the request came from this site, the student is logged in, the fields are valid and the event is open.
 3. One database transaction adds the student only if a place is left.
 4. Registering twice keeps one place. Once the event is full, everyone is told so, with a note that an earlier place is safe.
 
@@ -50,7 +50,7 @@ One codebase makes two builds. Files ending in `.server.ts` or `.server.tsx` exi
 
 **An editor opens `/admin/registrations`.** The page lists students by event and can remove one or a whole list. A list stays reachable after its event is removed from the site.
 
-**A student logs in.** The button at the top of the homepage and board pages goes to Google and comes back to the same page. It then shows the student's name, with a way to sign out. Only write-ups need it so far. The button is left out of the static site and of a live server without Google's settings. `pnpm dev:server` shows it anyway and says what is missing.
+**A student logs in.** The button at the top of the homepage and board pages goes to Google and comes back to the same page. It then shows the student's name, with a way to sign out. Registering for an event and sending a write-up need it. The button is left out of the static site and of a live server without Google's settings. `pnpm dev:server` shows it anyway and says what is missing.
 
 **A student sends a write-up.**
 1. The student signs in with an `@iiitg.ac.in` Google account. What they typed before that stays in the browser tab.
@@ -94,8 +94,8 @@ Put these in `.env.local` for local work. Never commit it.
 | `DATABASE_AUTH_TOKEN` | With Turso | The database token. |
 | `COMPILER_URL` | For Run | Where the runner listens, such as `http://127.0.0.1:5050`. |
 | `COMPILER_KEY` | For Run | The same key as in `runner/.env`. |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | For write-ups | From [Google Cloud](#set-up-google-sign-in). Changing the secret signs students out. |
-| `SITE_URL` | For write-ups | The address people use, such as `https://board.example`. HTTPS, except on `localhost`. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | For registration and write-ups | From [Google Cloud](#set-up-google-sign-in). Changing the secret signs students out. |
+| `SITE_URL` | For registration and write-ups | The address people use, such as `https://board.example`. HTTPS, except on `localhost`. |
 | `SITE_MODE` | On Vercel | `server`. The scripts set it for you elsewhere. |
 | `INSECURE_COOKIES` | Tests only | `1` lets sign-in work over plain HTTP. Never set it on a real site. |
 | `NEXT_PUBLIC_BASE_PATH` | GitHub Pages | The folder the site is served from. |
@@ -105,7 +105,7 @@ Put these in `.env.local` for local work. Never commit it.
 - Browsers send their origin with every write, and the routes refuse other sites.
 - The sign-in limit trusts the last address in `X-Forwarded-For`, so the server must sit behind a proxy that sets it.
 - The database and its backups hold student names and emails. Limit who can open them, delete a list when its event is over, and delete old backups too.
-- The contact and write-up forms each say what is kept and why. Write-ups sent before Google sign-in was added show an email someone typed, not a verified one. Emails appear only in `/admin`. The query behind the public pages never reads them.
+- The contact and write-up forms each say what is kept and why. Write-ups and registrations sent before Google sign-in was added show an email someone typed, not a verified one. Emails appear only in `/admin`. The query behind the public pages never reads them.
 - An article is plain text with a few marks. `src/board/Article.tsx` turns it into React elements, so HTML shows as text, and only http and https links become links.
 - Students sign in with the authorization code flow, with state, nonce and PKCE. The server checks the token's signature, issuer, audience, expiry and nonce. It then needs a verified email, and both the token's `hd` and the email's domain to be exactly `iiitg.ac.in`. Subdomains are refused.
 - The student cookie lasts 2 hours and has its own name and key, so it never opens `/admin`. Google's tokens are not kept. The limit uses Google's account number, which stays the same when an email changes.
@@ -149,9 +149,9 @@ You need Git, [Node 24](https://nodejs.org/en/download) and pnpm. Docker is only
 2. **Add settings.** Copy `.env.example` to `.env.local` and set `ADMIN_PASSWORD`.
 3. **Start it.** `pnpm dev:server`, then open `http://localhost:3001/admin` and sign in.
 4. **Create an event.** In `/admin`, open Events, add one in this month or later, set Registration to Open and Places to 2, then save.
-5. **Register.** Open `http://localhost:3001/events` and register with any `@iiitg.ac.in` address.
+5. **Register.** [Set up Google sign-in](#set-up-google-sign-in), open `http://localhost:3001/events`, log in and register. Without the setup, the form says registration is off.
 6. **Check the rules.**
-   - The same address again: still accepted, still one row at `/admin/registrations`.
+   - The same account again: still accepted, still one row at `/admin/registrations`.
    - A second address: accepted. A third: refused, because the event is full.
    - Set Registration to Closed and save: the form is gone.
 
@@ -177,7 +177,7 @@ Both builds must exist first. The tests use their own ports, password and an emp
 
 ## Set up Google sign-in
 
-Without this, there is no student login and `/writeups` shows the form with sending off. Someone with an `@iiitg.ac.in` account does this once in the [Google Cloud console](https://console.cloud.google.com):
+Without this, there is no student login, nobody can register for events, and `/writeups` shows the form with sending off. Someone with an `@iiitg.ac.in` account does this once in the [Google Cloud console](https://console.cloud.google.com):
 
 1. Create a project, inside the institute's organization if you can.
 2. Open **Google Auth Platform** and fill in the app name and contact emails.
@@ -281,7 +281,7 @@ It runs every language and a set of hostile programs, and stops if the limits ar
 
 ## Known limits
 
-- Emails are not verified.
+- The email on a message to the board is typed in and not verified. Registrations and write-ups use the Google account's.
 - The sign-in pause, form limit, run limit and run queue are counted inside one server process. Several processes each keep their own count.
 - Pressing Run does not stop when someone leaves the page. The program ends by itself within its limits.
 - The runner is proven on Docker Desktop for Windows only, and never behind HTTPS on another machine. The Linux and macOS steps here have not been run. See the [plan](PLAN.md) for what is still unchecked.

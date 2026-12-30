@@ -3,7 +3,7 @@ import { cookies } from 'next/headers'
 import { cookie, equal } from './admin/session'
 import { base, boardPages, boardPath, homePath, type BoardPageId } from './content'
 
-// Google sign-in for students. It has its own cookie and key, so it never opens /admin.
+// Google sign-in for students, needed to register for events and send write-ups. It has its own cookie and key, so it never opens /admin.
 // Endpoints: https://accounts.google.com/.well-known/openid-configuration
 const domain = 'iiitg.ac.in'
 const hours = 2
@@ -35,6 +35,8 @@ const open = (part = '') => JSON.parse(Buffer.from(part, 'base64url').toString()
 function ending(from: string, problem: Problem | null) {
   const query = problem ? '?signin=' + problem : ''
   if (from === 'home') return homePath + query
+  // Problems show beside the login at the top of the page.
+  if (from === 'register') return boardPath('events') + (query || '#register')
   if (boardPages.includes(from as BoardPageId)) return boardPath(from as BoardPageId) + query
   return `${boardPath('writeups')}${query}#join`
 }
