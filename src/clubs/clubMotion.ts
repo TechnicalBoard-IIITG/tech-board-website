@@ -161,53 +161,119 @@ function projects() {
     .from('.feet', { opacity: 1, duration: 0.3 }, 0)
 }
 
-// Each group's data comes down the wire, turns into the group and lands on its rows.
+// Each group arrives as 0s and 1s. They run along its wire, drop down their column and
+// turn into the characters of the real text, which is only transparent until then.
 function resources() {
   board()
-  const aisles = all('.aisle')
   const rows = (aisle: Element) => [...aisle.querySelectorAll<HTMLElement>('li')]
-  const deliveries: gsap.core.Timeline[] = []
+  const aisles = all('.aisle')
+  const running = new Set<() => void>()
 
-  function deliver(aisle: Element) {
-    const { left, top } = aisle.getBoundingClientRect()
+  function deliver(aisle: HTMLElement) {
+    const list = aisle.querySelector('ul')
+    if (!list) return
     const wire = -parseFloat(getComputedStyle(aisle, '::before').left)
-    const delivery = gsap.timeline()
-    deliveries.push(delivery)
-    rows(aisle).forEach((row, i) => {
-      const code = row.querySelector('span')!
-      const at = code.getBoundingClientRect()
-      const bit = document.createElement('span')
-      bit.className = 'bit'
-      bit.ariaHidden = 'true'
-      bit.textContent = code.textContent
-      aisle.append(bit)
-      const start = i * .09
-      delivery.fromTo(bit, { x: -wire, xPercent: -50, y: -420 }, { y: -11, duration: .45, ease: 'none' }, start)
-        .to(bit, { x: at.left - left, xPercent: 0, duration: .22, ease: 'none' })
-        .to(bit, { y: at.top - top, duration: .18, ease: 'none' })
-        .to(row, { '--cover': 0, duration: .4, ease: 'steps(20)' })
-        .set(bit, { display: 'none' }, '<')
+    const { left, top, width } = aisle.getBoundingClientRect()
+    const height = list.getBoundingClientRect().bottom - top
+    const canvas = document.createElement('canvas')
+    const pen = canvas.getContext('2d')
+    if (!pen) return rows(aisle).forEach(show)
+    const sharp = Math.min(devicePixelRatio, 2)
+    canvas.className = 'rain'
+    canvas.ariaHidden = 'true'
+    canvas.width = (width + wire) * sharp
+    canvas.height = height * sharp
+    canvas.style.cssText = `left: ${-wire}px; width: ${width + wire}px; height: ${height}px`
+    pen.scale(sharp, sharp)
+
+    const range = document.createRange()
+    const bits = rows(aisle).flatMap((row, i) => {
+      const texts = document.createTreeWalker(row, NodeFilter.SHOW_TEXT)
+      const found = []
+      while (texts.nextNode()) {
+        const text = texts.currentNode as Text
+        const { fontWeight, fontSize, fontFamily, color } = getComputedStyle(text.parentElement!)
+        const font = `${fontWeight} ${fontSize} ${fontFamily}`
+        pen.font = font
+        const rise = pen.measureText('0').fontBoundingBoxAscent
+        for (let j = 0; j < text.length; j++) {
+          if (!text.data[j].trim()) continue
+          range.setStart(text, j)
+          range.setEnd(text, j + 1)
+          const at = range.getBoundingClientRect()
+          const drop = i * .16 + Math.random() * .55 + .3
+          found.push({ char: text.data[j], font, color, x: at.left - left + wire, y: at.top - top + rise, drop, land: drop + .45, settle: drop + .6 + Math.random() * .3 })
+        }
+      }
+      return found
     })
+    aisle.append(canvas)
+
+    const clock = { now: 0 }
+    const draw = () => {
+      const { now } = clock
+      pen.clearRect(0, 0, width + wire, height)
+      for (const bit of bits) {
+        const digit = Math.random() < .5 ? '0' : '1'
+        pen.font = bit.font
+        if (now >= bit.settle) {
+          pen.fillStyle = bit.color
+          pen.fillText(bit.char, bit.x, bit.y)
+        } else if (now >= bit.land) {
+          pen.fillStyle = '#f0899a'
+          pen.fillText(digit, bit.x, bit.y)
+        } else if (now >= bit.drop) {
+          // A short tail follows each digit down.
+          for (const [behind, colour] of [[.1, '#4a3548'], [.05, '#8f5468'], [0, '#f0899a']] as const) {
+            const fall = Math.max(0, (now - behind - bit.drop) / .45)
+            pen.fillStyle = colour
+            pen.fillText(digit, bit.x, 18 + (bit.y - 18) * fall ** 1.6)
+          }
+        } else if (now >= bit.drop - .3) {
+          // Along the wire, in steps so the digits stay readable.
+          pen.fillStyle = '#f0899a'
+          pen.fillText(digit, Math.round(bit.x * (now - bit.drop + .3) / .3 / 10) * 10, 18)
+        }
+      }
+    }
+    const finish = () => {
+      if (!running.delete(finish)) return
+      fall.kill()
+      canvas.remove()
+      rows(aisle).forEach(show)
+    }
+    const end = Math.max(...bits.map(({ settle }) => settle)) + .05
+    const fall = gsap.to(clock, { now: end, duration: end, ease: 'none', onUpdate: draw, onComplete: finish })
+    running.add(finish)
     // The keyboard never waits.
-    aisle.addEventListener('focusin', () => delivery.progress(1), { once: true })
+    aisle.addEventListener('focusin', finish, { once: true })
   }
 
-  // Not a ScrollTrigger: a search moves the groups, and none may stay covered.
+  const show = (row: HTMLElement) => { row.style.removeProperty('opacity') }
+  const finishAll = () => running.forEach(finish => finish())
+  // Not a ScrollTrigger: a search moves the groups, and none may stay hidden.
   const watch = new IntersectionObserver(entries => {
     for (const { isIntersecting, target } of entries) if (isIntersecting) {
       watch.unobserve(target)
-      deliver(target)
+      deliver(target as HTMLElement)
     }
-  }, { rootMargin: '0px 0px -8%' })
+  }, { rootMargin: '0px 0px -20%' })
   for (const aisle of aisles) {
-    gsap.set(rows(aisle), { '--cover': 1 })
+    rows(aisle).forEach(row => { row.style.opacity = '0' })
     watch.observe(aisle)
   }
+  // A search or a new window size moves the text, so whatever is still falling lands.
+  const form = document.querySelector('#stock form')!
+  form.addEventListener('input', finishAll)
+  form.addEventListener('click', finishAll)
+  window.addEventListener('resize', finishAll)
   return () => {
     watch.disconnect()
-    for (const delivery of deliveries) delivery.kill()
-    document.querySelectorAll('.bit').forEach(bit => bit.remove())
-    aisles.flatMap(rows).forEach(row => row.style.removeProperty('--cover'))
+    finishAll()
+    form.removeEventListener('input', finishAll)
+    form.removeEventListener('click', finishAll)
+    window.removeEventListener('resize', finishAll)
+    aisles.flatMap(rows).forEach(show)
   }
 }
 

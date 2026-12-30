@@ -286,16 +286,15 @@ body { background: #17131f }
 .aisle { position: relative; display: flex; flex-wrap: wrap; gap: 28px clamp(28px, 5vw, 80px); padding: clamp(28px, 3.4vw, 48px) 0 clamp(36px, 4.4vw, 64px); scroll-margin-top: 12px }
 .aisle::before { content: ""; position: absolute; top: 0; left: calc(var(--out) * -1); right: 0; height: 2px; background: #6d637f }
 .goods { flex: 1.25 1 min(440px, 100%); min-width: 0 }
-.board .aisle h3 { margin-bottom: 18px; color: var(--rose); font: 400 clamp(26px, 2.8vw, 40px)/1.25 var(--display); letter-spacing: .06em }
+.board .aisle h3 { position: relative; z-index: 2; margin-bottom: 18px; color: var(--rose); font: 400 clamp(26px, 2.8vw, 40px)/1.25 var(--display); letter-spacing: .06em }
 .aisle h3 span { color: #b9b1c6 }
 .aisle ul { display: grid; gap: 4px }
 .aisle li { position: relative; display: flex; gap: 14px; padding: 10px 0; font-size: 17px; line-height: 1.45 }
 .aisle li > span { flex: 0 0 2.6ch; color: #b9b1c6 }
 .aisle li > div { min-width: 0 }
 .aisle li p { max-width: 56ch; color: #cdc6d8; font-size: 16px }
-/* Lifted by clubMotion as the data lands. The words under it can always be used. */
-.aisle li::after { content: ""; position: absolute; inset: 0; background: var(--ink); transform: scaleX(var(--cover, 0)); transform-origin: 100% 0; pointer-events: none }
-.bit { position: absolute; top: 0; left: 0; z-index: 1; padding: 0 5px; background: var(--rose); color: var(--ink); font-size: 14px; font-weight: 600; line-height: 22px; pointer-events: none }
+/* The falling 0s and 1s from clubMotion. */
+.rain { position: absolute; top: 0; z-index: 1; pointer-events: none }
 .back { display: inline-flex; align-items: center; min-height: 44px; margin-top: 12px }
 .art { position: relative; flex: 1 1 320px; min-width: 0; max-width: 620px; margin-top: clamp(0px, 1vw, 12px) }
 .art::before { content: ""; position: absolute; bottom: 100%; left: 18%; right: 18%; height: clamp(28px, 4.4vw, 60px); border: solid #6d637f; border-width: 0 2px }
