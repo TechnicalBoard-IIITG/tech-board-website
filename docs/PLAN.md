@@ -121,9 +121,9 @@ Tahoor can extend the motion with the optional network diagram or ambient sound.
 
 ## 19. Hero, plug and Resources fixes
 
-[Issue 17](https://github.com/TechnicalBoard-IIITG/tech-board-website/issues/17) on `feat/hero-plug-resources`. **Status: untested.** Tests and the README screenshot come last. No PR yet.
+[Issue 17](https://github.com/TechnicalBoard-IIITG/tech-board-website/issues/17) on `feat/hero-plug-resources`. **Status: done and tested.** No PR yet.
 
-- [x] Remove OpenPencil: the design file and every mention of it. Git history is unchanged.
+- [x] Remove the old design file and every mention of its editor. Git history is unchanged.
 - [x] Remove the dark strip across the top of Resources. An empty drawing shared with Technocrats took up a line above the page. Only Resources had it.
 - [x] Remove the stray wires on Team. A footer rule had also caught them, which pushed them off centre. The same rule stretched the wire at the top of Technocrats, now fixed. No other page has wires that stop in mid-air.
 - [x] Homepage pole further left, clubs on its left wire, board pages on its right wire, with matching gaps. At 48rem and below the nodes are gone and the title is larger. The list under "on the wire" and the club sections reach all nine pages there.
@@ -132,4 +132,4 @@ Tahoor can extend the motion with the optional network diagram or ambient sound.
 - [x] GDG plug starts 70 units outside the socket, lines up as it nears the hole and goes in behind the socket's front edge. Let go early and it slides back out.
 - [x] Useful Resources pictures, one per group: growth of common algorithms, an LED circuit, overfitting, where Git keeps work and how to read a contest problem.
 - [x] Resources text built from 0s and 1s that run along each group's wire, fall down their column and turn into the text.
-- [ ] Update the tests, run them all, then refresh `docs/home-preview.png`.
+- [x] Update the tests, run them all, then refresh `docs/home-preview.png`. All 146 pass on Windows. The home, layout and board page tests (81) also pass in a Linux container. Known limit: a link on Programming clicked within about 0.05 seconds of the page opening can stop short of its section.
