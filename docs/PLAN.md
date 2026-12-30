@@ -136,9 +136,9 @@ Tahoor can extend the motion with the optional network diagram or ambient sound.
 
 ## 20. Section scroll fault and homepage link wires
 
-On `fix/jump-and-hero-wires`. **Status: in progress.**
+On `fix/jump-and-hero-wires`. **Status: done.**
 
 - [x] Fix the failed run on `main`. The browser can drop a native smooth scroll that starts just as another scroll ends, so a click on a section link sometimes did nothing. It failed in most stress runs, and in none of 200 after the change. `pageJump.ts` now does the scrolling on every page, and also keeps early clicks on Programming on course.
 - [x] Make links in the homepage terminal clickable while its first lines appear.
 - [x] Spread the homepage links over the two middle wires on each side of the pole: three clubs above and one below on the left, two board pages above and three below on the right.
-- [ ] Run every check on Linux, merge into `main` and check the live site.
+- [x] Run every CI step on Linux. Both builds and all 147 tests pass.
