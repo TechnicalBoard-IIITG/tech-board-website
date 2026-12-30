@@ -129,7 +129,7 @@ Tahoor can extend the motion with the optional network diagram or ambient sound.
 - [x] Homepage pole further left, clubs on its left wire, board pages on its right wire, with matching gaps. At 48rem and below the nodes are gone and the title is larger. The list under "on the wire" and the club sections reach all nine pages there.
 - [x] Smooth scroll for links within every page. Instant with reduced motion, and focus and the address still come from the browser.
 - [x] Link home at the end of pages looks like "next on the wire".
-- [ ] GDG plug starts outside the socket and goes in behind its front edge. Next: `src/clubs/LineIn.tsx` and `src/clubs/gdg.css`.
+- [x] GDG plug starts 70 units outside the socket, lines up as it nears the hole and goes in behind the socket's front edge. Let go early and it slides back out.
 - [ ] Useful Resources pictures. Next: replace the drawings in `src/board/ClubArt.tsx`.
 - [ ] Resources text built from falling 0s and 1s. Next: `resources()` in `src/clubs/clubMotion.ts`.
 - [ ] Update the tests, run them all, then refresh `docs/home-preview.png`.

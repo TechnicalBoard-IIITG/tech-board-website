@@ -83,11 +83,9 @@ function mavericks() {
 
 function gdg() {
   gsap.from('.cards > div', { y: 90, rotation: i => [-4, 3, -3][i], opacity: 0, stagger: 0.12, duration: 0.8, ease: 'back.out(1.3)', scrollTrigger: enter(document.querySelector('.cards')!) })
-  // Scrolling pushes the plug home. It meets the socket at the end.
+  // Scrolling brings the plug up to the socket, and it stops just outside.
   const line = document.querySelector('.line-in')!
   gsap.fromTo('.plug', { xPercent: -55 }, { xPercent: 0, ease: 'none', scrollTrigger: scrub(line, 'top 100%', 'top 60%') })
-  // Each half on its own, or the near side could not stay above the plug.
-  gsap.fromTo('.ring svg', { scale: 1 }, { keyframes: { scale: [1, 1.25, 1] }, duration: 0.4, scrollTrigger: enter(line, 60) })
 }
 
 // The strip first shows the poles around the last page, then rolls to this one.
