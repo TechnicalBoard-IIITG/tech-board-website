@@ -156,7 +156,7 @@ GitHub Pages only previews the frontend, and hosting is decided later. There the
 - [x] Table `writeups`. A student sends a title, name, email, topic, summary and either a link or an article. It waits until an editor publishes it.
 - [x] Article text is plain text with a few marks: headings, lists, bold, code and links. React draws it, so HTML in it shows as text. Only http and https links work.
 - [x] `/writeups` in the board's style: sheets pegged to a wire. An empty wire says so. `/writeups/<id>` shows one article, in the server build only.
-- [x] A tenth stop on the wire after Resources, plus the board menu, the homepage list and the terminal. The homepage pole keeps its nine links, because its wires are full.
+- [x] A tenth stop on the wire after Resources, plus the board menu, the homepage list and the terminal. The homepage pole has it too, last on the upper right wire, so that side holds three above and three below.
 - [x] `/admin/writeups`: edit, publish, reject, unpublish, delete.
 
 **Contact**

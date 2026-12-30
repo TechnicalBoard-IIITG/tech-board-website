@@ -39,7 +39,7 @@ const gap = 128
 const linkWires = [
   { wire: [[0, 172], [430, 262], [816, 250]], first: 464, count: 3 },
   { wire: [[0, 208], [470, 352], [896, 322]], first: 656, count: 1 },
-  { wire: [[1440, 222], [1220, 268], [984, 250]], first: 1096, count: 2 },
+  { wire: [[1440, 222], [1220, 268], [984, 250]], first: 1096, count: 3 },
   { wire: [[1440, 300], [1180, 350], [904, 322]], first: 1032, count: 3 },
 ]
 const curve = ([a, b, c]: number[][]) => `M${a}Q${b} ${c}`
@@ -107,8 +107,9 @@ function Cables({ content }: Props) {
   // Clubs hang left of the pole and board pages right of it. site.css hides them on phones.
   const links = [
     ...clubList(content).map(({ id, name, short }) => ({ href: clubPath(id), name, short })),
-    // The wires are full, so write-ups are linked from everywhere else.
-    ...boardPages.filter(id => id !== 'writeups').map(id => ({ href: boardPath(id), name: undefined, short: id })),
+    // Write-ups takes the last place on the upper wire, after Entropy and Events.
+    ...(['entropy', 'events', 'writeups', 'projects', 'team', 'resources'] as const)
+      .map(id => ({ href: boardPath(id), name: undefined, short: pageName(id) })),
   ]
   return <div className="cables">
     {linkWires.map(({ wire, first, count }) => {

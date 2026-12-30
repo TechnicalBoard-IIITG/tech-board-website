@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test'
 
-// Write-ups are linked everywhere but the full homepage wires.
-const boardIds = ['entropy', 'events', 'projects', 'team', 'resources']
+// In the order they hang on the homepage wires.
+const boardIds = ['entropy', 'events', 'writeups', 'projects', 'team', 'resources']
+const boardNames = boardIds.map(id => id === 'writeups' ? 'write-ups' : id)
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
@@ -101,19 +102,19 @@ for (const width of [390, 1440]) {
         // No room for them here. The list and the club sections have every page.
         for (const dot of await dots.all()) await expect(dot).toBeHidden()
         const ways = await page.locator('.pages a, #clubs .enter').evaluateAll(all => all.map(el => el.checkVisibility() && el.getAttribute('href')))
-        expect(ways.sort()).toEqual(['programming', 'mavericks', 'technocrats', 'gdg', ...boardIds, 'writeups'].map(id => '/' + id).sort())
+        expect(ways.sort()).toEqual(['programming', 'mavericks', 'technocrats', 'gdg', ...boardIds].map(id => '/' + id).sort())
         return
       }
       const shaft = (await page.locator('[data-layer="street"]').boundingBox())!
       const pole = shaft.x + shaft.width * 900 / 1440
       const middles = await dots.evaluateAll(all => all.map(el => el.getBoundingClientRect().x + 22))
-      expect(middles.map(x => x < pole)).toEqual([...Array(4).fill(true), ...Array(5).fill(false)])
-      // Three clubs and two board pages on the upper wires, the others on the wires below.
+      expect(middles.map(x => x < pole)).toEqual([...Array(4).fill(true), ...Array(6).fill(false)])
+      // Three clubs and three board pages on the upper wires, the others on the wires below.
       const heights = await dots.evaluateAll(all => all.map(el => el.getBoundingClientRect().y))
-      const lower = [3, 6, 7, 8]
+      const lower = [3, 7, 8, 9]
       const upper = heights.filter((_, i) => !lower.includes(i))
       expect(Math.min(...lower.map(i => heights[i])) - Math.max(...upper)).toBeGreaterThan(40)
-      await expect(dots).toHaveText(['Programming', 'Mavericks', 'Technocrats', 'GDG on Campus', ...boardIds])
+      await expect(dots).toHaveText(['Programming', 'Mavericks', 'Technocrats', 'GDG on Campus', ...boardNames])
       expect(await dots.evaluateAll(all => all.map(el => el.getAttribute('href')))).toEqual(
         ['programming', 'mavericks', 'technocrats', 'gdg', ...boardIds].map(id => '/' + id))
       for (const dot of await dots.all()) await expect(dot).toBeInViewport({ ratio: 1 })
@@ -168,7 +169,7 @@ for (const width of [800, 1440, 1920]) {
       const pole = document.querySelector('[data-layer="pole"]')!
       return { x: end.x, y: end.y, above: Boolean(svg.compareDocumentPosition(pole) & Node.DOCUMENT_POSITION_FOLLOWING) }
     }))
-    expect(ends).toHaveLength(9)
+    expect(ends).toHaveLength(10)
     const shaft = 4
     for (const { x, y, above } of ends) {
       expect(above).toBe(true)
@@ -197,8 +198,8 @@ test('hover and keyboard focus light the wire from a dot to the pole', async ({ 
   await expect(wire).toHaveCSS('opacity', '1')
   await page.mouse.move(0, 600)
   await expect(wire).toHaveCSS('opacity', '0')
-  // Skip link, four clubs, Entropy, Events, Projects.
-  for (let i = 0; i < 8; i++) await page.keyboard.press('Tab')
+  // Skip link, four clubs, Entropy, Events, Write-ups, Projects.
+  for (let i = 0; i < 9; i++) await page.keyboard.press('Tab')
   await expect(dot).toBeFocused()
   await expect(wire).toHaveCSS('opacity', '1')
   await page.keyboard.press('Enter')
@@ -258,7 +259,7 @@ test('campus entrance shows content immediately with reduced motion', async ({ p
   expect(distance).toBeLessThan(4)
 })
 
-test('keyboard navigation reaches the main content and all nine pages', async ({ page }) => {
+test('keyboard navigation reaches the main content and all ten pages', async ({ page }) => {
   await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused()
   await page.keyboard.press('Enter')
@@ -274,7 +275,7 @@ test('keyboard navigation reaches the main content and all nine pages', async ({
 })
 
 test('the diamond and the name of every pole link open its page', async ({ page }) => {
-  const titles = { programming: 'Programming', mavericks: 'Mavericks', technocrats: 'Technocrats', gdg: 'GDG', entropy: 'Entropy', events: 'Events', projects: 'Projects', team: 'Team', resources: 'Resources' }
+  const titles = { programming: 'Programming', mavericks: 'Mavericks', technocrats: 'Technocrats', gdg: 'GDG', entropy: 'Entropy', events: 'Events', projects: 'Projects', team: 'Team', resources: 'Resources', writeups: 'Write-ups' }
   for (const [id, title] of Object.entries(titles)) {
     for (const part of ['', ' span']) {
       await page.goto('/')
@@ -725,13 +726,13 @@ for (const width of [320, 390, 768, 800]) {
       await page.evaluate(() => document.fonts.ready)
       const nodes = page.locator('.connection')
       const boxes = []
-      for (const name of ['Programming Club', 'Mavericks, the Machine Learning Society', 'Technocrats', 'GDG on Campus', ...boardIds]) {
+      for (const name of ['Programming Club', 'Mavericks, the Machine Learning Society', 'Technocrats', 'GDG on Campus', ...boardNames]) {
         const node = page.getByRole('banner').getByRole('link', { name, exact: true })
         const box = (await node.boundingBox())!
         expect(box.x).toBeGreaterThanOrEqual(0)
         boxes.push({ x: box.x + box.width / 2, y: box.y + box.height / 2 })
       }
-      await expect(nodes).toHaveCount(9)
+      await expect(nodes).toHaveCount(10)
       for (const [i, a] of boxes.entries()) {
         for (const b of boxes.slice(i + 1)) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(44)
       }
