@@ -351,8 +351,6 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
   left: 50%;
   translate: -50%;
   width: max-content;
-  /* "GDG on Campus" takes two lines, so neighbours keep apart on small screens. */
-  max-width: 7.2em;
   color: var(--ink);
   font-size: clamp(.75rem, 1.2vw, .875rem);
   font-weight: 600;
@@ -370,7 +368,7 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
 }
 .connection:is(:hover, :focus-visible) + svg { opacity: 1 }
 @media (prefers-reduced-motion: no-preference) {
-  /* Current always runs along both wires to the pole. Hover lights the wire from there on. */
+  /* Current always runs along the link wires to the pole. Hover lights the wire from there on. */
   .current { opacity: 1 !important }
   .current path { stroke-dasharray: 4 21; animation: signal 1.8s linear infinite }
   article:target h3 { animation: arrival .65s ease-out }

@@ -60,6 +60,8 @@ for (const width of [390, 1440]) {
         const [start, ...samples] = await positions.jsonValue()
         const end = await page.evaluate(() => scrollY)
         expect(samples.some(y => y > start + 2 && y < end - 2), id).toBe(true)
+        // It never shows the destination first and then goes back.
+        expect(samples, id).toEqual(samples.toSorted((a, b) => a - b))
         await positions.dispose()
       }
     })
@@ -107,6 +109,11 @@ for (const width of [390, 1440]) {
       const pole = shaft.x + shaft.width * 900 / 1440
       const middles = await dots.evaluateAll(all => all.map(el => el.getBoundingClientRect().x + 22))
       expect(middles.map(x => x < pole)).toEqual([...Array(4).fill(true), ...Array(5).fill(false)])
+      // Three clubs and two board pages on the upper wires, the others on the wires below.
+      const heights = await dots.evaluateAll(all => all.map(el => el.getBoundingClientRect().y))
+      const lower = [3, 6, 7, 8]
+      const upper = heights.filter((_, i) => !lower.includes(i))
+      expect(Math.min(...lower.map(i => heights[i])) - Math.max(...upper)).toBeGreaterThan(40)
       await expect(dots).toHaveText(['Programming', 'Mavericks', 'Technocrats', 'GDG on Campus', ...boardIds])
       expect(await dots.evaluateAll(all => all.map(el => el.getAttribute('href')))).toEqual(
         ['#programming', '#mavericks', '#technocrats', '#gdg', ...boardIds.map(id => '/' + id)])
@@ -125,7 +132,7 @@ for (const width of [390, 1440]) {
         visible: getComputedStyle(cable).opacity === '1',
         offset: getComputedStyle(cable.querySelector('path')!).strokeDashoffset,
       })))
-      await expect(page.locator('.current')).toHaveCount(2)
+      await expect(page.locator('.current')).toHaveCount(4)
       // Long enough to rule out a one-off entrance.
       await page.waitForTimeout(4000)
       const later = await flow()
@@ -222,6 +229,14 @@ test('nothing in the campus sky collides at any width', async ({ page }) => {
       const hits = things.flatMap((a, i) => things.slice(i + 1).filter(b =>
         Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left) > 0 &&
         Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top) > 0).map(b => a.name + ' and ' + b.name))
+      const wires = [...document.querySelectorAll<SVGPathElement>('[data-layer="street"] > g path')].flatMap(wire =>
+        Array.from({ length: 1501 }, (_, i) => wire.getPointAtLength(wire.getTotalLength() * i / 1500).matrixTransform(wire.getScreenCTM()!)))
+      // The second crossarm.
+      const arm = { left: shaft.x + shaft.width * 798 / 1440, right: shaft.x + shaft.width * 1002 / 1440, top: shaft.y + shaft.height * 259 / 957, bottom: shaft.y + shaft.height * 267 / 957 }
+      for (const { name, box } of [...labels, ...all('.welcome > *')]) {
+        if (box.left < arm.right && box.right > arm.left && box.top < arm.bottom && box.bottom > arm.top) hits.push(name + ' and the crossarm')
+        if (wires.some(({ x, y }) => x > box.left && x < box.right && y > box.top && y < box.bottom)) hits.push(name + ' and a wire')
+      }
       return { hits, offscreen: labels.filter(({ box }) => box.left < 0 || box.right > innerWidth).map(({ name }) => name) }
     })
     expect(hits, `${width}px`).toEqual([])
@@ -424,7 +439,8 @@ test.describe('homepage motion', () => {
 
   for (const id of ['programming', 'mavericks']) {
     test(`club anchor #${id} settles artwork, copy and dividers for following clubs`, async ({ page }) => {
-      await page.setViewportSize(id === 'mavericks' ? { width: 900, height: 600 } : { width: 390, height: 720 })
+      // Low enough that the last club stays out of view once the page has come to rest.
+      await page.setViewportSize(id === 'mavericks' ? { width: 900, height: 460 } : { width: 390, height: 720 })
       const destination = page.locator('#' + id)
       const articles = page.locator(`#${id}, #${id} ~ article`)
       const originalArt = await articles.locator('pre').allTextContents()

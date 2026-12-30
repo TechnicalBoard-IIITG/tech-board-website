@@ -121,7 +121,7 @@ Tahoor can extend the motion with the optional network diagram or ambient sound.
 
 ## 19. Hero, plug and Resources fixes
 
-[Issue 17](https://github.com/TechnicalBoard-IIITG/tech-board-website/issues/17) on `feat/hero-plug-resources`. **Status: done and tested.** No PR yet.
+[Issue 17](https://github.com/TechnicalBoard-IIITG/tech-board-website/issues/17) on `feat/hero-plug-resources`. **Status: merged in PR 18.** Section 20 fixes a scroll fault it brought to light.
 
 - [x] Remove the old design file and every mention of its editor. Git history is unchanged.
 - [x] Remove the dark strip across the top of Resources. An empty drawing shared with Technocrats took up a line above the page. Only Resources had it.
@@ -132,4 +132,13 @@ Tahoor can extend the motion with the optional network diagram or ambient sound.
 - [x] GDG plug starts 70 units outside the socket, lines up as it nears the hole and goes in behind the socket's front edge. Let go early and it slides back out.
 - [x] Useful Resources pictures, one per group: growth of common algorithms, an LED circuit, overfitting, where Git keeps work and how to read a contest problem.
 - [x] Resources text built from 0s and 1s that run along each group's wire, fall down their column and turn into the text.
-- [x] Update the tests, run them all, then refresh `docs/home-preview.png`. All 146 pass on Windows. The home, layout and board page tests (81) also pass in a Linux container. Known limit: a link on Programming clicked within about 0.05 seconds of the page opening can stop short of its section.
+- [x] Update the tests, run them all, then refresh `docs/home-preview.png`. All 146 pass on Windows. The home, layout and board page tests (81) also pass in a Linux container.
+
+## 20. Section scroll fault and homepage link wires
+
+On `fix/jump-and-hero-wires`. **Status: in progress.**
+
+- [x] Fix the failed run on `main`. The browser can drop a native smooth scroll that starts just as another scroll ends, so a click on a section link sometimes did nothing. It failed in most stress runs, and in none of 200 after the change. `pageJump.ts` now does the scrolling on every page, and also keeps early clicks on Programming on course.
+- [x] Make links in the homepage terminal clickable while its first lines appear.
+- [x] Spread the homepage links over the two middle wires on each side of the pole: three clubs above and one below on the left, two board pages above and three below on the right.
+- [ ] Run every check on Linux, merge into `main` and check the live site.
