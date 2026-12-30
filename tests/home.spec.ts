@@ -35,7 +35,8 @@ for (const width of [390, 1440]) {
       await expect(header.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 })
       await expect(header.getByRole('navigation')).toHaveCount(0)
       await expect(header.getByText(/enter the network/i)).toHaveCount(0)
-      const destinations = ['main', 'programming', 'mavericks', 'technocrats', 'gdg']
+      // Phones have no cable links.
+      const destinations = width === 390 ? ['main'] : ['main', 'programming', 'mavericks', 'technocrats', 'gdg']
       for (const id of destinations) {
         await page.goto('/')
         await page.evaluate(() => document.fonts.ready)
@@ -95,6 +96,17 @@ for (const width of [390, 1440]) {
 
     test('cable dots are named links on their wires, which carry current without hover', async ({ page }) => {
       const dots = page.locator('.connection')
+      if (width === 390) {
+        // No room for them here. The list and the club sections have every page.
+        for (const dot of await dots.all()) await expect(dot).toBeHidden()
+        const ways = await page.locator('.pages a, #clubs .enter').evaluateAll(all => all.map(el => el.checkVisibility() && el.getAttribute('href')))
+        expect(ways.sort()).toEqual(['programming', 'mavericks', 'technocrats', 'gdg', ...boardIds].map(id => '/' + id).sort())
+        return
+      }
+      const shaft = (await page.locator('[data-layer="street"]').boundingBox())!
+      const pole = shaft.x + shaft.width * 900 / 1440
+      const middles = await dots.evaluateAll(all => all.map(el => el.getBoundingClientRect().x + 22))
+      expect(middles.map(x => x < pole)).toEqual([...Array(4).fill(true), ...Array(5).fill(false)])
       await expect(dots).toHaveText(['Programming', 'Mavericks', 'Technocrats', 'GDG on Campus', ...boardIds])
       expect(await dots.evaluateAll(all => all.map(el => el.getAttribute('href')))).toEqual(
         ['#programming', '#mavericks', '#technocrats', '#gdg', ...boardIds.map(id => '/' + id)])
@@ -137,7 +149,7 @@ test('entry links are capitalized and lead to their pages', async ({ page }) => 
   expect(await links.evaluateAll(all => all.map(el => el.getAttribute('href')))).toEqual(['/programming', '/mavericks', '/technocrats', '/gdg', '/entropy'])
 })
 
-for (const width of [390, 1440, 1920]) {
+for (const width of [800, 1440, 1920]) {
   test(`cable signals end behind the pole at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -189,7 +201,7 @@ test('hover and keyboard focus light the wire from a dot to the pole', async ({ 
 
 test('nothing in the campus sky collides at any width', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  for (const width of [320, 360, 390, 430, 600, 672, 680, 768, 900, 1024, 1280, 1440, 1920]) {
+  for (const width of [320, 360, 390, 430, 600, 672, 680, 768, 769, 900, 1023, 1024, 1025, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 })
     await page.evaluate(() => document.fonts.ready)
     const { hits, offscreen } = await page.evaluate(() => {
@@ -206,7 +218,7 @@ test('nothing in the campus sky collides at any width', async ({ page }) => {
         ...all('#pole > path:nth-child(2)'),
       ].filter(({ box }) => box.left < innerWidth)
       const shaft = document.querySelector('[data-layer="street"]')!.getBoundingClientRect()
-      things.push({ name: 'shaft', box: new DOMRect(shaft.x + shaft.width * 987 / 1440, shaft.y + shaft.height * .14, shaft.width * 26 / 1440, shaft.height * .7) })
+      things.push({ name: 'shaft', box: new DOMRect(shaft.x + shaft.width * 887 / 1440, shaft.y + shaft.height * .14, shaft.width * 26 / 1440, shaft.height * .7) })
       const hits = things.flatMap((a, i) => things.slice(i + 1).filter(b =>
         Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left) > 0 &&
         Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top) > 0).map(b => a.name + ' and ' + b.name))
@@ -662,11 +674,12 @@ for (const width of [320, 390, 768, 1440]) {
   })
 }
 
-for (const width of [320, 390, 768]) {
+for (const width of [320, 390, 768, 800]) {
   test.describe(`touch layout at ${width}px`, () => {
     test.use({ viewport: { width, height: 850 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' })
 
-    test('cable dots stay clear of each other', async ({ page }) => {
+    test('cable dots stay clear of each other, or give way on phones', async ({ page }) => {
+      if (width <= 768) return expect(page.getByRole('banner').getByRole('link')).toHaveCount(2)
       await page.evaluate(() => document.fonts.ready)
       const nodes = page.locator('.connection')
       const boxes = []

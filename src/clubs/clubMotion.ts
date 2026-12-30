@@ -1,6 +1,6 @@
 'use client'
 
-import { useLayoutEffect } from 'react'
+import { useEffect, useLayoutEffect } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SplitText } from 'gsap/SplitText'
@@ -20,7 +20,7 @@ const all = (selector: string) => gsap.utils.toArray<HTMLElement>(selector)
 function programming() {
   // The sheet is still sliding out when positions are first measured.
   document.querySelector('.sheet')!.addEventListener('animationend', event => {
-    if ((event as AnimationEvent).animationName === 'feed') ScrollTrigger.refresh()
+    if ((event as AnimationEvent).animationName === 'feed') refresh()
   })
 
   // Everything after the first page is printed a character column at a time.
@@ -83,11 +83,9 @@ function mavericks() {
 
 function gdg() {
   gsap.from('.cards > div', { y: 90, rotation: i => [-4, 3, -3][i], opacity: 0, stagger: 0.12, duration: 0.8, ease: 'back.out(1.3)', scrollTrigger: enter(document.querySelector('.cards')!) })
-  // Scrolling pushes the plug home. It meets the socket at the end.
+  // Scrolling brings the plug up to the socket, and it stops just outside.
   const line = document.querySelector('.line-in')!
   gsap.fromTo('.plug', { xPercent: -55 }, { xPercent: 0, ease: 'none', scrollTrigger: scrub(line, 'top 100%', 'top 60%') })
-  // Each half on its own, or the near side could not stay above the plug.
-  gsap.fromTo('.ring svg', { scale: 1 }, { keyframes: { scale: [1, 1.25, 1] }, duration: 0.4, scrollTrigger: enter(line, 60) })
 }
 
 // The strip first shows the poles around the last page, then rolls to this one.
@@ -163,66 +161,152 @@ function projects() {
     .from('.feet', { opacity: 1, duration: 0.3 }, 0)
 }
 
-// Each group's data comes down the wire, turns into the group and lands on its rows.
+// Each group arrives as 0s and 1s. They run along its wire, drop down their column and
+// turn into the characters of the real text, which is only transparent until then.
 function resources() {
   board()
-  const aisles = all('.aisle')
   const rows = (aisle: Element) => [...aisle.querySelectorAll<HTMLElement>('li')]
-  const deliveries: gsap.core.Timeline[] = []
+  const aisles = all('.aisle')
+  const running = new Set<() => void>()
 
-  function deliver(aisle: Element) {
-    const { left, top } = aisle.getBoundingClientRect()
+  function deliver(aisle: HTMLElement) {
+    const list = aisle.querySelector('ul')
+    if (!list) return
     const wire = -parseFloat(getComputedStyle(aisle, '::before').left)
-    const delivery = gsap.timeline()
-    deliveries.push(delivery)
-    rows(aisle).forEach((row, i) => {
-      const code = row.querySelector('span')!
-      const at = code.getBoundingClientRect()
-      const bit = document.createElement('span')
-      bit.className = 'bit'
-      bit.ariaHidden = 'true'
-      bit.textContent = code.textContent
-      aisle.append(bit)
-      const start = i * .09
-      delivery.fromTo(bit, { x: -wire, xPercent: -50, y: -420 }, { y: -11, duration: .45, ease: 'none' }, start)
-        .to(bit, { x: at.left - left, xPercent: 0, duration: .22, ease: 'none' })
-        .to(bit, { y: at.top - top, duration: .18, ease: 'none' })
-        .to(row, { '--cover': 0, duration: .4, ease: 'steps(20)' })
-        .set(bit, { display: 'none' }, '<')
+    const { left, top, width } = aisle.getBoundingClientRect()
+    const height = list.getBoundingClientRect().bottom - top
+    const canvas = document.createElement('canvas')
+    const pen = canvas.getContext('2d')
+    if (!pen) return rows(aisle).forEach(show)
+    const sharp = Math.min(devicePixelRatio, 2)
+    canvas.className = 'rain'
+    canvas.ariaHidden = 'true'
+    canvas.width = (width + wire) * sharp
+    canvas.height = height * sharp
+    canvas.style.cssText = `left: ${-wire}px; width: ${width + wire}px; height: ${height}px`
+    pen.scale(sharp, sharp)
+
+    const range = document.createRange()
+    const bits = rows(aisle).flatMap((row, i) => {
+      const texts = document.createTreeWalker(row, NodeFilter.SHOW_TEXT)
+      const found = []
+      while (texts.nextNode()) {
+        const text = texts.currentNode as Text
+        const { fontWeight, fontSize, fontFamily, color } = getComputedStyle(text.parentElement!)
+        const font = `${fontWeight} ${fontSize} ${fontFamily}`
+        pen.font = font
+        const rise = pen.measureText('0').fontBoundingBoxAscent
+        for (let j = 0; j < text.length; j++) {
+          if (!text.data[j].trim()) continue
+          range.setStart(text, j)
+          range.setEnd(text, j + 1)
+          const at = range.getBoundingClientRect()
+          const drop = i * .16 + Math.random() * .55 + .3
+          found.push({ char: text.data[j], font, color, x: at.left - left + wire, y: at.top - top + rise, drop, land: drop + .45, settle: drop + .6 + Math.random() * .3 })
+        }
+      }
+      return found
     })
+    aisle.append(canvas)
+
+    const clock = { now: 0 }
+    const draw = () => {
+      const { now } = clock
+      pen.clearRect(0, 0, width + wire, height)
+      for (const bit of bits) {
+        const digit = Math.random() < .5 ? '0' : '1'
+        pen.font = bit.font
+        if (now >= bit.settle) {
+          pen.fillStyle = bit.color
+          pen.fillText(bit.char, bit.x, bit.y)
+        } else if (now >= bit.land) {
+          pen.fillStyle = '#f0899a'
+          pen.fillText(digit, bit.x, bit.y)
+        } else if (now >= bit.drop) {
+          // A short tail follows each digit down.
+          for (const [behind, colour] of [[.1, '#4a3548'], [.05, '#8f5468'], [0, '#f0899a']] as const) {
+            const fall = Math.max(0, (now - behind - bit.drop) / .45)
+            pen.fillStyle = colour
+            pen.fillText(digit, bit.x, 18 + (bit.y - 18) * fall ** 1.6)
+          }
+        } else if (now >= bit.drop - .3) {
+          // Along the wire, in steps so the digits stay readable.
+          pen.fillStyle = '#f0899a'
+          pen.fillText(digit, Math.round(bit.x * (now - bit.drop + .3) / .3 / 10) * 10, 18)
+        }
+      }
+    }
+    const finish = () => {
+      if (!running.delete(finish)) return
+      fall.kill()
+      canvas.remove()
+      rows(aisle).forEach(show)
+    }
+    const end = Math.max(...bits.map(({ settle }) => settle)) + .05
+    const fall = gsap.to(clock, { now: end, duration: end, ease: 'none', onUpdate: draw, onComplete: finish })
+    running.add(finish)
     // The keyboard never waits.
-    aisle.addEventListener('focusin', () => delivery.progress(1), { once: true })
+    aisle.addEventListener('focusin', finish, { once: true })
   }
 
-  // Not a ScrollTrigger: a search moves the groups, and none may stay covered.
+  const show = (row: HTMLElement) => { row.style.removeProperty('opacity') }
+  const finishAll = () => running.forEach(finish => finish())
+  // Not a ScrollTrigger: a search moves the groups, and none may stay hidden.
   const watch = new IntersectionObserver(entries => {
     for (const { isIntersecting, target } of entries) if (isIntersecting) {
       watch.unobserve(target)
-      deliver(target)
+      deliver(target as HTMLElement)
     }
-  }, { rootMargin: '0px 0px -8%' })
+  }, { rootMargin: '0px 0px -20%' })
   for (const aisle of aisles) {
-    gsap.set(rows(aisle), { '--cover': 1 })
+    rows(aisle).forEach(row => { row.style.opacity = '0' })
     watch.observe(aisle)
   }
+  // A search or a new window size moves the text, so whatever is still falling lands.
+  const form = document.querySelector('#stock form')!
+  form.addEventListener('input', finishAll)
+  form.addEventListener('click', finishAll)
+  window.addEventListener('resize', finishAll)
   return () => {
     watch.disconnect()
-    for (const delivery of deliveries) delivery.kill()
-    document.querySelectorAll('.bit').forEach(bit => bit.remove())
-    aisles.flatMap(rows).forEach(row => row.style.removeProperty('--cover'))
+    finishAll()
+    form.removeEventListener('input', finishAll)
+    form.removeEventListener('click', finishAll)
+    window.removeEventListener('resize', finishAll)
+    aisles.flatMap(rows).forEach(show)
   }
 }
 
 const motions: Record<PageId, () => void | (() => void)> = { entropy: board, events: board, projects, team: board, resources, programming, technocrats, mavericks, gdg }
 
+// Links within the page scroll there. The browser still does the jump, the focus and the address.
+let headed = { to: '', at: -Infinity }
+function glide({ target, timeStamp }: MouseEvent) {
+  const link = (target as Element).closest<HTMLAnchorElement>('a[href^="#"]')
+  if (!link) return
+  headed = { to: link.hash.slice(1), at: timeStamp }
+  document.documentElement.classList.add('glide')
+  setTimeout(() => document.documentElement.classList.remove('glide'), 100)
+}
+
+// Measuring again stops a scroll that has just begun, so set off again.
+function refresh() {
+  ScrollTrigger.refresh()
+  if (performance.now() - headed.at < 3000) document.getElementById(headed.to)?.scrollIntoView({ behavior: 'smooth' })
+}
+
 export function ClubMotion({ id }: { id: PageId }) {
+  useEffect(() => {
+    document.addEventListener('click', glide)
+    return () => document.removeEventListener('click', glide)
+  }, [])
   useLayoutEffect(() => {
     const media = gsap.matchMedia()
     media.add('(prefers-reduced-motion: no-preference)', () => {
       const stop = motions[id]()
       shared()
       let active = true
-      document.fonts.ready.then(() => { if (active) ScrollTrigger.refresh() })
+      document.fonts.ready.then(() => { if (active) refresh() })
       return () => {
         active = false
         stop?.()

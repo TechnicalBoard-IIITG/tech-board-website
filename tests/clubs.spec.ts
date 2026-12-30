@@ -116,6 +116,8 @@ for (const { id, title, external } of clubs) {
       await expect(page.locator('main')).toContainText('To be announced')
       expect(await page.locator('body').innerText()).not.toMatch(/\[[A-Z ,]+\]/)
       for (const link of await page.getByRole('navigation', { name: 'Main' }).locator('a[href^="#"]').all()) {
+        // From the top each time, not from the middle of the last scroll.
+        await page.goto('/' + id)
         await link.click()
         await expect(page.locator((await link.getAttribute('href'))!)).toBeInViewport()
       }
@@ -175,7 +177,7 @@ test.describe('without JavaScript', () => {
     for (const { id, title, next } of clubs) {
       await page.goto('/' + id)
       await expect(heading(page, title)).toBeVisible()
-      await expect(page.locator('.next')).toHaveAttribute('href', '/' + next)
+      await expect(page.locator('.next').first()).toHaveAttribute('href', '/' + next)
     }
   })
 })
@@ -389,23 +391,12 @@ const parts = (page: Page) => page.locator('.line-in').evaluate(el => {
     const { left, right, top, bottom } = el.querySelector(selector)!.getBoundingClientRect()
     return { left, right, x: (left + right) / 2, y: (top + bottom) / 2 }
   }
-  return { tip: box('.tip'), ring: box('.ring'), label: box('.socket > span:last-child') }
+  return { tip: box('.tip'), hole: box('.hole'), front: box('.front'), label: box('.socket > span:last-child') }
 })
-const collar = async (page: Page) => {
-  const { tip, ring } = await parts(page)
-  return ring.left - tip.left
-}
-// Through the ring, under its near side, clear of the words.
-const threaded = async (page: Page) => {
-  const { tip, ring, label } = await parts(page)
-  const over = await page.evaluate(([x, y]) => {
-    const top = (at: number) => document.elementsFromPoint(at, y).map(el => el.closest('.ring svg + svg') ? 'near' : el.closest('.head') ? 'plug' : el.closest('.ring') ? 'far' : '').filter((name, i, all) => name && name !== all[i - 1])
-    document.querySelector<HTMLElement>('.ring svg + svg')!.style.pointerEvents = 'auto'
-    const order = top(x)
-    document.querySelector<HTMLElement>('.ring svg + svg')!.style.pointerEvents = ''
-    return order
-  }, [ring.x + (ring.right - ring.x) * .66, ring.y])
-  return tip.left < ring.left && tip.right > ring.right && tip.right < label.left && Math.abs(tip.y - ring.y) < 2 && over[0] === 'near' && over[1] === 'plug'
+// How much of the tip is in the hole. Below zero, the plug is still outside.
+const inside = async (page: Page) => {
+  const { tip, hole } = await parts(page)
+  return (tip.right - hole.left) / (tip.right - tip.left)
 }
 
 for (const touch of [false, true]) {
@@ -416,10 +407,10 @@ for (const touch of [false, true]) {
     await page.route(/^https:/, route => { visits.push(route.request().url()) })
     await page.goto('/gdg')
     await page.locator('.line-in').evaluate(el => el.scrollIntoView({ block: 'center' }))
-    await expect.poll(() => threaded(page)).toBe(true)
     // The scroll has settled once two readings agree.
     await page.waitForTimeout(600)
     const home = (await parts(page)).tip
+    expect(await inside(page)).toBeLessThan(-.3)
     const cdp = await context.newCDPSession(page)
     const send = (type: 'Start' | 'Move' | 'End', x = 0, y = 0) =>
       cdp.send('Input.dispatchTouchEvent', { type: `touch${type}`, touchPoints: type === 'End' ? [] : [{ x, y }] })
@@ -441,10 +432,24 @@ for (const touch of [false, true]) {
     expect(visits).toEqual([])
     expect(await page.evaluate(() => scrollY)).toBe(scroll)
 
-    // Put back in the socket, it connects once.
+    // Barely in, it slides back out. The part past the middle of the hole is out of sight.
+    const { tip, hole } = await parts(page)
+    const gap = hole.left - tip.right
     await down(grip.x, grip.y)
-    await move(grip.x - 70, grip.y - 110)
-    await move(grip.x + 6, grip.y + 4)
+    await move(grip.x + gap + 25, grip.y + 30)
+    const entered = await parts(page)
+    expect(Math.abs(entered.tip.y - entered.hole.y)).toBeLessThan(1)
+    expect(await page.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)!.closest('.front')), [entered.front.left + 3, entered.tip.y])).toBe(true)
+    await up()
+    await expect.poll(async () => Math.abs((await parts(page)).tip.x - home.x)).toBeLessThan(1)
+    expect(visits).toEqual([])
+
+    // Pushed in, it stops at the collar, clear of the words, and connects once.
+    await down(grip.x, grip.y)
+    await move(grip.x + 600, grip.y + 40)
+    expect(await inside(page)).toBeCloseTo(1, 1)
+    const full = await parts(page)
+    expect(full.front.left).toBeLessThan(full.tip.right)
     await up()
     await expect.poll(() => visits.length).toBe(1)
     await page.waitForTimeout(900)
@@ -467,17 +472,14 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
       await expect.poll(() => visits.length).toBe(1)
     } else {
       await expect.poll(() => page.locator('.plug').evaluate(el => new DOMMatrix(getComputedStyle(el).transform).e)).toBe(0)
-      // The tip already shows past the ring. Connecting takes it up to the collar.
-      expect(await collar(page)).toBeGreaterThan(30)
-      expect(await threaded(page)).toBe(true)
-      const left = await link.evaluate(async (el: HTMLElement) => {
+      expect(await inside(page)).toBeLessThan(-.3)
+      const seated = await link.evaluate(async (el: HTMLElement) => {
         for (let i = 0; i < 3; i++) el.click()
         await new Promise(resolve => setTimeout(resolve, 560))
-        const [tip, ring] = ['.tip', '.ring'].map(selector => el.querySelector(selector)!.getBoundingClientRect())
-        return ring.left - tip.left
+        const [tip, hole] = ['.tip', '.hole'].map(selector => el.querySelector(selector)!.getBoundingClientRect())
+        return (tip.right - hole.left) / tip.width
       })
-      expect(left).toBeGreaterThan(9)
-      expect(left).toBeLessThan(15)
+      expect(seated).toBeCloseTo(1, 1)
       await expect.poll(() => visits.length).toBe(1)
     }
     await page.waitForTimeout(900)
@@ -507,5 +509,21 @@ test('the switchboard connects each line', async ({ page }) => {
     await button.click()
     await expect(button).toHaveAttribute('aria-pressed', 'true')
     await expect(page.getByRole('status')).toContainText(title)
+  }
+})
+
+test('links within a page glide there and keep the address, or jump with reduced motion', async ({ page }) => {
+  for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    await page.emulateMedia({ reducedMotion })
+    await page.goto('/mavericks')
+    const first = await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Join' }).evaluate(async (link: HTMLElement) => {
+      link.click()
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      return document.querySelector('#join')!.getBoundingClientRect().top
+    })
+    if (reducedMotion === 'reduce') expect(Math.abs(first)).toBeLessThan(2)
+    else expect(first).toBeGreaterThan(500)
+    await expect(page).toHaveURL('/mavericks#join')
+    await expect.poll(() => page.locator('#join').evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2)
   }
 })

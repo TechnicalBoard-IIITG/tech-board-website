@@ -22,35 +22,41 @@ function Prompt({ command }: { command: string }) {
 // Back to front. site.css places each layer within the 1440 × 957 artwork.
 const layers = Object.entries({ sun, 'hills-far': farHills, 'hills-near': nearHills, city })
 
-// The rest of the scene is drawn in the same 1440 × 957 units. The pole stands at x = 1000.
-const wires = [
-  // Top crossarm, one wire per insulator.
-  'M0 92Q500 226 894 176Q1200 222 1440 174', 'M0 103Q520 238 944 176Q1220 230 1440 180',
-  'M0 119Q560 240 1054 176Q1260 222 1440 185', 'M0 133Q600 238 1106 176Q1290 216 1440 191',
-  // Second crossarm, then the bracket. Each ends beside the wire that carries links.
-  'M0 172Q480 290 916 250Q1220 308 1440 246', 'M1084 250Q1270 300 1440 254',
-  'M0 228Q560 376 990 363Q1230 380 1440 318', 'M1010 372Q1240 392 1440 324',
+// The rest of the scene is drawn in the same 1440 × 957 units. The pole stands at x = 900.
+const topWires = [
+  // One wire per insulator on the top crossarm, seen left and right of the pole.
+  [[0, 92], [450, 226], [794, 176], [1150, 222], [1440, 174]], [[0, 103], [470, 238], [844, 176], [1160, 230], [1440, 180]],
+  [[0, 119], [510, 240], [954, 176], [1190, 222], [1440, 185]], [[0, 133], [550, 238], [1006, 176], [1230, 216], [1440, 191]],
 ]
-// Wires with links on them: start, control and end at the pole.
-const clubWire = [[0, 188], [560, 318], [996, 279]]
-const pageWire = [[0, 262], [560, 414], [996, 370]]
+const wires = [
+  ...topWires.map(([a, b, c, d, e]) => `M${a}Q${b} ${c}Q${d} ${e}`),
+  // Second crossarm, then the bracket.
+  'M0 172Q430 290 816 250Q1160 284 1440 222', 'M984 250Q1220 290 1440 230', 'M0 228Q500 376 890 363', 'M0 262Q470 414 890 370',
+  'M910 372Q1180 452 1440 352', 'M910 366Q1180 436 1440 340',
+]
+// Wires with links on them: far end, control and end at the pole.
+const clubWire = [[0, 188], [470, 318], [896, 279]]
+const pageWire = [[1440, 268], [1180, 352], [904, 279]]
 const curve = ([a, b, c]: number[][]) => `M${a}Q${b} ${c}`
 
-// Where a wire is at x, and the stretch of it from there to the pole.
+// Where a wire is at x, and the stretch of it from there to its last point.
 function along([a, b, c]: number[][], x: number) {
   const bend = c[0] - 2 * b[0] + a[0]
   const slope = b[0] - a[0]
-  const t = (Math.sqrt(slope ** 2 - bend * (a[0] - x)) - slope) / bend
+  const t = (Math.sign(slope) * Math.sqrt(slope ** 2 - bend * (a[0] - x)) - slope) / bend
   const mix = (from: number[], to: number[]) => from.map((value, i) => +(value + (to[i] - value) * t).toFixed(2))
   const rest = mix(b, c)
   const point = mix(mix(a, b), rest)
   return { point, route: curve([point, rest, c]) }
 }
 
-const sittingBirds = [[1168, 200], [1196, 201], [1258, 203], [1318, 198], [430, 178], [456, 181]]
+const sittingBirds = [
+  ...[1088, 1116, 1196, 1290].map(x => along(topWires[0].slice(2), x).point),
+  ...[430, 456].map(x => along(topWires[2].slice(0, 3), x).point),
+]
 const flyingBirds = [
-  [1074, 414, .9], [1100, 398, .7], [1130, 414, 1.1], [1162, 402, .7], [1194, 418, 1.2], [1228, 403, .8],
-  [1262, 421, .8], [1300, 406, 1.2], [1340, 380, .8], [1354, 440, .7], [1388, 408, 1],
+  [1128, 440, .8], [1156, 452, 1.1], [1186, 438, .7], [1216, 450, 1.2], [1250, 436, .8], [1284, 448, 1],
+  [1318, 430, 1.2], [1352, 446, .8], [1384, 428, 1], [1410, 452, .7], [1326, 500, .9], [1368, 518, .7],
 ]
 
 function Birds() {
@@ -66,7 +72,7 @@ function Street() {
       {/* Only the rooftops and lamps come from the image. It has its own pole and wires, which are cut out. */}
       <clipPath id="rooftops"><path clipRule="evenodd" d="M0 591H1092V823H1204V591H1440V863H0Z
         M1036 591L938 741L955 761L968 756L977 742H1092V591Z M1204 591H1224L1309 703V729L1297 725L1204 620Z" /></clipPath>
-      <g id="pole">
+      <g id="pole" transform="translate(-100)">
         <path d="M929 194L994 255M1071 194L1006 255" strokeWidth="6" />
         <path d="M1028 194V559M1045 194V559" strokeWidth="2" />
         <path fill="var(--ink)" stroke="none" d="M993 133h14L1013 823H987zM876 185h248v9H876zM898 259h204v8H898zM970 365h60v7h-60z
@@ -85,7 +91,7 @@ function Street() {
 // The top of the pole again, above the signals so each one passes behind.
 function Pole() {
   return <svg data-layer="pole" viewBox="0 0 1440 957" preserveAspectRatio="none" aria-hidden="true">
-    <clipPath id="pole-top"><path d="M860 120H1140V420H860z" /></clipPath>
+    <clipPath id="pole-top"><path d="M760 120H1040V420H760z" /></clipPath>
     <use href="#pole" clipPath="url(#pole-top)" />
   </svg>
 }
@@ -93,17 +99,17 @@ function Pole() {
 type Props = { content: Content }
 
 function Cables({ content }: Props) {
-  // Both rows span the same 369 units.
+  // Clubs hang left of the pole and board pages right of it. site.css hides them on phones.
   const rows = [
-    { wire: clubWire, gap: 123, links: clubList(content).map(({ id, name, short }) => ({ href: '#' + id, name, short })) },
-    { wire: pageWire, gap: 92.25, links: boardPages.map(id => ({ href: boardPath(id), name: undefined, short: id })) },
+    { wire: clubWire, first: 501, gap: 108, links: clubList(content).map(({ id, name, short }) => ({ href: '#' + id, name, short })) },
+    { wire: pageWire, first: 990, gap: 96, links: boardPages.map(id => ({ href: boardPath(id), name: undefined, short: id })) },
   ]
   return <div className="cables">
-    {rows.map(({ wire, gap, links }) => {
-      const stops = links.map((link, i) => ({ ...link, ...along(wire, 565 + i * gap) }))
+    {rows.map(({ wire, first, gap, links }) => {
+      const stops = links.map((link, i) => ({ ...link, ...along(wire, first + i * gap) }))
       return <Fragment key={gap}>
         <svg className="current" viewBox="0 0 1440 957" preserveAspectRatio="none" aria-hidden="true">
-          <path d={stops[0].route} pathLength="100" />
+          <path d={stops[wire === clubWire ? 0 : links.length - 1].route} pathLength="100" />
         </svg>
         {stops.map(({ href, name, short, point: [x, y], route }) => <Fragment key={href}>
           <a className="connection" href={href} aria-label={name} style={{ left: x / 14.4 + '%', top: y / 9.57 + '%' }}>

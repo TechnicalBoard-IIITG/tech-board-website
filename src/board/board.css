@@ -212,13 +212,11 @@ body { background: #17131f }
 .team .stage { padding-bottom: 0; align-items: flex-end }
 .team .pitch { align-self: center }
 .team .pitch p { max-width: 36ch }
-#people { position: relative; box-sizing: border-box; overflow: hidden; padding: var(--pad) var(--edge) }
-#people .line { position: absolute; top: 0; left: 0; width: 100%; height: clamp(56px, 9svh, 90px) }
-#people > div { position: relative }
+#people { box-sizing: border-box; overflow: hidden; padding: calc(var(--pad) * .65) var(--edge) var(--pad) }
 .cameras { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 190px), 1fr)); gap: 22px clamp(14px, 2vw, 28px); margin-top: 32px }
 .cameras article { position: relative; padding-top: calc(var(--drop) * .5) }
 /* The wire each row hangs from. */
-.cameras article::before { content: ""; position: absolute; top: -12px; left: -40px; right: -40px; height: 2px; background: var(--ink) }
+.cameras article::before { content: ""; position: absolute; top: -12px; left: -100px; right: -100px; height: 2px; background: var(--ink) }
 .camera { position: relative; height: 100%; padding: 10px 10px 12px; border-radius: 14px; background: var(--ink); color: #ece8f0; transform-origin: 50% calc(var(--drop) * -.5 - 12px) }
 .camera > svg { position: absolute; bottom: calc(100% - 4px); left: calc(50% - 20px); width: 40px; height: calc(var(--drop) * .5 + 16px) }
 .portrait { height: clamp(110px, 12vw, 220px); display: grid; place-items: center; overflow: hidden; border-radius: 16px / 13px; background: var(--screen); color: #4d4860; font-size: 14px }
@@ -288,20 +286,19 @@ body { background: #17131f }
 .aisle { position: relative; display: flex; flex-wrap: wrap; gap: 28px clamp(28px, 5vw, 80px); padding: clamp(28px, 3.4vw, 48px) 0 clamp(36px, 4.4vw, 64px); scroll-margin-top: 12px }
 .aisle::before { content: ""; position: absolute; top: 0; left: calc(var(--out) * -1); right: 0; height: 2px; background: #6d637f }
 .goods { flex: 1.25 1 min(440px, 100%); min-width: 0 }
-.board .aisle h3 { margin-bottom: 18px; color: var(--rose); font: 400 clamp(26px, 2.8vw, 40px)/1.25 var(--display); letter-spacing: .06em }
+.board .aisle h3 { position: relative; z-index: 2; margin-bottom: 18px; color: var(--rose); font: 400 clamp(26px, 2.8vw, 40px)/1.25 var(--display); letter-spacing: .06em }
 .aisle h3 span { color: #b9b1c6 }
 .aisle ul { display: grid; gap: 4px }
 .aisle li { position: relative; display: flex; gap: 14px; padding: 10px 0; font-size: 17px; line-height: 1.45 }
 .aisle li > span { flex: 0 0 2.6ch; color: #b9b1c6 }
 .aisle li > div { min-width: 0 }
 .aisle li p { max-width: 56ch; color: #cdc6d8; font-size: 16px }
-/* Lifted by clubMotion as the data lands. The words under it can always be used. */
-.aisle li::after { content: ""; position: absolute; inset: 0; background: var(--ink); transform: scaleX(var(--cover, 0)); transform-origin: 100% 0; pointer-events: none }
-.bit { position: absolute; top: 0; left: 0; z-index: 1; padding: 0 5px; background: var(--rose); color: var(--ink); font-size: 14px; font-weight: 600; line-height: 22px; pointer-events: none }
+/* The falling 0s and 1s from clubMotion. */
+.rain { position: absolute; top: 0; z-index: 1; pointer-events: none }
 .back { display: inline-flex; align-items: center; min-height: 44px; margin-top: 12px }
-.art { position: relative; flex: 1 1 300px; min-width: 0; min-height: 260px; margin-top: clamp(0px, 1vw, 12px) }
+.art { position: relative; flex: 1 1 320px; min-width: 0; max-width: 620px; margin-top: clamp(0px, 1vw, 12px) }
 .art::before { content: ""; position: absolute; bottom: 100%; left: 18%; right: 18%; height: clamp(28px, 4.4vw, 60px); border: solid #6d637f; border-width: 0 2px }
-.art svg { position: absolute; inset: 0; display: block }
+.art svg { display: block; width: 100%; height: auto }
 .none { padding: 22px 0; border-top: 1px solid #453c55 }
 
 @media (min-width: 56.0625rem) {
@@ -342,7 +339,7 @@ body { background: #17131f }
   .board { --top: 112px }
   .masthead nav { gap: 0 12px; font-size: 14px }
   .floor .windows { gap: 20px 10px }
-  .art { min-height: 120px; flex-basis: 100% }
+  .art { flex-basis: 100% }
   .art::before { display: none }
   .windows figcaption, .windows figcaption span { font-size: 13px }
 }

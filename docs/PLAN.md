@@ -1,7 +1,7 @@
 # Homepage delivery
 
 ## 1. Design and implementation
-- [x] 1.1 Preserve skyline, textile border, poles, type and palette. Reopen editable OpenPencil design and verify text and artwork.
+- [x] 1.1 Preserve skyline, textile border, poles, type and palette.
 - [x] 1.2 Implement responsive navigation, interactive terminal, four club entries, Entropy, event log, Gymkhana directory and contacts. Match the PDF at 1440px. Keep all nine supplied destinations. Mark unknown information as pending.
 
 ## 2. Verification and release
@@ -15,7 +15,7 @@
 
 ## 4. Wired Campus
 - [x] 4.1 Move the heading into the skyline and link the four cable nodes to existing club articles. Keep the terminal and guide below the textile.
-- [x] 4.2 Check keyboard, touch, motion and responsive layouts. Update and reopen the editable design and complete independent review. All 17 Chromium checks passed. Verified phone and tablet label taps, keyboard focus and reduced motion. Compared the reopened Home.fig hero with the desktop route. [Desktop](home-preview.png) · [Phone](review-notes/wired-campus-390.png)
+- [x] 4.2 Check keyboard, touch, motion and responsive layouts. Complete independent review. All 17 Chromium checks passed. Verified phone and tablet label taps, keyboard focus and reduced motion. [Desktop](home-preview.png) · [Phone](review-notes/wired-campus-390.png)
 
 ## 5. Next.js and pnpm
 - [x] Move the homepage to the App Router and export static HTML with local artwork and fonts.
@@ -24,7 +24,7 @@
 - [x] Remove the hero tagline and refresh the design and previews.
 
 ## 6. Site identity
-- [x] Add a Technical Board monogram to the home link and browser tab. Check both layouts and update the editable design.
+- [x] Add a Technical Board monogram to the home link and browser tab. Check both layouts.
 
 ## 7. Scroll motion
 - [x] Remove the event section and its navigation link. Keep event history in the terminal. Give each club its own cable and update the design.
@@ -35,7 +35,6 @@
 - [x] Crop the phone artwork without distortion, remove the visible cable names on touch screens and enlarge touch targets. Checked 320px, 390px, 768px and 1440px.
 - [x] Flow the club ASCII from one drawing into the next.
 - [x] Restyle the terminal as a dark window with the woven border and built-in shortcuts. All 34 Chromium tests passed.
-- [x] Update the terminal in Home.fig.
 - [ ] Complete independent review and check on a physical phone.
 
 ## 9. Campus entrance and cable labels
@@ -44,11 +43,10 @@
 - [x] Tighten the Gymkhana directory, extend the wires to both edges, and center the board lists between masts beyond the guide.
 - [x] Extend the directory below the board lists, clear the headings during the pole rise, and settle subsequent club reveals on anchor navigation until scrolling above the destination.
 - [x] Verify the production build, all 44 Chromium tests, phone and desktop layouts, and local Firefox preview.
-- [x] Update and reopen Home.fig with the campus and Gymkhana layouts, editable labels and motion notes.
 
 ## 10. Campus hero controls
 - [x] Remove the top navigation, replace the entrance copy with a down arrow, and hide the cable buttons on phones while keeping the wires visible.
-- [x] Verify the production build and all 42 Chromium tests, and reopen the updated desktop and phone heroes in OpenPencil.
+- [x] Verify the production build and all 42 Chromium tests.
 - [x] Confirm GitHub About links to the existing Pages URL and check the deployment against main.
 
 ## 11. Campus hero spacing
@@ -60,7 +58,6 @@
 - [x] Join the homepage and four pages with one wire, a signal that crosses between documents and a shared footer. Cover links, controls, motion, reduced motion and 320px to 1440px layouts in [browser tests](../tests/clubs.spec.ts).
 - [x] Show the same unlabelled cable dots on phones and desktop, with current that always flows. Desktop shows the club name on hover or focus.
 - [x] Give every section its own screen. Desktop sections match the window from 1280 by 720 to 1920 by 1080, checked in [browser tests](../tests/fit.spec.ts). Phones start each section on a new screen and let long ones scroll.
-- [x] Add a named frame per club page to Home.fig.
 - [ ] Add the official GDG logo when the chapter supplies the file.
 - [ ] Complete independent review and check on a physical phone.
 
@@ -75,7 +72,6 @@
 - [x] Build Entropy, Events, Projects and Team from the supplied boards and redesign Resources as the vending machine. Checked in [browser tests](../tests/board.spec.ts).
 - [x] Fill Team from the coordinators and roles, Events from the event log and Projects from the admin. Leave unconfirmed events and projects out.
 - [ ] Add confirmed projects, photos, coordinators, event dates and Entropy sponsors.
-- [x] Add a named frame per board page to Home.fig.
 
 ## 15. Event registration
 - [x] Let editors open registration for an event, with optional places and closing time, in `/admin`. Older saves and the static export keep working.
@@ -85,13 +81,11 @@
 - [x] Verify both builds and the browser tests. 114 of 115 passed in the full run. The homepage reveal test missed its two-second animation window once, then passed six repeats. Two servers sharing one database took 300 simultaneous requests and filled exactly 20 of 20 places. Checked the form by keyboard, on desktop and at 390px and 320px.
 - [ ] Check registration against a hosted Turso database and complete independent review.
 - [ ] Decide whether registration needs verified institute sign-in, and how long to keep student lists.
-- [x] Add the registration section to Home.fig, in its own frame with sample text because no built-in event is open.
 
 ## 16. Section heights and club poles
 - [x] Size every section by its content. This replaces the one-screen sections from step 12. Drawings that must stay in view keep a limit, listed in the [animation guide](ANIMATIONS.md#section-sizing).
 - [x] Draw the club strip with the same poles as the Gymkhana directory, with wires clear of the crossarms, diamonds and names.
 - [x] Compare every route before and after at 390, 820, 1366, 1440 and 1920px, including a 1600px tall window. All 113 browser tests passed.
-- [x] Update the homepage frame in Home.fig to the new heights and pole strip.
 - [ ] Complete independent review and check on a physical phone.
 
 ## 17. Site navigation, artwork and interactions
@@ -104,7 +98,6 @@
 - [x] Add four switches that recolor the member sockets. Blue, red and green on with yellow off gives the Google colors.
 - [x] Seat the plug in its socket before “Join the chapter” opens the chapter page.
 - [x] Verify both builds and all 129 browser tests. Viewed the pages at 390, 1440 and 1920px.
-- [x] Update the matching frames in Home.fig, with editable copy over the page artwork. Reopened the file and compared all 12 frames with the built pages.
 - [ ] Complete independent review.
 - [ ] Check dragging on a physical phone.
 
@@ -120,9 +113,23 @@
 - [x] Verify both builds and all 141 browser tests, which use a labelled stand-in for the runner.
 - [x] Check the real runner on Docker Desktop with `runner/check.ts`. All nine languages ran, reported compile errors and reported crashes. It held against endless loops, memory and process bombs, floods of output, network access, reading secrets and 40 runs at once. Then ran all nine from the page in a browser.
 - [x] Follow the backend guide on Windows from a clean copy, up to registering, a full event, a closed event and a backup.
-- [x] Update every frame in Home.fig, including the new footer, editor and Resources groups. Compared all 12 page frames with the built pages, then saved and reopened the file.
 - [ ] Choose a separate virtual machine for the runner, and check it on Linux.
 - [ ] Complete independent review.
 
 ## Later
 Tahoor can extend the motion with the optional network diagram or ambient sound. Replace pending announcements and role contacts when supplied. Add future pages to the design and test plan in the same PR.
+
+## 19. Hero, plug and Resources fixes
+
+[Issue 17](https://github.com/TechnicalBoard-IIITG/tech-board-website/issues/17) on `feat/hero-plug-resources`. **Status: done and tested.** No PR yet.
+
+- [x] Remove the old design file and every mention of its editor. Git history is unchanged.
+- [x] Remove the dark strip across the top of Resources. An empty drawing shared with Technocrats took up a line above the page. Only Resources had it.
+- [x] Remove the stray wires on Team. A footer rule had also caught them, which pushed them off centre. The same rule stretched the wire at the top of Technocrats, now fixed. No other page has wires that stop in mid-air.
+- [x] Homepage pole further left, clubs on its left wire, board pages on its right wire, with matching gaps. At 48rem and below the nodes are gone and the title is larger. The list under "on the wire" and the club sections reach all nine pages there.
+- [x] Smooth scroll for links within every page. Instant with reduced motion, and focus and the address still come from the browser.
+- [x] Link home at the end of pages looks like "next on the wire".
+- [x] GDG plug starts 70 units outside the socket, lines up as it nears the hole and goes in behind the socket's front edge. Let go early and it slides back out.
+- [x] Useful Resources pictures, one per group: growth of common algorithms, an LED circuit, overfitting, where Git keeps work and how to read a contest problem.
+- [x] Resources text built from 0s and 1s that run along each group's wire, fall down their column and turn into the text.
+- [x] Update the tests, run them all, then refresh `docs/home-preview.png`. All 146 pass on Windows. The home, layout and board page tests (81) also pass in a Linux container. Known limit: a link on Programming clicked within about 0.05 seconds of the page opening can stop short of its section.

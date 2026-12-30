@@ -67,11 +67,9 @@ export default async function Gdg() {
             </svg>
           </span>
           <span className="socket">
-            {/* The plug goes over the far side of the ring and under the near side. */}
-            <span className="ring" aria-hidden="true">
-              <svg viewBox="0 0 36 96"><ellipse cx="18" cy="48" rx="12" ry="42" fill="#fff" stroke="#1f1f1f" strokeWidth="11" /></svg>
-              <svg viewBox="0 0 36 96"><path d="M18 6A12 42 0 0 1 18 90" fill="none" stroke="#1f1f1f" strokeWidth="11" /></svg>
-            </span>
+            {/* The plug passes over the hole and behind the front, which starts at its middle. */}
+            <svg className="hole" viewBox="0 0 40 72" aria-hidden="true"><ellipse cx="20" cy="36" rx="17" ry="33" fill="#1f1f1f" /></svg>
+            <span className="front" aria-hidden="true"><svg viewBox="0 0 40 72"><path d="M20 3A17 33 0 0 1 20 69" fill="none" stroke="#1f1f1f" strokeWidth="6" /></svg></span>
             <span>Join the chapter</span>
           </span>
         </LineIn>

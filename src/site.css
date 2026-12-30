@@ -255,12 +255,12 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
   --width: max(100%, var(--art-height) * 1440 / 957);
   position: absolute;
   top: calc(-1 * var(--top-crop));
-  right: max(100% - var(--width), var(--width) * -.1236);
+  right: 0;
   width: var(--width);
   height: var(--art-height);
 }
 .stage img { position: absolute }
-[data-layer="sun"] { left: 76.4%; top: 45.35%; width: 12.64%; height: 19.02% }
+[data-layer="sun"] { left: 76.4%; top: 49%; width: 12.64%; height: 19.02% }
 [data-layer="hills-far"] { left: 0; top: 60.71%; width: 100%; height: 29.47% }
 [data-layer="hills-near"] { left: 0; top: 63.74%; width: 100%; height: 26.44% }
 [data-layer="city"] { left: 0; top: 68.13%; width: 100%; height: 22.05% }
@@ -351,7 +351,7 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
   left: 50%;
   translate: -50%;
   width: max-content;
-  /* "GDG on Campus" takes two lines, so four clubs fit on a phone. */
+  /* "GDG on Campus" takes two lines, so neighbours keep apart on small screens. */
   max-width: 7.2em;
   color: var(--ink);
   font-size: clamp(.75rem, 1.2vw, .875rem);
@@ -370,7 +370,6 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
 }
 .connection:is(:hover, :focus-visible) + svg { opacity: 1 }
 @media (prefers-reduced-motion: no-preference) {
-  :root.campus-scroll { scroll-behavior: smooth }
   /* Current always runs along both wires to the pole. Hover lights the wire from there on. */
   .current { opacity: 1 !important }
   .current path { stroke-dasharray: 4 21; animation: signal 1.8s linear infinite }
@@ -402,22 +401,27 @@ dl > div { display: grid; grid-template-columns: 52% 1fr; padding-bottom: .75rem
     from { color: var(--accent); transform: translateX(6px) }
   }
 }
-@media (max-width: 56rem) {
-  .welcome { top: calc(var(--art-height) * .445 - var(--top-crop)); left: 6%; width: 56% }
-  .welcome h1 { font-size: 5.6vw }
+/* Two lines, so the title stays left of the pole. */
+@media (max-width: 64rem) {
+  .welcome { top: calc(var(--art-height) * .445 - var(--top-crop)); left: 6%; width: 42% }
+  .welcome h1 { font-size: min(6.4vw, 3.1rem) }
+}
+/* No room here for names on both sides of the pole. The list under "on the wire" has every page. */
+@media (max-width: 48rem) {
+  .cables { display: none }
+  .stage { right: max(100% - var(--width), var(--width) * -.285) }
+  /* Close behind the pole, where the cropped view can still show it. */
+  [data-layer="sun"] { left: 65%; top: 46% }
+  .welcome { width: 72% }
+  .welcome h1 { font-size: min(12vw, 3rem) }
 }
 @media (max-width: 42rem) {
   .campus {
     --art-height: min(156vw, 680px);
     --top-crop: clamp(2rem, 13vw, 3.5rem);
   }
-  .stage { right: max(100% - var(--width), var(--width) * -.233) }
-  /* Close behind the pole, where the cropped view can still show it. */
-  [data-layer="sun"] { left: 70.4% }
-  .welcome { top: calc(var(--art-height) * .467 - var(--top-crop)); width: 60% }
+  .welcome { top: calc(var(--art-height) * .43 - var(--top-crop)) }
   .welcome p:first-child { font-size: 4.9vw; line-height: 1.2 }
-  .connection span { font-size: clamp(.625rem, 2.9vw, .75rem) }
-  .welcome h1 { font-size: min(9.2vw, 3.45rem) }
   .welcome a { margin-top: 0 }
 }
 @media (max-width: 42rem), (hover: none) {

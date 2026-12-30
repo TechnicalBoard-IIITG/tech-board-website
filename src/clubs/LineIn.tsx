@@ -8,26 +8,37 @@ import { prefersStill } from './still'
 const find = (link: Element, selector: string) => link.querySelector<SVGGElement>(selector)!
 const box = (link: Element, selector: string) => find(link, selector).getBoundingClientRect()
 
-// Has the tip reached the ring?
-function onSocket(link: Element) {
-  const tip = box(link, '.tip')
-  const ring = box(link, '.ring')
-  return tip.right > ring.left && Math.abs(tip.top + tip.height / 2 - ring.top - ring.height / 2) < ring.height * .7
-}
+const tipLength = 126
 
-// The plug rests in the ring. Pull it out and put it back, or follow the link, and it
-// goes in up to its collar before the next page opens.
+// The plug waits outside. Push it into the hole, or follow the link, and it goes in up
+// to its collar before the next page opens.
 export function LineIn({ href, children }: { href: string, children: ReactNode }) {
   const line = useRef<HTMLAnchorElement>(null)
   // How far the plug is from its place, in the units of the drawing.
   const plug = useRef({ x: 0, y: 0 })
-  const hold = useRef<{ x: number, y: number, moved: boolean, out: boolean } | null>(null)
+  const hold = useRef<{ x: number, y: number, moved: boolean } | null>(null)
+  // Where the tip meets the hole.
+  const mouth = useRef(0)
   const dragged = useRef(false)
   const leaving = useRef(false)
 
+  const unit = () => find(line.current!, '.plug svg').getBoundingClientRect().height / 130
+  function measure() {
+    const link = line.current!
+    mouth.current = shown().x + (box(link, '.hole').left - box(link, '.tip').right) / unit()
+  }
+
+  // The hole guides the plug in: the nearer it is, the closer it lines up. The collar
+  // stops it going too far.
+  function shown() {
+    const x = Math.min(plug.current.x, mouth.current + tipLength)
+    const reach = Math.max(0, mouth.current - x)
+    return { x, y: Math.max(-reach, Math.min(reach, plug.current.y)) }
+  }
+
   // The cord bends to wherever the plug is.
   function draw() {
-    const { x, y } = plug.current
+    const { x, y } = shown()
     const end = 652 + x
     for (const cord of line.current!.querySelectorAll('.braided path')) {
       cord.setAttribute('d', `M-2000 65H${end - 550}C${end - 275} 65 ${end - 275} ${65 + y} ${end} ${65 + y}`)
@@ -62,11 +73,10 @@ export function LineIn({ href, children }: { href: string, children: ReactNode }
   function connect() {
     if (leaving.current) return
     leaving.current = true
-    const link = line.current!
-    const scale = find(link, '.plug svg').getBoundingClientRect().height / 130
-    const { x } = plug.current
-    slide(x + (box(link, '.ring').left - box(link, '.tip').left) / scale - 12, 0, 'power2.inOut')
-    setTimeout(() => window.location.assign(link.href), prefersStill() ? 0 : 600)
+    measure()
+    Object.assign(plug.current, shown())
+    slide(mouth.current + tipLength, 0, 'power2.inOut')
+    setTimeout(() => window.location.assign(line.current!.href), prefersStill() ? 0 : 600)
   }
 
   function follow(event: MouseEvent) {
@@ -81,30 +91,33 @@ export function LineIn({ href, children }: { href: string, children: ReactNode }
     dragged.current = false
     if (event.button || !event.isPrimary || leaving.current || !(event.target as Element).closest('.head')) return
     gsap.killTweensOf(plug.current)
-    const scale = find(line.current!, '.plug svg').getBoundingClientRect().height / 130
-    hold.current = { x: event.clientX / scale - plug.current.x, y: event.clientY / scale - plug.current.y, moved: false, out: false }
+    measure()
+    Object.assign(plug.current, shown())
+    const scale = unit()
+    hold.current = { x: event.clientX / scale - plug.current.x, y: event.clientY / scale - plug.current.y, moved: false }
     line.current!.setPointerCapture(event.pointerId)
   }
 
   function drag(event: PointerEvent) {
     const held = hold.current
     if (!held || !event.isPrimary) return
-    const scale = find(line.current!, '.plug svg').getBoundingClientRect().height / 130
+    const scale = unit()
     const x = event.clientX / scale - held.x
     const y = event.clientY / scale - held.y
     if (!held.moved && Math.hypot(x - plug.current.x, y - plug.current.y) * scale < 6) return
     held.moved = dragged.current = true
     Object.assign(plug.current, { x, y })
     draw()
-    if (!onSocket(line.current!)) held.out = true
   }
 
   function drop(event: PointerEvent) {
     const held = hold.current
     if (!held || !event.isPrimary) return
     hold.current = null
-    if (event.type === 'pointerup' && held.out && onSocket(line.current!)) connect()
-    else slide(0, 0, 'back.out(1.4)')
+    Object.assign(plug.current, shown())
+    // A third of the way in counts. Anything less slides back out.
+    if (event.type === 'pointerup' && plug.current.x > mouth.current + tipLength / 3) connect()
+    else slide(0, 0, 'power3.out')
   }
 
   return <a ref={line} className="line-in" href={href} draggable={false} onClick={follow}
